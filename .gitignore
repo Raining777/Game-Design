@@ -1,0 +1,43 @@
+# Unity generated files, whether the project is at root or under Game/
+**/[Ll]ibrary/
+**/[Tt]emp/
+**/[Oo]bj/
+**/[Ll]ogs/
+**/[Uu]ser[Ss]ettings/
+**/[Mm]emoryCaptures/
+**/[Rr]ecordings/
+**/[Bb]uild/
+**/[Bb]uilds/
+
+# IDE and generated project files
+.vs/
+.idea/
+*.csproj
+*.sln
+*.suo
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.opendb
+*.VC.db
+
+# OS generated files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Local private materials; keep a separate controlled backup
+/private/
+.env
+.env.*
+!.env.example
+
+# Export packages and release archives belong in controlled storage or Releases
+*.unitypackage
+*.zip
+*.7z
+*.rar
+
+# Local scratch
+/work/
