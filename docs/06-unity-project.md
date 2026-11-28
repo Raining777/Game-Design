@@ -2,7 +2,7 @@
 
 ## 工程的位置
 
-团队建议将实际 Unity 工程放在仓库下的 `Game/`。该路径是待创建的约定，本次文档初始化没有生成游戏工程。
+实际 Unity 工程位于仓库下的 `Game/`。使用老师要求的 **Unity 2022.3.62f1** 和官方 **2D Built-In** 模板。f1 与 f3 可并存安装；本项目统一由 f1 打开和保存，避免旧版本读取新版本写入的数据。
 
 ```text
 Game-Design/
@@ -10,11 +10,11 @@ Game-Design/
 ├── TASKS.md
 ├── docs/
 ├── templates/
-└── Game/                       创建实际工程后出现
+└── Game/                       Unity Hub 添加这个目录
     ├── Assets/
     │   ├── Scenes/
-    │   │   ├── Sandbox/
-    │   │   ├── MainMenu.unity   建议命名
+    │   │   ├── Sandbox/         Sandbox_A～E.unity
+    │   │   ├── MainMenu.unity   构建入口（当前空白）
     │   │   ├── Level01.unity
     │   │   ├── Level02.unity
     │   │   └── Level03.unity
@@ -28,23 +28,24 @@ Game-Design/
     └── ProjectSettings/
 ```
 
-## A 第一次创建工程
+## 当前工程设置
 
-1. 团队先确认课堂可用的同一个 Unity 版本和 2D 模板。
-2. 从最新 `main` 创建工程初始化分支。
-3. Unity Hub 新建项目：项目名使用 `Game`，位置选择已克隆的 `Game-Design` 文件夹，检查最终路径为 `Game-Design/Game`。
-4. 确认工程目录具有 `Assets`、`Packages` 和 `ProjectSettings`。
-5. 按上图建立需要的资源分类，创建可运行的基础场景。
-6. 在项目设置中核对版本管理与资源序列化：保留可见 `.meta`，采用便于版本比较的文本序列化；菜单位置按所选 Unity 版本核对。
-7. 统一输入系统、层级、碰撞规则、场景名称和构建目标，在设计决定表登记。
-8. 保存、退出，检查 Desktop 变更后提交 PR。
-9. 由另一位成员下载并打开验证，之后再继续拆分任务。
+- 完整版本：2022.3.62f1（4af31df58517）。
+- 模板：Unity 安装包自带 2D Built-In；没有导入第三方美术或玩法包。
+- 资源序列化：Force Text；版本管理：Visible Meta Files。
+- 输入：现阶段保留模板的 Input Manager；新 Input System 需全组确认后统一更改。
+- 构建顺序：MainMenu → Level01 → Level02 → Level03。测试场景不进入构建。
+- 分辨率：1280×720，窗口模式。
+- 当前只有官方模板的摄像机；没有玩家、UI、解谜或通关流程。
+- 正式发布目标仍待确认。本机 Mac 构建用于检查环境，不能代替最终 Windows/WebGL 验收。
+
+场景分工：A 修改 Sandbox_A，B 修改 Sandbox_B，C 修改 Sandbox_C，D 修改正式 Level01～03，E 修改 Sandbox_E 并按约定交接正式场景。公共 MainMenu 与构建顺序由 A 维护。
 
 ## 其他成员第一次打开
 
 1. 同步包含实际工程的 `main`。
 2. 在 Unity Hub 使用添加现有本地项目的功能，选择 `Game` 文件夹。
-3. 使用团队确认的版本打开，等待首次导入。
+3. 使用 2022.3.62f1 打开，等待首次导入。
 4. 打开基础场景运行，检查 Console 是否有编译错误。
 5. 遇到版本提示时先向 A 核对，确认后再改变工程版本。
 

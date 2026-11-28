@@ -14,7 +14,7 @@
 
 ## 仓库所有者先做
 
-仓库所有者账号是 `Raining777`，这不自动等同于分工中的 A。
+仓库所有者账号是 `Raining777`；当前发起人已确认自己担任 A。其余角色与账号仍需本人确认。
 
 1. 收集其他成员的 GitHub 用户名。
 2. 在仓库打开 `Settings → Collaborators → Add people`，逐个添加正确的账号。
@@ -29,10 +29,11 @@
 1. 安装并登录 [GitHub Desktop](https://desktop.github.com/)。
 2. 按 [操作教程](05-github-desktop.md) 克隆 `https://github.com/Raining777/Game-Design.git`。
 3. 下载完成后，先阅读本文件和自己的职责。
-4. A 创建并上传实际 Unity 工程后，其余成员再同步，通过 Unity Hub 添加仓库内的 `Game` 文件夹。
-5. 使用团队确认的 Unity 版本打开，运行基础场景。
+4. 同步最新 `main`，通过 Unity Hub 添加仓库内的 `Game` 文件夹。
+5. 安装并选用 **2022.3.62f1**（老师要求 f1），打开 `Assets/Scenes/Sandbox/Sandbox_自己的角色.unity`。不要选择 f3 保存共享工程。
+6. 首次导入后按 Play，确认 Console 没有红色编译错误，再开始任务。
 
-目前资料初始化没有创建 Unity 工程；如果还看不到 `Game/Assets`、`Game/Packages`、`Game/ProjectSettings`，先做准备任务，等负责工程的人上传后再打开。
+`Game/Assets`、`Game/Packages`、`Game/ProjectSettings` 已建立。场景目前只包含官方模板的摄像机；蓝色空白画面是预期状态。完整启动和交接见 [A 的清单](11-a-startup.md)。
 
 成功标志：第二位成员能在自己的电脑上打开同一工程并运行基础场景。
 
