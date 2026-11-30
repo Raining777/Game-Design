@@ -2,6 +2,12 @@
 
 统一 **Unity 2022.3.62f1**，Unity Hub 打开本地仓库的 `Game`。第一次下载看 [新成员开始](00-start-here.md)，完整解释看 [完整工作流](12-team-workflow.md)。
 
+## 第一次设置只做一遍
+
+安装 GitHub Desktop 并登录自己的账号 → 接受协作邀请 → 已有 Git 仓库用 Add Local Repository 选外层 Game-Design，没有仓库才 Clone → Unity Hub 添加里面的 Game → 用 f1 打开。详细按钮见 [Desktop 入门教程](05-github-desktop.md)。
+
+第一次 Clone，以后 Fetch/Pull 更新同一份本地仓库。Unity 保存只在本机，Commit 保存本地记录，Push 上传分支，PR 合并后队友 Pull main 才接收到共同版本。
+
 ## 开始一个新任务
 
 1. 认领任务编号，确定另一位检查人。先查 [文件归属](13-file-ownership.md)，公共文件在 [协作登记](https://github.com/Raining777/Game-Design/issues/1) 申请并等 A 确认。
@@ -11,7 +17,7 @@
 
 ## 交出一个小功能
 
-1. 保存并退出 Unity → Desktop Changes 逐项检查，资源和原 `.meta` 一起保留。
+1. 退出 Play 后保存并退出 Unity → Desktop Changes 逐项检查，资源和原 `.meta` 一起保留；只提交本次任务所需内容。
 2. 写清成果 → Commit to 当前任务分支 → 第一次 Publish branch，之后 Push origin。
 3. Preview Pull Request / Create Pull Request → **base: main，compare: 自己分支**。
 4. 填模板：任务、精确文件、占用确认、入口场景、操作、实际结果、已知问题、接入办法，交检查人。

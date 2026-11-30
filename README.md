@@ -2,7 +2,11 @@
 
 SWE305 Assignment 2 五人团队协作入口。计划制作参考《花之灵》体验特点的 Unity 2D 自然题材解谜平台游戏。
 
-**每天先看 [操作速查卡](docs/14-daily-quickstart.md)，全员阅读 [五人协作完整工作流](docs/12-team-workflow.md) 和 [文件归属与交接](docs/13-file-ownership.md)。第一次下载从 [新成员开始步骤](docs/00-start-here.md) 开始。**
+**第一次用 GitHub Desktop，先看 [从安装到同步的按钮教程](docs/05-github-desktop.md)：已有仓库用 Add Local Repository，还没有仓库用 Clone；Desktop 选外层 Game-Design，Unity Hub 选里面的 Game。**
+
+**每天先看 [操作速查卡](docs/14-daily-quickstart.md)，全员阅读 [五人协作完整工作流](docs/12-team-workflow.md) 和 [文件归属与交接](docs/13-file-ownership.md)。第一次加入团队从 [新成员开始步骤](docs/00-start-here.md) 开始。**
+
+第一次 Clone，以后在同一份本地仓库 Fetch/Pull，不用每次重新下载整个工程。保存 → Commit → Push → PR 检查合并 → 队友 Pull；Unity 保存不会自动同步给队友。
 
 日常顺序：认领任务 → 确认文件归属/占用 → 同步 main → 建任务分支 → Unity 制作和自测 → Commit + Push → PR → 队友检查 → A 合并联测 → 释放占用。每个人在自己的本地副本工作，统一 **Unity 2022.3.62f1**。
 
@@ -29,7 +33,7 @@ SWE305 Assignment 2 五人团队协作入口。计划制作参考《花之灵》
 | 五个人各做什么、交给谁 | [五人分工](docs/02-team-roles.md) |
 | 哪天要做到什么程度 | [排期和里程碑](docs/03-schedule.md) |
 | 每天怎样交接和整合 | [团队协作规则](docs/04-collaboration.md) |
-| 怎样下载、改文件、上传、合并 | [GitHub Desktop 操作教程](docs/05-github-desktop.md) |
+| Desktop 是什么、已有工程怎样添加、首次怎样下载、以后怎样同步 | [GitHub Desktop 从安装到同步](docs/05-github-desktop.md) |
 | Unity 工程放哪里、什么文件要上传 | [Unity 工程与文件规则](docs/06-unity-project.md) |
 | 今天认领什么任务 | [任务看板](TASKS.md) |
 | 怎样测试、保存贡献证据 | [测试与证据](docs/07-testing-evidence.md) |
