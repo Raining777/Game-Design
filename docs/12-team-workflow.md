@@ -4,6 +4,8 @@
 
 本页是日常操作主入口。先确认 [成员对应](02-team-roles.md)，再看 [文件归属与交接](13-file-ownership.md)。A 是当前发起人；B–E 由本人确认，不能按 GitHub 昵称猜测。
 
+第一次用 Desktop 时，先看 [安装、添加现有工程与同步按钮教程](05-github-desktop.md)。已有 Git 仓库用 Add Local Repository，没有仓库才 Clone；Desktop 添加外层 Game-Design，Unity Hub 添加内层 Game。首次 Clone 后，日常在同一份仓库 Fetch/Pull 更新，保存不会自动同步。
+
 ## 1. 先看懂整个过程
 
 **认领小任务 → 确认文件归属 → 同步 main → 建任务分支 → Unity 制作和自测 → Commit + Push → PR → 队友实际检查 → A 逐个合并 → main 联测 → 释放占用 → 下一任务。**
