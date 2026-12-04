@@ -17,6 +17,22 @@ public class PlayerLight : MonoBehaviour
     // E listens to this to brighten or dim the player.
     public event Action<int, int> LightCountChanged;
 
+        private void OnEnable()
+    {
+        LightReceiver.LightAutoReturned += OnLightAutoReturned;
+    }
+
+    private void OnDisable()
+    {
+        LightReceiver.LightAutoReturned -= OnLightAutoReturned;
+    }
+
+    // A withered object gave the light back on its own
+    private void OnLightAutoReturned(LightReceiver receiver)
+    {
+        SetLightCount(LightCount + 1);
+    }
+    
     private void Start()
     {
         SetLightCount(maxLight);
