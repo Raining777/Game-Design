@@ -51,12 +51,22 @@ public class PlayerLight : MonoBehaviour
 
         if (target.IsAwake)
         {
+            // Some objects keep the light for good (the tree heart)
+            if (!target.CanTakeBack) return;
+
             // Object is awake: take the light back
             target.Sleep();
             SetLightCount(LightCount + 1);
         }
         else if (LightCount > 0)
         {
+            // Some objects only accept the light once a condition is met (the tree heart needs all seeds)
+            if (!target.CanReceiveLight)
+            {
+                target.RefuseLight();
+                return;
+            }
+
             // Object is asleep and the player holds light: give the light
             target.Wake();
             SetLightCount(LightCount - 1);

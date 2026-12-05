@@ -21,9 +21,17 @@ public class LightReceiver : MonoBehaviour
     public bool IsWithered => isWithered;
     public float AwakeDuration => awakeDuration;
 
+    // Rules a subclass can change. Most objects accept the light any time and give it back when asked.
+    public virtual bool CanTakeBack => true;
+    public virtual bool CanReceiveLight => true;
+
     // Raised when the object wakes up or falls asleep (E hooks animation and sound here)
     public event Action<LightReceiver> Woke;
     public event Action<LightReceiver> Slept;
+
+    // Raised when the player tries to give the light but this object cannot accept it yet.
+    // The UI adapter can turn this into a hint for the player.
+    public event Action<LightReceiver> LightRefused;
 
     // Raised when a withered object gives the light back by itself. PlayerLight listens to this.
     public static event Action<LightReceiver> LightAutoReturned;
@@ -59,6 +67,13 @@ public class LightReceiver : MonoBehaviour
         StopWitherTimer();
         SetAwake(false, false);
         OnReset(); // Lets subclasses restore their starting position or state
+    }
+
+    // Called by PlayerLight when CanReceiveLight is false
+    public void RefuseLight()
+    {
+        OnLightRefused();
+        LightRefused?.Invoke(this);
     }
 
     // Withered objects can only hold the light for a short time.
@@ -101,4 +116,5 @@ public class LightReceiver : MonoBehaviour
     protected virtual void OnWake() { }
     protected virtual void OnSleep() { }
     protected virtual void OnReset() { }
+    protected virtual void OnLightRefused() { }
 }
