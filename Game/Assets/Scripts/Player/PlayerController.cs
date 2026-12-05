@@ -21,9 +21,17 @@ public class PlayerController : MonoBehaviour
 
     void Awake() { rb = GetComponent<Rigidbody2D>(); }
 
+    public void ResetJumps() { jumpsLeft = maxJumps; }
+
     void Update()
     {
         moveInput = Input.GetAxisRaw("Horizontal");
+        if (moveInput != 0)
+        {
+            Vector3 s = transform.localScale;
+            s.x = Mathf.Abs(s.x) * Mathf.Sign(moveInput);
+            transform.localScale = s;   // turn left then go left, turn right then go right
+        }
         isGrounded = Physics2D.OverlapCircle(groundCheck.position, groundRadius, groundLayer);
 
         //reset the jump time after fall (not reset when up, aviod jump one more time when start jump)
