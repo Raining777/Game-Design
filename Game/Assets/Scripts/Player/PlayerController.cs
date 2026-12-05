@@ -7,6 +7,7 @@ public class PlayerController : MonoBehaviour
     [Header("Movement")]
     public float moveSpeed = 6f;
     public float jumpForce = 10f;
+    public int maxJumps = 2;          // 2 = double jump
 
     [Header("Ground Check")]
     public Transform groundCheck;
@@ -16,16 +17,30 @@ public class PlayerController : MonoBehaviour
     Rigidbody2D rb;
     bool isGrounded;
     float moveInput;
+    int jumpsLeft;
 
     void Awake() { rb = GetComponent<Rigidbody2D>(); }
 
     void Update()
     {
-        moveInput = Input.GetAxisRaw("Horizontal"); // A/D or left/right direction key
+        moveInput = Input.GetAxisRaw("Horizontal");
         isGrounded = Physics2D.OverlapCircle(groundCheck.position, groundRadius, groundLayer);
 
-        if (Input.GetKeyDown(KeyCode.Space) && isGrounded)
+        //reset the jump time after fall (not reset when up, aviod jump one more time when start jump)
+        if (isGrounded && rb.velocity.y <= 0.1f)
+            jumpsLeft = maxJumps;
+        // Going down the platform, counted as one time jump
+        else if (!isGrounded && jumpsLeft == maxJumps)
+            jumpsLeft = maxJumps - 1;
+
+        bool jumpPressed = Input.GetKeyDown(KeyCode.Space)
+                || Input.GetKeyDown(KeyCode.W)
+                || Input.GetKeyDown(KeyCode.UpArrow);
+        if (jumpPressed && jumpsLeft > 0)
+        {
             rb.velocity = new Vector2(rb.velocity.x, jumpForce);
+            jumpsLeft--;
+        }
     }
 
     void FixedUpdate()
