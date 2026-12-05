@@ -58,6 +58,7 @@ public class LightReceiver : MonoBehaviour
     {
         StopWitherTimer();
         SetAwake(false, false);
+        OnReset(); // Lets subclasses restore their starting position or state
     }
 
     // Withered objects can only hold the light for a short time.
@@ -99,4 +100,5 @@ public class LightReceiver : MonoBehaviour
 
     protected virtual void OnWake() { }
     protected virtual void OnSleep() { }
+    protected virtual void OnReset() { }
 }
