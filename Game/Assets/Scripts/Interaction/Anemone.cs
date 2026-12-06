@@ -67,8 +67,9 @@ public class Anemone : LightReceiver
     private bool Calm => lightCalmsIt && IsAwake;
 
     // Key presses are read in Update, because FixedUpdate can miss a single key press
-    private void Update()
+    protected override void Update()
     {
+        base.Update(); // Colour fade and pop animation from LightReceiver
         if (grabbed == null || escapePresses <= 0 || Time.timeScale == 0f) return;
 
         if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.W))
