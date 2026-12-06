@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 5964738349558470669}
   - component: {fileID: 1895269254689189572}
   - component: {fileID: 2149696615169877865}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: BounceFlower
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -145,5 +145,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   sleepColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
   awakeColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
+  witheredSleepColor: {r: 0.45, g: 0.35, b: 0.25, a: 1}
   visual: {fileID: 0}
-  bounceVelocity: 14
+  isWithered: 0
+  awakeDuration: 4
+  bounceVelocity: 20

@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 1840168679090244164}
   - component: {fileID: 5187397123953334875}
   - component: {fileID: 1693064761432095407}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Crab
   m_TagString: Untagged
   m_Icon: {fileID: 0}
