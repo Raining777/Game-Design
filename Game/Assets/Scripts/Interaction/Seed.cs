@@ -1,19 +1,46 @@
 using System;
+using System.Collections;
 using UnityEngine;
 
 // A seed: collected when the player touches it, then hidden until a full level restart.
+// Floats gently in place, and shrinks and rises when collected.
 [RequireComponent(typeof(Collider2D))]
 public class Seed : MonoBehaviour
 {
+    [Header("Idle float")]
+    [SerializeField] private float floatAmount = 0.12f; // Up-and-down distance (tiles)
+    [SerializeField] private float floatSpeed = 2f;
+    [SerializeField] private float pulseAmount = 0.06f; // Gentle "breathing" in size
+
+    [Header("Collect animation")]
+    [SerializeField] private float collectDuration = 0.25f;
+    [SerializeField] private float collectRise = 0.6f;  // How far it flies up while disappearing
+
     // E hooks the pickup sound and particles here.
-    // The seed hides itself right after, so effects should not be children of the seed.
+    // The seed hides itself after the short animation, so effects should not be children of the seed.
     public event Action<Seed> Collected;
 
+    private Collider2D seedCollider;
+    private Vector3 startPosition;
+    private Vector3 baseScale;
+    private float timeOffset;
     private bool collected;
 
     private void Awake()
     {
-        GetComponent<Collider2D>().isTrigger = true; // The player passes through seeds
+        seedCollider = GetComponent<Collider2D>();
+        seedCollider.isTrigger = true; // The player passes through seeds
+        startPosition = transform.position;
+        baseScale = transform.localScale;
+        timeOffset = UnityEngine.Random.Range(0f, 10f); // So seeds next to each other do not move in step
+    }
+
+    private void Update()
+    {
+        if (collected) return;
+        float t = Time.time + timeOffset;
+        transform.position = startPosition + Vector3.up * (Mathf.Sin(t * floatSpeed) * floatAmount);
+        transform.localScale = baseScale * (1f + Mathf.Sin(t * floatSpeed * 1.5f) * pulseAmount);
     }
 
     private void OnTriggerEnter2D(Collider2D other)
@@ -27,14 +54,34 @@ public class Seed : MonoBehaviour
         }
 
         collected = true;
+        seedCollider.enabled = false;
         Collected?.Invoke(this);
         LevelProgress.Current.CollectSeed();
+        StartCoroutine(CollectAnimation());
+    }
+
+    private IEnumerator CollectAnimation()
+    {
+        Vector3 from = transform.position;
+        float timer = 0f;
+        while (timer < collectDuration)
+        {
+            timer += Time.deltaTime;
+            float t = Mathf.Clamp01(timer / collectDuration);
+            transform.position = from + Vector3.up * (collectRise * t);
+            transform.localScale = baseScale * (1f + 0.4f * Mathf.Sin(t * Mathf.PI) - t); // Quick puff, then gone
+            yield return null;
+        }
         gameObject.SetActive(false);
     }
 
     public void ResetSeed()
     {
+        StopAllCoroutines();
         collected = false;
+        transform.position = startPosition;
+        transform.localScale = baseScale;
+        seedCollider.enabled = true;
         gameObject.SetActive(true);
     }
 }
