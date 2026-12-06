@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 4028134268930005735}
   - component: {fileID: 5652845575251104577}
   - component: {fileID: 4857806363971038734}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: TreeHeart
   m_TagString: Untagged
   m_Icon: {fileID: 0}

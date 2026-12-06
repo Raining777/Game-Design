@@ -309,8 +309,8 @@ GameObject:
   - component: {fileID: 4706915919406242577}
   - component: {fileID: 6374260944169181272}
   - component: {fileID: 2396073330274998101}
-  m_Layer: 0
-  m_Name: Anemone
+  m_Layer: 3
+  m_Name: GrabbingAnemone
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
