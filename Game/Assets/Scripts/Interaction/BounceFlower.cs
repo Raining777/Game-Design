@@ -35,6 +35,7 @@ public class BounceFlower : LightReceiver
 
         playerBody.velocity = new Vector2(playerBody.velocity.x, bounceVelocity);
         PunchVisual(bounceSquash, squashDuration);
+        SetAnimatorTrigger(AnimatorParams.Bounce);
         Bounced?.Invoke(this);
     }
 }

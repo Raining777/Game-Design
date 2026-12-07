@@ -12,6 +12,8 @@ public class LightReceiver : MonoBehaviour
     [SerializeField] private Color awakeColor = Color.yellow;
     [SerializeField] private Color witheredSleepColor = new Color(0.45f, 0.35f, 0.25f); // Grey-brown "cracked" look
     [SerializeField] private SpriteRenderer visual;
+    [Tooltip("E's Animator. Left empty, it is found on the Visual (or its children) automatically.")]
+    [SerializeField] private Animator animator;
     [Tooltip("Tint the visual with the colours above. Turn off once E's final art is in.")]
     [SerializeField] private bool tintVisual = true;
     [Tooltip("Seconds for the colour to change when woken or put to sleep.")]
@@ -71,6 +73,8 @@ public class LightReceiver : MonoBehaviour
     {
         // If no renderer was assigned, find one on this object or its children
         if (visual == null) visual = GetComponentInChildren<SpriteRenderer>();
+        if (animator == null && visual != null) animator = visual.GetComponentInChildren<Animator>();
+        AnimatorParams.SetBool(animator, AnimatorParams.Withered, isWithered);
 
         if (visual != null)
         {
@@ -126,6 +130,12 @@ public class LightReceiver : MonoBehaviour
         LightRefused?.Invoke(this);
     }
 
+    // Subclasses use this to fire one-off animations, e.g. "Bounce"
+    protected void SetAnimatorTrigger(string name)
+    {
+        AnimatorParams.SetTrigger(animator, name);
+    }
+
     // Subclasses call this for their own feedback, e.g. the bounce flower squashing when landed on.
     // amount: (0.3, -0.3) = 30 % wider and 30 % flatter at the peak.
     protected void PunchVisual(Vector2 amount, float duration)
@@ -157,6 +167,7 @@ public class LightReceiver : MonoBehaviour
     {
         IsAwake = awake;
         StartColourFade();
+        AnimatorParams.SetBool(animator, AnimatorParams.Awake, awake);
 
         // Lets subclasses add their own behaviour (e.g. a vine bridge turning its collider on)
         if (awake) OnWake();

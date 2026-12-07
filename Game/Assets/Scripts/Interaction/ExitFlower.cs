@@ -10,6 +10,10 @@ public class ExitFlower : MonoBehaviour
     [SerializeField] private Color closedColor = new Color(0.55f, 0.2f, 0.3f);
     [SerializeField] private Color openColor = new Color(1f, 0.6f, 0.9f);
     [SerializeField] private SpriteRenderer visual;
+    [Tooltip("Tint the visual with the colours above. Turn off once E's final art is in.")]
+    [SerializeField] private bool tintVisual = true;
+    [Tooltip("E's Animator (Open bool). Left empty, it is found on this object or its children automatically.")]
+    [SerializeField] private Animator animator;
 
     public bool IsOpen { get; private set; }
 
@@ -21,6 +25,7 @@ public class ExitFlower : MonoBehaviour
     private void Awake()
     {
         if (visual == null) visual = GetComponentInChildren<SpriteRenderer>();
+        if (animator == null) animator = GetComponentInChildren<Animator>();
         GetComponent<Collider2D>().isTrigger = true;
     }
 
@@ -51,7 +56,8 @@ public class ExitFlower : MonoBehaviour
     {
         bool wasOpen = IsOpen;
         IsOpen = open;
-        if (visual != null) visual.color = open ? openColor : closedColor;
+        if (visual != null && tintVisual) visual.color = open ? openColor : closedColor;
+        AnimatorParams.SetBool(animator, AnimatorParams.Open, open);
         if (notify && open && !wasOpen) Opened?.Invoke(this);
     }
 
