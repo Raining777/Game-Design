@@ -16,6 +16,9 @@ public class Seed : MonoBehaviour
     [SerializeField] private float collectDuration = 0.25f;
     [SerializeField] private float collectRise = 0.6f;  // How far it flies up while disappearing
 
+    [Tooltip("E's Animator. Left empty, it is found on this object or its children automatically.")]
+    [SerializeField] private Animator animator;
+
     // E hooks the pickup sound and particles here.
     // The seed hides itself after the short animation, so effects should not be children of the seed.
     public event Action<Seed> Collected;
@@ -33,6 +36,7 @@ public class Seed : MonoBehaviour
         startPosition = transform.position;
         baseScale = transform.localScale;
         timeOffset = UnityEngine.Random.Range(0f, 10f); // So seeds next to each other do not move in step
+        if (animator == null) animator = GetComponentInChildren<Animator>();
     }
 
     private void Update()
@@ -56,6 +60,7 @@ public class Seed : MonoBehaviour
         collected = true;
         seedCollider.enabled = false;
         Collected?.Invoke(this);
+        AnimatorParams.SetTrigger(animator, AnimatorParams.Collect);
         LevelProgress.Current.CollectSeed();
         StartCoroutine(CollectAnimation());
     }
