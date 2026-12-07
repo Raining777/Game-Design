@@ -14,9 +14,10 @@ GameObject:
   - component: {fileID: 4200336328194543517}
   - component: {fileID: 723496862440809163}
   - component: {fileID: 2690130924798876982}
+  - component: {fileID: 3452936204536426036}
   m_Layer: 0
   m_Name: Player
-  m_TagString: Untagged
+  m_TagString: Player
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -176,6 +177,9 @@ MonoBehaviour:
   moveSpeed: 6
   jumpForce: 10
   maxJumps: 2
+  boostDecay: 8
+  stunKnockback: {x: 6, y: 5}
+  stunBrake: 15
   groundCheck: {fileID: 7429701053377404204}
   groundRadius: 0.15
   groundLayer:
@@ -194,6 +198,22 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   respawnPoint: {x: 0, y: 0, z: 0}
+--- !u!114 &3452936204536426036
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2664889073848509625}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0da7d8ff578c9e94fb60924ca0c07c1c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  maxLight: 1
+  interactRange: 1.5
+  interactKey: 101
+  debugResetKey: 116
 --- !u!1 &5151440478025838599
 GameObject:
   m_ObjectHideFlags: 0
