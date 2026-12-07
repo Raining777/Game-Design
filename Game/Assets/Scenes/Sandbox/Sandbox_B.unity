@@ -770,6 +770,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Player
       objectReference: {fileID: 0}
+    - target: {fileID: 3452936204536426036, guid: aba0a3426c8a4a244a336035324064f1, type: 3}
+      propertyPath: debugResetKey
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 4520902185536177965, guid: aba0a3426c8a4a244a336035324064f1, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
