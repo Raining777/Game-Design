@@ -32,6 +32,9 @@ public class LightReceiver : MonoBehaviour
     public bool IsAwake { get; private set; }
     public bool IsWithered => isWithered;
     public float AwakeDuration => awakeDuration;
+    
+    // Where the light orb flies to: the centre of the visual
+    public Vector3 LightPoint => visual != null ? visual.bounds.center : transform.position;
 
     // Rules a subclass can change. Most objects accept the light any time and give it back when asked.
     public virtual bool CanTakeBack => true;

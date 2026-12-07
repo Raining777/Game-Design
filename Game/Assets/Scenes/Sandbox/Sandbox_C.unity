@@ -477,6 +477,8 @@ MonoBehaviour:
   interactRange: 1.5
   interactKey: 101
   debugResetKey: 116
+  orbPrefab: {fileID: 6717316222806065501, guid: 351ab86790fc25248ad15c233da050b9, type: 3}
+  orbFlightTime: 0.6
 --- !u!114 &289030992
 MonoBehaviour:
   m_ObjectHideFlags: 0
