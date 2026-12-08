@@ -147,7 +147,7 @@ public class PlayerLight : MonoBehaviour
         foreach (Collider2D hit in hits)
         {
             LightReceiver receiver = hit.GetComponentInParent<LightReceiver>();
-            if (receiver == null) continue;
+            if (receiver == null || !receiver.UsesPlayerLight) continue; // Touch-activated objects are not E targets
 
             float distance = Vector2.Distance(origin, hit.ClosestPoint(origin));
             if (distance < bestDistance)

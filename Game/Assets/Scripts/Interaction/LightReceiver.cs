@@ -42,6 +42,10 @@ public class LightReceiver : MonoBehaviour
     public virtual bool CanTakeBack => true;
     public virtual bool CanReceiveLight => true;
 
+    // False for objects that wake by themselves (e.g. touch-activated bounce flowers).
+    // PlayerLight ignores these, so E never targets them and they never use the player's light.
+    public virtual bool UsesPlayerLight => true;
+
     // Raised when the object wakes up or falls asleep (E hooks animation and sound here)
     public event Action<LightReceiver> Woke;
     public event Action<LightReceiver> Slept;
@@ -101,6 +105,14 @@ public class LightReceiver : MonoBehaviour
         if (IsAwake) return;
         SetAwake(true, true);
         if (isWithered) witherTimer = StartCoroutine(WitherCountdown());
+    }
+
+    // Wakes without the player's light (touch, or already lit at the start).
+    // No withered countdown, because no light was given that could fly back.
+    protected void WakeWithoutLight()
+    {
+        if (IsAwake) return;
+        SetAwake(true, true);
     }
 
     // The player takes the light back by hand
