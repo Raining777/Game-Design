@@ -420,7 +420,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4263821520802344394, guid: 46c131675f24939458d3ce45e01c0850, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 7
+      value: 4.4
       objectReference: {fileID: 0}
     - target: {fileID: 4263821520802344394, guid: 46c131675f24939458d3ce45e01c0850, type: 3}
       propertyPath: m_LocalPosition.y
@@ -565,7 +565,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 2.8, y: 0.35, z: 1}
+  m_LocalScale: {x: 2.6, y: 0.35, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2050830735}
@@ -2120,7 +2120,7 @@ Transform:
   m_GameObject: {fileID: 1107767522}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0.3007058, w: 0.95371693}
-  m_LocalPosition: {x: 1.0999999, y: -0.35, z: 0}
+  m_LocalPosition: {x: 1, y: -0.35, z: 0}
   m_LocalScale: {x: 0.12, y: 0.8, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -3176,7 +3176,7 @@ Transform:
   m_GameObject: {fileID: 2050830734}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 6.6, y: 16.599998, z: 0}
+  m_LocalPosition: {x: 6.7, y: 16, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -3268,7 +3268,7 @@ BoxCollider2D:
     adaptiveTiling: 0
   m_AutoTiling: 0
   serializedVersion: 2
-  m_Size: {x: 2.8, y: 0.4}
+  m_Size: {x: 2.6, y: 0.4}
   m_EdgeRadius: 0
 --- !u!1 &2067803120
 GameObject:
