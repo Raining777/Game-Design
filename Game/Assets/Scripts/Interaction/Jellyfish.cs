@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // Jellyfish (Level 2): a bounce flower that floats. Asleep it rests low and still;
-// awake it glows, drifts up a little and bobs gently, and bounces the player like a bounce flower.
+// touched, it glows, drifts up a little and bobs gently, and bounces the player like a bounce flower.
 [RequireComponent(typeof(Rigidbody2D))]
 public class Jellyfish : BounceFlower
 {
@@ -37,6 +37,7 @@ public class Jellyfish : BounceFlower
     // Return to checkpoint: snap straight back to the resting spot
     protected override void OnReset()
     {
+        base.OnReset(); // BounceFlower forgets the player's touch
         currentLift = 0f;
         body.position = restPoint;
         transform.position = restPoint;
