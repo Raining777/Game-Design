@@ -328,7 +328,7 @@ PrefabInstance:
       objectReference: {fileID: 6200000, guid: a6a3a48f7f08147ec8ad5481c91ea2fa, type: 2}
     - target: {fileID: 2811854296874744544, guid: 46c131675f24939458d3ce45e01c0850, type: 3}
       propertyPath: m_Name
-      value: WitheredFlower_5 (P5 -> P6)
+      value: BounceFlower_5  (always on, P5 -> P6)
       objectReference: {fileID: 0}
     - target: {fileID: 2811854296874744544, guid: 46c131675f24939458d3ce45e01c0850, type: 3}
       propertyPath: m_Layer
@@ -374,16 +374,53 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 1393998483606980869, guid: 46c131675f24939458d3ce45e01c0850, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 2811854296874744544, guid: 46c131675f24939458d3ce45e01c0850, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 154117988}
   m_SourcePrefab: {fileID: 100100000, guid: 46c131675f24939458d3ce45e01c0850, type: 3}
 --- !u!4 &154117986 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4263821520802344394, guid: 46c131675f24939458d3ce45e01c0850, type: 3}
   m_PrefabInstance: {fileID: 154117985}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &154117987 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2811854296874744544, guid: 46c131675f24939458d3ce45e01c0850, type: 3}
+  m_PrefabInstance: {fileID: 154117985}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &154117988
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 154117987}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9b4680c2af5d046938064c441d38cae9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  sleepColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+  awakeColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
+  witheredSleepColor: {r: 0.45, g: 0.35, b: 0.25, a: 1}
+  visual: {fileID: 0}
+  animator: {fileID: 0}
+  tintVisual: 1
+  colourFadeTime: 0.25
+  animateVisual: 1
+  wakePop: 0.2
+  sleepDip: 0.1
+  popDuration: 0.35
+  isWithered: 0
+  awakeDuration: 4
+  bounceVelocity: 20
+  bounceSquash: {x: 0.3, y: -0.35}
+  squashDuration: 0.4
 --- !u!1001 &263717278
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -844,7 +881,7 @@ PrefabInstance:
       objectReference: {fileID: 6200000, guid: a6a3a48f7f08147ec8ad5481c91ea2fa, type: 2}
     - target: {fileID: 2811854296874744544, guid: 46c131675f24939458d3ce45e01c0850, type: 3}
       propertyPath: m_Name
-      value: WitheredFlower_1 (floor -> P1)
+      value: BounceFlower_1  (always on, floor -> P1)
       objectReference: {fileID: 0}
     - target: {fileID: 2811854296874744544, guid: 46c131675f24939458d3ce45e01c0850, type: 3}
       propertyPath: m_Layer
@@ -890,16 +927,53 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 1393998483606980869, guid: 46c131675f24939458d3ce45e01c0850, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 2811854296874744544, guid: 46c131675f24939458d3ce45e01c0850, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 499616198}
   m_SourcePrefab: {fileID: 100100000, guid: 46c131675f24939458d3ce45e01c0850, type: 3}
 --- !u!4 &499616196 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4263821520802344394, guid: 46c131675f24939458d3ce45e01c0850, type: 3}
   m_PrefabInstance: {fileID: 499616195}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &499616197 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2811854296874744544, guid: 46c131675f24939458d3ce45e01c0850, type: 3}
+  m_PrefabInstance: {fileID: 499616195}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &499616198
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 499616197}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9b4680c2af5d046938064c441d38cae9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  sleepColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+  awakeColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
+  witheredSleepColor: {r: 0.45, g: 0.35, b: 0.25, a: 1}
+  visual: {fileID: 0}
+  animator: {fileID: 0}
+  tintVisual: 1
+  colourFadeTime: 0.25
+  animateVisual: 1
+  wakePop: 0.2
+  sleepDip: 0.1
+  popDuration: 0.35
+  isWithered: 0
+  awakeDuration: 4
+  bounceVelocity: 20
+  bounceSquash: {x: 0.3, y: -0.35}
+  squashDuration: 0.4
 --- !u!1001 &505355483
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -914,7 +988,7 @@ PrefabInstance:
       objectReference: {fileID: 6200000, guid: a6a3a48f7f08147ec8ad5481c91ea2fa, type: 2}
     - target: {fileID: 2811854296874744544, guid: 46c131675f24939458d3ce45e01c0850, type: 3}
       propertyPath: m_Name
-      value: WitheredFlower_4 (P4 -> P5)
+      value: BounceFlower_4  (always on, P4 -> P5)
       objectReference: {fileID: 0}
     - target: {fileID: 2811854296874744544, guid: 46c131675f24939458d3ce45e01c0850, type: 3}
       propertyPath: m_Layer
@@ -964,16 +1038,53 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 1393998483606980869, guid: 46c131675f24939458d3ce45e01c0850, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 2811854296874744544, guid: 46c131675f24939458d3ce45e01c0850, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 505355486}
   m_SourcePrefab: {fileID: 100100000, guid: 46c131675f24939458d3ce45e01c0850, type: 3}
 --- !u!4 &505355484 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4263821520802344394, guid: 46c131675f24939458d3ce45e01c0850, type: 3}
   m_PrefabInstance: {fileID: 505355483}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &505355485 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2811854296874744544, guid: 46c131675f24939458d3ce45e01c0850, type: 3}
+  m_PrefabInstance: {fileID: 505355483}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &505355486
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 505355485}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9b4680c2af5d046938064c441d38cae9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  sleepColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+  awakeColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
+  witheredSleepColor: {r: 0.45, g: 0.35, b: 0.25, a: 1}
+  visual: {fileID: 0}
+  animator: {fileID: 0}
+  tintVisual: 1
+  colourFadeTime: 0.25
+  animateVisual: 1
+  wakePop: 0.2
+  sleepDip: 0.1
+  popDuration: 0.35
+  isWithered: 0
+  awakeDuration: 4
+  bounceVelocity: 20
+  bounceSquash: {x: 0.3, y: -0.35}
+  squashDuration: 0.4
 --- !u!1 &650485012
 GameObject:
   m_ObjectHideFlags: 0
@@ -1816,7 +1927,7 @@ PrefabInstance:
       objectReference: {fileID: 6200000, guid: a6a3a48f7f08147ec8ad5481c91ea2fa, type: 2}
     - target: {fileID: 2811854296874744544, guid: 46c131675f24939458d3ce45e01c0850, type: 3}
       propertyPath: m_Name
-      value: WitheredFlower_3 (P3 -> P4)
+      value: BounceFlower_3  (always on, P3 -> P4)
       objectReference: {fileID: 0}
     - target: {fileID: 2811854296874744544, guid: 46c131675f24939458d3ce45e01c0850, type: 3}
       propertyPath: m_Layer
@@ -1862,16 +1973,53 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 1393998483606980869, guid: 46c131675f24939458d3ce45e01c0850, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 2811854296874744544, guid: 46c131675f24939458d3ce45e01c0850, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1255941756}
   m_SourcePrefab: {fileID: 100100000, guid: 46c131675f24939458d3ce45e01c0850, type: 3}
 --- !u!4 &1255941754 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4263821520802344394, guid: 46c131675f24939458d3ce45e01c0850, type: 3}
   m_PrefabInstance: {fileID: 1255941753}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1255941755 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2811854296874744544, guid: 46c131675f24939458d3ce45e01c0850, type: 3}
+  m_PrefabInstance: {fileID: 1255941753}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1255941756
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1255941755}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9b4680c2af5d046938064c441d38cae9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  sleepColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+  awakeColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
+  witheredSleepColor: {r: 0.45, g: 0.35, b: 0.25, a: 1}
+  visual: {fileID: 0}
+  animator: {fileID: 0}
+  tintVisual: 1
+  colourFadeTime: 0.25
+  animateVisual: 1
+  wakePop: 0.2
+  sleepDip: 0.1
+  popDuration: 0.35
+  isWithered: 0
+  awakeDuration: 4
+  bounceVelocity: 20
+  bounceSquash: {x: 0.3, y: -0.35}
+  squashDuration: 0.4
 --- !u!1 &1285384744
 GameObject:
   m_ObjectHideFlags: 0
@@ -2625,7 +2773,7 @@ PrefabInstance:
       objectReference: {fileID: 6200000, guid: a6a3a48f7f08147ec8ad5481c91ea2fa, type: 2}
     - target: {fileID: 2811854296874744544, guid: 46c131675f24939458d3ce45e01c0850, type: 3}
       propertyPath: m_Name
-      value: WitheredFlower_2 (P1 -> P2)
+      value: BounceFlower_2  (always on, P1 -> P2)
       objectReference: {fileID: 0}
     - target: {fileID: 2811854296874744544, guid: 46c131675f24939458d3ce45e01c0850, type: 3}
       propertyPath: m_Layer
@@ -2671,16 +2819,53 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 1393998483606980869, guid: 46c131675f24939458d3ce45e01c0850, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 2811854296874744544, guid: 46c131675f24939458d3ce45e01c0850, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2077801386}
   m_SourcePrefab: {fileID: 100100000, guid: 46c131675f24939458d3ce45e01c0850, type: 3}
 --- !u!4 &2077801384 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4263821520802344394, guid: 46c131675f24939458d3ce45e01c0850, type: 3}
   m_PrefabInstance: {fileID: 2077801383}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &2077801385 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2811854296874744544, guid: 46c131675f24939458d3ce45e01c0850, type: 3}
+  m_PrefabInstance: {fileID: 2077801383}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2077801386
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2077801385}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9b4680c2af5d046938064c441d38cae9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  sleepColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+  awakeColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
+  witheredSleepColor: {r: 0.45, g: 0.35, b: 0.25, a: 1}
+  visual: {fileID: 0}
+  animator: {fileID: 0}
+  tintVisual: 1
+  colourFadeTime: 0.25
+  animateVisual: 1
+  wakePop: 0.2
+  sleepDip: 0.1
+  popDuration: 0.35
+  isWithered: 0
+  awakeDuration: 4
+  bounceVelocity: 20
+  bounceSquash: {x: 0.3, y: -0.35}
+  squashDuration: 0.4
 --- !u!1 &2087245030
 GameObject:
   m_ObjectHideFlags: 0

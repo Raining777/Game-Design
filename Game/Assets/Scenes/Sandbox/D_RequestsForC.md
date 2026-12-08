@@ -4,7 +4,7 @@ D 在自己的沙盒场景里用临时原型试了下面这些机关，手感已
 
 | # | 机关 | 用在哪个场景 | 要光吗 |
 |---|---|---|---|
-| 1 | Always Awake 开关（弹跳花、水母） | Sandbox_D、Sandbox_D_WillowTest、Sandbox_D_Level02 | 不要 |
+| 1 | Always Awake 开关（弹跳花、枯萎花、水母） | Sandbox_D、Sandbox_D_WillowTest、Sandbox_D_Level02、Sandbox_D_Level03、Sandbox_D_Level03_v2 | 不要 |
 | 2 | 柳条荡秋千 | Sandbox_D_WillowTest | 一根不要、一根要 |
 | 3 | 暗洞视野 | Sandbox_D_WillowTest | 和光有关 |
 | 4 | 会长的树根 | Sandbox_D_Level03_v2 | 要 |
@@ -15,7 +15,7 @@ D 在自己的沙盒场景里用临时原型试了下面这些机关，手感已
 ## 1. Always Awake 开关（最急）
 - 加在 `LightReceiver`（或 `BounceFlower`/`Jellyfish`）上的一个勾选项。
 - 勾上后：开场就醒着；不能交光、不能收光（E 不会选中它）；回检查点后仍然醒着。
-- 决定：**所有弹跳花和水母都不要光**，当作环境机关。第二关的光取舍留给螃蟹、海藻、触手海葵。
+- 决定：**所有弹跳花（包括第三关的枯萎花）和水母都不要光**，当作环境机关。第二关的光取舍留给螃蟹、海藻、触手海葵。
 
 ## 2. 柳条荡秋千
 - 柳条从高处垂下，醒着时会自己轻轻摆。
