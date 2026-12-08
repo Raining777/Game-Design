@@ -1085,7 +1085,7 @@ GameObject:
   - component: {fileID: 484217449}
   - component: {fileID: 484217448}
   m_Layer: 3
-  m_Name: WallLeaf_1 (right wall, folds on a rhythm, P3 -> P4)
+  m_Name: WallLeaf_1 (right wall, static, P3 -> P4)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1120,7 +1120,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b761aa4e4919b4e2dba4710ab958fa27, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  rhythmic: 1
+  rhythmic: 0
   openTime: 2.5
   closedTime: 1.5
   warnTime: 0.6
@@ -1128,6 +1128,8 @@ MonoBehaviour:
   openColor: {r: 0.45, g: 0.8, b: 0.35, a: 1}
   warnColor: {r: 0.95, g: 0.85, b: 0.3, a: 1}
   closedColor: {r: 0.3, g: 0.45, b: 0.25, a: 0.45}
+  wallSide: 1
+  droopAngle: 70
 --- !u!251 &484217449
 PlatformEffector2D:
   m_ObjectHideFlags: 0
@@ -3202,6 +3204,8 @@ MonoBehaviour:
   openColor: {r: 0.45, g: 0.8, b: 0.35, a: 1}
   warnColor: {r: 0.95, g: 0.85, b: 0.3, a: 1}
   closedColor: {r: 0.3, g: 0.45, b: 0.25, a: 0.45}
+  wallSide: 1
+  droopAngle: 70
 --- !u!251 &2050830737
 PlatformEffector2D:
   m_ObjectHideFlags: 0
