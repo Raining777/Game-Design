@@ -207,9 +207,22 @@ MonoBehaviour:
   awakeColor: {r: 1, g: 0.5330188, b: 0.89130324, a: 1}
   witheredSleepColor: {r: 0.45, g: 0.35, b: 0.25, a: 1}
   visual: {fileID: 7451527241333242179}
+  animator: {fileID: 0}
+  tintVisual: 1
+  colourFadeTime: 0.25
+  animateVisual: 1
+  wakePop: 0.2
+  sleepDip: 0.1
+  popDuration: 0.35
+  alwaysAwake: 1
   isWithered: 0
   awakeDuration: 4
   bounceVelocity: 18
+  wakeOnTouch: 1
+  stayLitRange: 1.5
+  stayLitAfterLeaving: 0.8
+  bounceSquash: {x: 0.3, y: -0.35}
+  squashDuration: 0.4
   riseHeight: 1
   riseSpeed: 1.5
   bobAmount: 0.15

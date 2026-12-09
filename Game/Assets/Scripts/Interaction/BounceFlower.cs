@@ -25,7 +25,7 @@ public class BounceFlower : LightReceiver
     // Raised every time the player bounces off this flower (E hooks sound / Animator trigger here)
     public event Action<BounceFlower> Bounced;
 
-    public override bool UsesPlayerLight => !wakeOnTouch;
+    public override bool UsesPlayerLight => base.UsesPlayerLight && !wakeOnTouch;
 
     private Collider2D flowerCollider;
     private Transform player;  // Remembered from the last touch
@@ -41,7 +41,7 @@ public class BounceFlower : LightReceiver
     {
         base.Update(); // Colour fade and pop animation from LightReceiver
 
-        if (!wakeOnTouch || !IsAwake || player == null) return;
+        if (!wakeOnTouch || AlwaysAwake || !IsAwake || player == null) return;
 
         if (PlayerIsNear())
         {
