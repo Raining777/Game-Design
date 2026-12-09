@@ -119,7 +119,7 @@ public class PlayerLight : MonoBehaviour
         activeOrbs.Add(orb);
         if (blocking) blockingFlights++;
 
-        orb.Launch(start, end, orbFlightTime, () =>
+        orb.Launch(start, end, orbFlightTime * receiver.OrbTimeScale, () =>
         {
             activeOrbs.Remove(orb);
             if (blocking) blockingFlights = Mathf.Max(0, blockingFlights - 1);

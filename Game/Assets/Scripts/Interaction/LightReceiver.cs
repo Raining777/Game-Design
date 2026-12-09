@@ -46,6 +46,9 @@ public class LightReceiver : MonoBehaviour
     // PlayerLight ignores these, so E never targets them and they never use the player's light.
     public virtual bool UsesPlayerLight => true;
 
+    // Multiplies PlayerLight's orb flight time for this object (e.g. wind chimes want the light to arrive fast)
+    public virtual float OrbTimeScale => 1f;
+
     // Raised when the object wakes up or falls asleep (E hooks animation and sound here)
     public event Action<LightReceiver> Woke;
     public event Action<LightReceiver> Slept;
@@ -113,6 +116,16 @@ public class LightReceiver : MonoBehaviour
     {
         if (IsAwake) return;
         SetAwake(true, true);
+    }
+
+    // Lent light comes home by itself, e.g. a wind chime once the player has moved away.
+    // The orb flies back to the player the same way as for a withered object.
+    protected void ReturnLightToPlayer()
+    {
+        if (!IsAwake) return;
+        StopWitherTimer();
+        SetAwake(false, true);
+        LightAutoReturned?.Invoke(this);
     }
 
     // The player takes the light back by hand
