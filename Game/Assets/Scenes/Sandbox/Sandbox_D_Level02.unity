@@ -833,6 +833,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1652152482}
     m_Modifications:
+    - target: {fileID: 2396073330274998101, guid: 6e673487397ddf742878e82361bfeb6d, type: 3}
+      propertyPath: holdTime
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 2396073330274998101, guid: 6e673487397ddf742878e82361bfeb6d, type: 3}
+      propertyPath: escapePresses
+      value: 2
+      objectReference: {fileID: 0}
     - target: {fileID: 2723501640627394953, guid: 6e673487397ddf742878e82361bfeb6d, type: 3}
       propertyPath: m_LocalPosition.x
       value: 57
@@ -4098,6 +4106,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1652152482}
     m_Modifications:
+    - target: {fileID: 789136700849106660, guid: e1e831e51436c084d89a3b8b811fad07, type: 3}
+      propertyPath: strength
+      value: 2
+      objectReference: {fileID: 0}
     - target: {fileID: 4513883288845565699, guid: e1e831e51436c084d89a3b8b811fad07, type: 3}
       propertyPath: m_Name
       value: WaterCurrent_1 (pushes left over the gap)
@@ -5864,9 +5876,37 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3898454256676951548, guid: 722d90b5bcc157b4ab21c3821268fe36, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 2.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 3898454256676951548, guid: 722d90b5bcc157b4ab21c3821268fe36, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 1.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 3898454256676951548, guid: 722d90b5bcc157b4ab21c3821268fe36, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -0.01
+      objectReference: {fileID: 0}
+    - target: {fileID: 5683830836537585843, guid: 722d90b5bcc157b4ab21c3821268fe36, type: 3}
+      propertyPath: m_Size.x
+      value: 3.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 5683830836537585843, guid: 722d90b5bcc157b4ab21c3821268fe36, type: 3}
+      propertyPath: m_Size.y
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 5683830836537585843, guid: 722d90b5bcc157b4ab21c3821268fe36, type: 3}
+      propertyPath: m_Offset.x
+      value: 0.95
+      objectReference: {fileID: 0}
+    - target: {fileID: 5683830836537585843, guid: 722d90b5bcc157b4ab21c3821268fe36, type: 3}
+      propertyPath: m_Offset.y
+      value: 3
+      objectReference: {fileID: 0}
     - target: {fileID: 7550370267200941306, guid: 722d90b5bcc157b4ab21c3821268fe36, type: 3}
       propertyPath: m_Name
-      value: Seaweed_1 (give light in the pit, grows to top -1, climb out right)
+      value: Seaweed_1 (give light in the pit, grows to top -1.6, climb out right)
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
