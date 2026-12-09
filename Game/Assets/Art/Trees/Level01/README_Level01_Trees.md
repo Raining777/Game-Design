@@ -1,12 +1,24 @@
-# Level 1 mid-ground trees (E)
+# 第一关中景树（E）
 
-Level01_MidTrees.prefab holds the two mossy-branch trees. Put it at (0,0,0) in the level scene.
+更新：2026-12-09。两棵带苔藓粗枝的中景树，枝条就是两个高台的外观。
 
-| Tree | Branch top | Matches collider |
-|---|---|---|
-| Tree_Level01_A_Seed2 | y 4.8, tip at x 25.75 | HighLedge_Seed2 (x 26–31) |
-| Tree_Level01_B_Seed3 | y 4.8, tip at x 70.8 | HighLedge_Seed3 (x 71–76) |
+| 文件 | 对应高台 | 枝条苔藓顶面 |
+| --- | --- | --- |
+| `Tree_Level01_A_Seed2.png` | HighLedge_Seed2（x 26~31，顶 4.8） | y 4.8，枝尖 x 25.75 |
+| `Tree_Level01_B_Seed3.png` | HighLedge_Seed3（x 71~76，顶 4.8） | y 4.8，枝尖 x 70.8 |
+| `Level01_MidTrees.prefab` | 两棵树，Order in Layer **-2**，位置已摆好 | |
 
-Sorting: background -3, trees -2, terrain grass -1 (hides the roots), player 0.
-The trees are art only. The HighLedge colliders stay; untick only their Sprite Renderer.
-If D moves a ledge, move the matching tree by the same amount.
+导入：PPU 108.889，左上角为轴心，无 mipmap，压缩 None，最大尺寸 4096（两张图都宽于 2048）。
+
+## 设计说明
+
+- 树干在平台右侧，枝条向左伸，左边空出来给弹跳花把玩家送上去；拿到种子后两边都能直接跳下。
+- 枝条从树干那头略微抬起（约 3°），越靠近树干越粗，颜色从树干的薄雾感过渡到枝尖与草坡同色，读起来像从中景伸到玩家这一层。
+- 碰撞体仍是水平的。靠树干最后约半格，苔藓比碰撞体高约 0.3，主角站在那里会略陷进苔藓。
+- 树根埋在草坡后面（草坡 -1 挡住树 -2）。
+
+## 放进关卡
+
+1. 把 `Level01_MidTrees.prefab` 拖进场景，Position 设 (0, 0, 0)。
+2. 两个 HighLedge 只取消勾选 Sprite Renderer，碰撞体保留。
+3. D 移动了高台，就把对应那棵树移动同样的距离。

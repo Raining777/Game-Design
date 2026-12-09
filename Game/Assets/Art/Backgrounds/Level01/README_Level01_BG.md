@@ -1,16 +1,27 @@
 # 第一关森林背景（E）
 
-- 图片：`BG_Level01_Forest.png`，3072×1024（3:1）。第二版错落森林：原图 1792×1024 加 ChatGPT 向右扩图，对齐拼接后统一调色（提亮暗部、偏暖、绿色饱和度 +15%）。
-- 导入：Sprite (Single)，无 mipmap，压缩 None，Bilinear，Clamp，PPU 64（原尺寸 = 48 × 16 格），最大尺寸 4096。
-- 预制体：`BG_Level01_Forest.prefab`，SpriteRenderer 排序 Default / Order -2，带 `BackgroundParallax`。
-- 预览：打开 `BG_Level01_Preview.unity` 按 Play，用方向键/WASD 移动摄像机。
+更新：2026-12-09，对齐 D 最新第一关布局（main `d8b97a5`，`Sandbox_D_WillowTest.unity`）。
 
-## 放进第一关（D 操作，或 D 同意后由 E 操作）
+## 文件
 
-1. 打开第一关场景（目前是 `Scenes/Sandbox/Sandbox_D.unity`）。
-2. 把 `BG_Level01_Forest.prefab` 拖进 Hierarchy 根目录，位置随便（运行时脚本会自己摆）。
-3. `Camera Min / Camera Max` 填摄像机中心能走到的范围。默认值 (-9,-3) ~ (60,7) 按第一关现状（地面 y=0、坑底 -4、高台 4.8、关卡 x -9~60）。关卡改长了就改这两个数。
-4. 地形、植物等如果有 Order 小于 -2 的，会被背景挡住，改成 -1 或以上。
-5. 不需要改摄像机或 CameraFollow。
+| 文件 | 说明 |
+| --- | --- |
+| `BG_Level01_Forest.png` | 3072×1024（3:1）。错落森林第二版：生成原图 + 向右扩图，拼接后统一调色（提亮、偏暖、绿色更鲜明） |
+| `BG_Level01_Forest.prefab` | SpriteRenderer，Order in Layer **-3**，带 `BackgroundParallax` |
+| `BG_Level01_Preview.unity` | 只看背景的预览场景 |
+| `../BackgroundParallax.cs` | 有边界的视差：摄像机在 Camera Min~Max 之间移动时，背景只在自己的富余范围内平移，任何位置都盖满屏幕 |
+| `../BackgroundPreviewPan.cs` | 预览场景用：方向键 / WASD 移动摄像机（只在预览场景里用，关卡不要挂） |
 
-`Cover Height` 越大，背景放得越大、左右/上下移动越明显；默认 1.15。
+导入设置：Sprite (Single)，PPU 64（原尺寸 48×16 格），无 mipmap，压缩 None，Bilinear，Clamp，最大尺寸 4096。
+
+## 当前参数
+
+- `Camera Min` = (-9, -3)，`Camera Max` = (112, 9)：摄像机中心在第一关能到的范围（起点到出口平台）。
+- `Cover Height` = 1.15：越大背景放得越大、移动越明显。
+- 排序：背景 -3 → 中景树 -2 → 草坡 -1 → 玩家与互动物体 0。
+
+## 放进关卡
+
+1. 把 `BG_Level01_Forest.prefab` 拖进场景根目录，位置随意（运行时脚本自己摆）。
+2. 关卡长度改了，就改 `Camera Min / Camera Max`。
+3. 不需要改摄像机或 CameraFollow。
