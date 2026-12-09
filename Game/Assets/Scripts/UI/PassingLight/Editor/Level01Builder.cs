@@ -7,23 +7,27 @@ namespace PassingLight.Editor
 {
     /// <summary>
     /// A's Level 1 assembly: builds Assets/Scenes/Level01.unity from D's
-    /// greybox layout (PR #22) using B/C's real prefabs, plus A's UI, hints,
-    /// checkpoint/fall-zone glue and a provisional storybook visual layer.
+    /// latest greybox layout (Sandbox_D_WillowTest.unity on main adb69ff,
+    /// pit 2 is 31 wide, tunnel + shaft + house at the east end) using B/C's
+    /// real prefabs and E's art prefabs, plus A's UI, hints, checkpoint/
+    /// fall-zone glue and a provisional storybook visual layer.
     ///
     /// B/C/E files are NOT modified: overrides and added components live on
-    /// prefab INSTANCES in this scene only. Provisional art lives in
-    /// Assets/UI/PassingLight/Resources/WorldArt/ (A's folder) until E
-    /// replaces it.
+    /// prefab INSTANCES in this scene only. When E's art prefabs are present
+    /// (BG_Level01_Forest, Level01_TerrainArt, Level01_MidTrees) they are
+    /// instantiated per E's handoff and the greybox SpriteRenderers are
+    /// hidden (colliders stay); otherwise A's procedural art is the fallback.
     ///
-    /// Layout corrections from the design audit:
-    ///   - Pits widened to 12 units (9 was single-jump clearable, so the E
-    ///     lesson could be skipped); bridges grown to match.
-    ///   - Pit 1 is soft (safe shelf, no hazard) so first bridge failures are
-    ///     gentle, matching the story doc; pit 2 stays a real hazard.
-    ///   - Ground blocks run flush to both walls (no endless-fall slots).
+    /// Layout notes (D's design):
+    ///   - Pit 1 (10..19) and pit 2 (34..65, 31 wide) both have step-backs
+    ///     at their west lips; pit 2 is crossed by three wind chimes
+    ///     (give light with E; the light comes back by itself).
+    ///   - Tunnel mouth at x 84..86, tunnel pit (82..91, floor -10) crossed
+    ///     by VineBridge_Tunnel, shaft ledges climb to the house, exit door
+    ///     flower on the balcony at x 119.
     ///   - Debug keys are cleared on the player instance.
-    ///   - VineBridge Platform is aligned to the root (surface flush at y=0,
-    ///     trigger spans -0.7..0.3, always within E range).
+    ///   - VineBridge Platform is aligned to the root (surface flush with the
+    ///     surrounding floors, trigger within E range).
     ///
     /// Batch entry:  Unity.exe -batchmode -quit -projectPath Game
     ///   -executeMethod PassingLight.Editor.Level01Builder.BuildAll
@@ -76,8 +80,8 @@ namespace PassingLight.Editor
             Camera camera = NewCamera();
             CameraFollow follow = camera.gameObject.AddComponent<CameraFollow>();
             follow.useBounds = true;
-            follow.minPosition = new Vector2(0f, -2.4f);
-            follow.maxPosition = new Vector2(51.6f, 3.6f);
+            follow.minPosition = new Vector2(-9f, -3f);
+            follow.maxPosition = new Vector2(112f, 9f);
             follow.smoothTime = 0.18f;
 
             // ---------------------------------------------------------------
@@ -85,6 +89,14 @@ namespace PassingLight.Editor
             // ---------------------------------------------------------------
             GameObject background = Root("Background");
 
+            // E's forest background (per E's handoff: order -3, parallax auto-finds
+            // the camera, Camera Min (-9,-3) / Max (112,9) baked into the prefab).
+            // A's procedural backdrop below is the fallback when the art is absent.
+            GameObject eBackground = Instantiate("Assets/Art/Backgrounds/Level01/BG_Level01_Forest.prefab", null);
+            bool eArtPresent = eBackground != null;
+
+            if (!eArtPresent)
+            {
             // Sky gradient + dawn sun (nearly screen-locked)
             AddParallax(SpriteObject("Dawn Sky", background.transform, new Vector3(26f, 2.6f, 25f), new Vector3(95f, 22f, 1f), Color.white, ProceduralSprites.SkyGradient(), -31, false), 0.05f, new Vector3(26f, 2.6f, 0f));
             SpriteObject("Dawn Sun", background.transform, new Vector3(12f, -0.8f, 24f), new Vector3(17f, 8f, 1f), new Color(DawnPeach.r, DawnPeach.g, DawnPeach.b, 0.55f), ProceduralSprites.SunGlow(), -30, true);
@@ -121,6 +133,7 @@ namespace PassingLight.Editor
                 GameObject sunbeam = SpriteObject("Sunbeam", background.transform, new Vector3(x, 5.6f, 20f), new Vector3(2.4f, 15f, 1f), new Color(1f, 0.97f, 0.9f, 0.10f), beam, -23, true);
                 sunbeam.transform.localRotation = Quaternion.Euler(0f, 0f, 12f);
             }
+            }
 
             // ---------------------------------------------------------------
             // Terrain (corrected greybox layout, layer 3 = Ground)
@@ -128,34 +141,78 @@ namespace PassingLight.Editor
             GameObject terrainRoot = Root("Terrain");
             Sprite groundTile = ProceduralSprites.GroundTile();
 
-            TerrainBlock("Ground_Start", terrainRoot.transform, new Vector2(0.75f, -2.5f), new Vector2(18.5f, 5f), frictionless, groundTile, Color.white);
-            TerrainBlock("Ground_Middle", terrainRoot.transform, new Vector2(28f, -2.5f), new Vector2(12f, 5f), frictionless, groundTile, Color.white);
-            TerrainBlock("Ground_End", terrainRoot.transform, new Vector2(53.25f, -2.5f), new Vector2(14.5f, 5f), frictionless, groundTile, Color.white);
-            TerrainBlock("Pit1_Floor", terrainRoot.transform, new Vector2(16f, -4.5f), new Vector2(12f, 1f), frictionless, groundTile, new Color(0.72f, 0.75f, 0.69f, 1f));
-            TerrainBlock("Pit1_Shelf", terrainRoot.transform, new Vector2(16f, -2.5f), new Vector2(12f, 1f), frictionless, groundTile, new Color(0.85f, 0.86f, 0.82f, 1f));
-            TerrainBlock("Pit2_Floor", terrainRoot.transform, new Vector2(40f, -4.5f), new Vector2(12f, 1f), frictionless, groundTile, new Color(0.72f, 0.75f, 0.69f, 1f));
-            TerrainBlock("Pit2_StepBack", terrainRoot.transform, new Vector2(35.5f, -2.75f), new Vector2(1.5f, 2.5f), frictionless, groundTile, new Color(0.8f, 0.82f, 0.77f, 1f));
+            TerrainBlock("Ground_Start", terrainRoot.transform, new Vector2(1f, -2.5f), new Vector2(18f, 5f), frictionless, groundTile, Color.white);
+            TerrainBlock("Ground_Middle", terrainRoot.transform, new Vector2(26.5f, -2.5f), new Vector2(15f, 5f), frictionless, groundTile, Color.white);
+            TerrainBlock("Ground_End", terrainRoot.transform, new Vector2(74.5f, -4f), new Vector2(19f, 8f), frictionless, groundTile, Color.white);
+            TerrainBlock("Pit1_StepBack", terrainRoot.transform, new Vector2(10.75f, -2.75f), new Vector2(1.5f, 2.5f), frictionless, groundTile, new Color(0.8f, 0.82f, 0.77f, 1f));
+            TerrainBlock("Pit1_Floor", terrainRoot.transform, new Vector2(14.5f, -4.5f), new Vector2(9f, 1f), frictionless, groundTile, new Color(0.72f, 0.75f, 0.69f, 1f));
+            TerrainBlock("Pit2_StepBack", terrainRoot.transform, new Vector2(34.75f, -2.75f), new Vector2(1.5f, 2.5f), frictionless, groundTile, new Color(0.8f, 0.82f, 0.77f, 1f));
+            TerrainBlock("Pit2_Floor", terrainRoot.transform, new Vector2(49.5f, -4.5f), new Vector2(31f, 1f), frictionless, groundTile, new Color(0.72f, 0.75f, 0.69f, 1f));
             TerrainBlock("Ledge_Seed1", terrainRoot.transform, new Vector2(4f, 0.6f), new Vector2(2f, 1.2f), frictionless, groundTile, new Color(0.85f, 0.86f, 0.82f, 1f));
             TerrainBlock("HighLedge_Seed2", terrainRoot.transform, new Vector2(28.5f, 4.3f), new Vector2(5f, 1f), frictionless, groundTile, new Color(0.8f, 0.83f, 0.78f, 1f));
-            TerrainBlock("HighLedge_Seed3", terrainRoot.transform, new Vector2(51.5f, 4.3f), new Vector2(5f, 1f), frictionless, groundTile, new Color(0.8f, 0.83f, 0.78f, 1f));
+            TerrainBlock("HighLedge_Seed3", terrainRoot.transform, new Vector2(73.5f, 4.3f), new Vector2(5f, 1f), frictionless, groundTile, new Color(0.8f, 0.83f, 0.78f, 1f));
+
+            // Tunnel + shaft + house (D's prototype geometry, east of the cliff)
+            Color tunnelTint = new Color(0.36f, 0.45f, 0.32f, 1f);
+            TerrainBlock("TunnelFloor_A", terrainRoot.transform, new Vector2(79f, -7f), new Vector2(6f, 2f), frictionless, groundTile, tunnelTint);
+            TerrainBlock("TunnelFill_under_A", terrainRoot.transform, new Vector2(79f, -9.5f), new Vector2(6f, 3f), frictionless, groundTile, tunnelTint);
+            TerrainBlock("TunnelCeiling", terrainRoot.transform, new Vector2(82f, -1.5f), new Vector2(8f, 3f), frictionless, groundTile, tunnelTint);
+            TerrainBlock("TunnelPit_StepBack", terrainRoot.transform, new Vector2(82.75f, -9f), new Vector2(1.5f, 2f), frictionless, groundTile, new Color(0.8f, 0.82f, 0.77f, 1f));
+            TerrainBlock("TunnelPit_Floor", terrainRoot.transform, new Vector2(86.5f, -10.5f), new Vector2(9f, 1f), frictionless, groundTile, new Color(0.72f, 0.75f, 0.69f, 1f));
+            TerrainBlock("TunnelFloor_B", terrainRoot.transform, new Vector2(94.5f, -8.5f), new Vector2(7f, 5f), frictionless, groundTile, tunnelTint);
+            TerrainBlock("Bedrock", terrainRoot.transform, new Vector2(87f, -11.5f), new Vector2(60f, 1f), frictionless, groundTile, tunnelTint);
+            TerrainBlock("Shaft_Ledge1", terrainRoot.transform, new Vector2(94.5f, -3.3f), new Vector2(3f, 0.6f), frictionless, groundTile, new Color(0.8f, 0.83f, 0.78f, 1f));
+            TerrainBlock("Shaft_Ledge2", terrainRoot.transform, new Vector2(91.25f, -0.3f), new Vector2(2.5f, 0.6f), frictionless, groundTile, new Color(0.8f, 0.83f, 0.78f, 1f));
+            TerrainBlock("Shaft_Ledge3", terrainRoot.transform, new Vector2(94.5f, 2.7f), new Vector2(3f, 0.6f), frictionless, groundTile, new Color(0.8f, 0.83f, 0.78f, 1f));
+            TerrainBlock("Cliff", terrainRoot.transform, new Vector2(88f, 4.5f), new Vector2(4f, 15f), frictionless, groundTile, tunnelTint);
+            TerrainBlock("House_Ceiling", terrainRoot.transform, new Vector2(95f, 9.5f), new Vector2(18f, 1f), frictionless, groundTile, tunnelTint);
+            TerrainBlock("HouseBase", terrainRoot.transform, new Vector2(106f, -2.7f), new Vector2(20f, 16.6f), frictionless, groundTile, tunnelTint);
+            TerrainBlock("Balcony_Wall_R", terrainRoot.transform, new Vector2(116.5f, 10.8f), new Vector2(1f, 10.4f), frictionless, groundTile, tunnelTint);
 
             // Boundary walls: invisible colliders so the dawn vista stays open
             InvisibleWall("Wall_LeftBound", terrainRoot.transform, new Vector2(-8.5f, 2.5f), new Vector2(1f, 15f), frictionless);
-            InvisibleWall("Wall_RightBound", terrainRoot.transform, new Vector2(60.5f, 2.5f), new Vector2(1f, 15f), frictionless);
+            InvisibleWall("Wall_RightBound", terrainRoot.transform, new Vector2(82.5f, 2.5f), new Vector2(1f, 15f), frictionless);
+
+            // Tunnel darkness prototype (D): near-black covers over the tunnel
+            SpriteObject("DarkCover_0", terrainRoot.transform, new Vector3(83f, -6f, 0.3f), new Vector3(14f, 12f, 1f), new Color(0.03f, 0.03f, 0.06f, 1f), groundTile, 50, false);
+            SpriteObject("DarkCover_1", terrainRoot.transform, new Vector3(94f, -3.25f, 0.3f), new Vector3(8f, 17.5f, 1f), new Color(0.03f, 0.03f, 0.06f, 1f), groundTile, 50, false);
+
+            // Tunnel backdrops (decoration, no colliders)
+            SpriteObject("TunnelBackground_0", terrainRoot.transform, new Vector3(83f, -6.5f, 0.5f), new Vector3(14f, 7f, 1f), new Color(0.32f, 0.24f, 0.18f, 1f), groundTile, -10, false);
+            SpriteObject("TunnelBackground_1", terrainRoot.transform, new Vector3(93f, -0.2f, 0.5f), new Vector3(6f, 11.6f, 1f), new Color(0.32f, 0.24f, 0.18f, 1f), groundTile, -10, false);
+            SpriteObject("TunnelBackground_2", terrainRoot.transform, new Vector3(97f, 7.3f, 0.5f), new Vector3(14f, 3.4f, 1f), new Color(0.55f, 0.42f, 0.3f, 1f), groundTile, -10, false);
 
             // Stream water in pit 2 (decoration only; the fall zone is beneath)
-            GameObject waterB = SpriteObject("Stream Pit 2", terrainRoot.transform, new Vector3(40f, -3.55f, -0.3f), new Vector3(12.4f, 1.1f, 1f), Color.white, ProceduralSprites.WaterTile(), 2, false);
+            GameObject waterB = SpriteObject("Stream Pit 2", terrainRoot.transform, new Vector3(49.5f, -3.55f, -0.3f), new Vector3(31f, 1.1f, 1f), Color.white, ProceduralSprites.WaterTile(), 2, false);
             waterB.AddComponent<WaterSurfaceAnim>();
+
+            // E's terrain art + mid trees (handoff: place at (0,0,0), hide the
+            // greybox sprites but keep their colliders)
+            GameObject terrainArt = Instantiate("Assets/Art/Terrain/Level01/Level01_TerrainArt.prefab", null);
+            GameObject midTrees = Instantiate("Assets/Art/Trees/Level01/Level01_MidTrees.prefab", null);
+            if (terrainArt != null)
+            {
+                terrainArt.transform.position = Vector3.zero;
+                foreach (Transform child in terrainRoot.transform)
+                {
+                    SpriteRenderer greyboxRenderer = child.GetComponent<SpriteRenderer>();
+                    if (greyboxRenderer != null && child.GetComponent<BoxCollider2D>() != null)
+                    {
+                        greyboxRenderer.enabled = false;
+                    }
+                }
+            }
+            if (midTrees != null) midTrees.transform.position = Vector3.zero;
 
             // Soft dark patches on the ground so the terrain reads less flat
             Sprite mottle = ProceduralSprites.SoftCircle();
             float[][] mottleSpots = {
                 new[] { -4.5f, -0.7f, 2.4f, 0.9f }, new[] { 2.5f, -1.9f, 3.4f, 1.1f },
-                new[] { 7.5f, -0.5f, 2.6f, 0.8f }, new[] { 12.5f, -1.2f, 2.0f, 0.8f },
-                new[] { 16f, -2.5f, 2.6f, 0.5f }, new[] { 26.5f, -1.3f, 2.8f, 1.0f },
-                new[] { 31.5f, -0.4f, 2.4f, 0.7f }, new[] { 40f, -4.3f, 2.2f, 0.5f },
-                new[] { 50.5f, -1.5f, 3.2f, 1.0f }, new[] { 56.5f, -0.6f, 2.8f, 0.8f },
-                new[] { 14.5f, -4.3f, 2.2f, 0.5f },
+                new[] { 7.5f, -0.5f, 2.6f, 0.8f }, new[] { 14.5f, -4.3f, 2.2f, 0.5f },
+                new[] { 26.5f, -1.3f, 2.8f, 1.0f }, new[] { 31.5f, -0.4f, 2.4f, 0.7f },
+                new[] { 40f, -4.3f, 3.2f, 0.5f }, new[] { 50f, -4.3f, 3.6f, 0.5f },
+                new[] { 60f, -4.3f, 3.2f, 0.5f }, new[] { 70f, -0.6f, 2.8f, 0.8f },
+                new[] { 76f, -1.4f, 3.0f, 1.0f }, new[] { 80.5f, -0.5f, 2.6f, 0.8f },
             };
             foreach (float[] spot in mottleSpots)
             {
@@ -167,7 +224,7 @@ namespace PassingLight.Editor
             // ---------------------------------------------------------------
             GameObject dressing = Root("Dressing");
 
-            float[] tuftX = { -6.5f, -1.2f, 7.8f, 13.5f, 19f, 24f, 31.5f, 41.5f, 46.8f, 49.5f, 54f, 58.5f };
+            float[] tuftX = { -6.5f, -1.2f, 7.8f, 13.5f, 19f, 24f, 31.5f, 41.5f, 46.8f, 56f, 63f, 70f, 76.5f, 80.5f, 98f, 104f, 112f };
             Sprite grassTuft = ProceduralSprites.GrassTuft();
             foreach (float x in tuftX)
             {
@@ -175,7 +232,7 @@ namespace PassingLight.Editor
             }
 
             // Boulders: 2-3 overlapping soft circles each
-            float[][] boulderSpots = { new[] { 9.4f, 0f }, new[] { 22.6f, 0f }, new[] { 33.4f, 0f }, new[] { 46.4f, 0f }, new[] { 58.9f, 0f } };
+            float[][] boulderSpots = { new[] { 9.4f, 0f }, new[] { 22.6f, 0f }, new[] { 33.4f, 0f }, new[] { 60f, 0f }, new[] { 68f, 0f }, new[] { 80f, 0f }, new[] { 100f, 5.6f }, new[] { 110f, 5.6f } };
             Sprite softCircle = ProceduralSprites.SoftCircle();
             foreach (float[] spot in boulderSpots)
             {
@@ -183,7 +240,7 @@ namespace PassingLight.Editor
             }
 
             // Reeds at the pit edges (sway via AmbientFloat)
-            float[] reedSpots = { 10.3f, 21.7f, 34.3f, 45.7f };
+            float[] reedSpots = { 10.3f, 18.9f, 34.3f, 64.7f };
             foreach (float x in reedSpots)
             {
                 GameObject reed = SpriteObject("Reeds", dressing.transform, new Vector3(x, -0.3f, -0.15f), new Vector3(1.6f, 1.8f, 1f), new Color(1f, 1f, 1f, 0.9f), grassTuft, 1, false);
@@ -202,7 +259,7 @@ namespace PassingLight.Editor
 
             // Hint stones with pictograms before each pit
             SpriteObject("Hint Stone 1", dressing.transform, new Vector3(8.9f, 0.32f, -0.15f), new Vector3(1.3f, 0.95f, 1f), new Color(1f, 1f, 1f, 0.95f), ProceduralSprites.HintStone1(), 1, false);
-            SpriteObject("Hint Stone 2", dressing.transform, new Vector3(32.9f, 0.32f, -0.15f), new Vector3(1.3f, 0.95f, 1f), new Color(1f, 1f, 1f, 0.95f), ProceduralSprites.HintStone2(), 1, false);
+            SpriteObject("Hint Stone 2", dressing.transform, new Vector3(31.5f, 0.32f, -0.15f), new Vector3(1.3f, 0.95f, 1f), new Color(1f, 1f, 1f, 0.95f), ProceduralSprites.HintStone2(), 1, false);
 
             // ---------------------------------------------------------------
             // Gameplay: player, seeds, bridges, flowers, exit, progress
@@ -252,28 +309,45 @@ namespace PassingLight.Editor
             Sprite seedSprite = ProceduralSprites.SeedSprite();
             BuildSeed(gameplay.transform, "Seed_1 (ledge, teaches jump)", new Vector3(4f, 2f, -0.5f), seedSprite, softCircle);
             BuildSeed(gameplay.transform, "Seed_2 (high ledge, needs BounceFlower_1)", new Vector3(28.5f, 5.5f, -0.5f), seedSprite, softCircle);
-            BuildSeed(gameplay.transform, "Seed_3 (high ledge, needs BounceFlower_2)", new Vector3(51f, 5.5f, -0.5f), seedSprite, softCircle);
+            BuildSeed(gameplay.transform, "Seed_3 (high ledge, needs BounceFlower_2)", new Vector3(73f, 5.5f, -0.5f), seedSprite, softCircle);
 
             // Vine bridges over the pits (12 wide, platform surface flush at y=0)
-            BuildVineBridge(gameplay.transform, "VineBridge_1 (over Pit1)", new Vector3(16f, -0.2f, -0.6f), 12f);
-            BuildVineBridge(gameplay.transform, "VineBridge_2 (over Pit2)", new Vector3(40f, -0.2f, -0.6f), 12f);
+            BuildVineBridge(gameplay.transform, "VineBridge_1 (over Pit1, 9 wide)", new Vector3(14.5f, -0.2f, -0.6f), 9f);
+            BuildVineBridge(gameplay.transform, "VineBridge_Tunnel (9 wide)", new Vector3(94.5f, -6.2f, -0.6f), 9f);
+
+            // Wind chimes across the 31-wide pit 2 (D's design: give light
+            // with E; the light comes back by itself). C's prefab; sprites
+            // that were never committed get A's placeholder overrides.
+            Sprite chimeFallback = ProceduralSprites.Diamond();
+            GameObject chime1 = Instantiate("Assets/Prefabs/Interaction/WindChime.prefab", gameplay.transform);
+            chime1.name = "WindChime_1 (give light with E, comes back by itself)";
+            chime1.transform.position = new Vector3(34.8f, 6.5f, -0.6f);
+            OverrideMissingSprites(chime1, chimeFallback);
+            GameObject chimeMid = Instantiate("Assets/Prefabs/Interaction/WindChime.prefab", gameplay.transform);
+            chimeMid.name = "WindChime_Mid (give light with E, comes back by itself)";
+            chimeMid.transform.position = new Vector3(45f, 8.5f, -0.6f);
+            OverrideMissingSprites(chimeMid, chimeFallback);
+            GameObject chime3 = Instantiate("Assets/Prefabs/Interaction/WindChime.prefab", gameplay.transform);
+            chime3.name = "WindChime_3 (give light with E, comes back by itself)";
+            chime3.transform.position = new Vector3(54.8f, 9.5f, -0.6f);
+            OverrideMissingSprites(chime3, chimeFallback);
 
             // Bounce flowers (touch-activated, no light needed)
             Sprite flowerSprite = ProceduralSprites.BounceFlowerSprite();
             GameObject flower1 = Instantiate("Assets/Prefabs/Interaction/BounceFlower.prefab", gameplay.transform);
             flower1.name = "BounceFlower_1 (to Seed2 ledge)";
-            flower1.transform.position = new Vector3(24.5f, 0.44f, -0.6f);
+            flower1.transform.position = new Vector3(22f, 0.44f, -0.6f);
             OverrideSprite(flower1, flowerSprite);
 
             GameObject flower2 = Instantiate("Assets/Prefabs/Interaction/BounceFlower.prefab", gameplay.transform);
             flower2.name = "BounceFlower_2 (to Seed3 ledge)";
-            flower2.transform.position = new Vector3(48.5f, 0.44f, -0.6f);
+            flower2.transform.position = new Vector3(67f, 0.44f, -0.6f);
             OverrideSprite(flower2, flowerSprite);
 
             // Exit door flower with glow + socket dots
             GameObject exit = Instantiate("Assets/Prefabs/Interaction/ExitFlower.prefab", gameplay.transform);
             exit.name = "ExitFlower (door flower)";
-            exit.transform.position = new Vector3(57f, 1f, -0.5f);
+            exit.transform.position = new Vector3(119f, 6.6f, -0.5f);
             OverrideSprite(exit, ProceduralSprites.DoorFlowerSprite());
             BuildDoorDecoration(exit, softCircle);
 
@@ -283,31 +357,40 @@ namespace PassingLight.Editor
 
             // Checkpoints (B's tag + A's notifier + visual)
             Sprite sprout = ProceduralSprites.Sprout();
-            BuildCheckpoint(gameplay.transform, "Checkpoint_1", new Vector2(23.5f, 0.6f), "First glade", sprout, softCircle);
-            BuildCheckpoint(gameplay.transform, "Checkpoint_2", new Vector2(47.5f, 0.6f), "By the old rock", sprout, softCircle);
+            BuildCheckpoint(gameplay.transform, "Checkpoint_1", new Vector2(20.5f, 0.6f), "First glade", sprout, softCircle);
+            BuildCheckpoint(gameplay.transform, "Checkpoint_2", new Vector2(66.5f, 0.6f), "By the old rock", sprout, softCircle);
 
             // Fall zone in pit 2 only (pit 1 is the gentle tutorial shelf)
-            BuildFallZone(gameplay.transform, "FallZone_Pit2", new Vector2(40f, -3.2f), new Vector2(11.6f, 1.6f));
+            BuildFallZone(gameplay.transform, "FallZone_Pit2", new Vector2(49.5f, -3.2f), new Vector2(31f, 1.6f));
+            BuildFallZone(gameplay.transform, "FallZone_TunnelPit", new Vector2(86.5f, -9.2f), new Vector2(9f, 1.6f));
 
             // ---------------------------------------------------------------
             // Ambient fireflies + wisp guide + world feedback
             // ---------------------------------------------------------------
             BuildFireflies(gameplay.transform, new Vector3(6f, 3f, -2f), new Vector3(24f, 8f, 1f), 2.5f, 30);
             BuildFireflies(gameplay.transform, new Vector3(30f, 4.5f, -2f), new Vector3(22f, 8f, 1f), 2f, 26);
-            BuildFireflies(gameplay.transform, new Vector3(50f, 3.5f, -2f), new Vector3(20f, 7f, 1f), 2f, 24);
+            BuildFireflies(gameplay.transform, new Vector3(50f, 5f, -2f), new Vector3(22f, 8f, 1f), 2f, 24);
             BuildFireflies(gameplay.transform, new Vector3(16f, -1.6f, -2f), new Vector3(8f, 2f, 1f), 1f, 10);
+            BuildFireflies(gameplay.transform, new Vector3(72f, 4f, -2f), new Vector3(16f, 7f, 1f), 2f, 22);
+            BuildFireflies(gameplay.transform, new Vector3(102f, 7f, -2f), new Vector3(20f, 8f, 1f), 2f, 22);
 
             GameObject wisp = SpriteObject("Wisp Guide", gameplay.transform, new Vector3(-5f, 2f, -3f), new Vector3(0.35f, 0.35f, 1f), new Color(1f, 0.9f, 0.6f, 0.8f), softCircle, 11, true);
             WispGuide wispGuide = wisp.AddComponent<WispGuide>();
             wispGuide.player = player.transform;
             wispGuide.waypoints = new[]
             {
-                new Vector3(4f, 2.4f, -3f),    // Seed 1
-                new Vector3(16f, 0.6f, -3f),   // Bridge 1
-                new Vector3(28.5f, 5.9f, -3f), // Seed 2
-                new Vector3(40f, 0.6f, -3f),   // Bridge 2
-                new Vector3(51f, 5.9f, -3f),   // Seed 3
-                new Vector3(57f, 2f, -3f),     // Gate
+                new Vector3(4f, 2.4f, -3f),     // Seed 1
+                new Vector3(14.5f, 0.6f, -3f),  // Bridge 1
+                new Vector3(28.5f, 5.9f, -3f),  // Seed 2
+                new Vector3(34.8f, 7.4f, -3f),  // Wind chime 1
+                new Vector3(45f, 9.4f, -3f),    // Wind chime mid
+                new Vector3(54.8f, 10.4f, -3f), // Wind chime 3
+                new Vector3(67f, 0.9f, -3f),    // Bounce flower 2
+                new Vector3(73f, 5.9f, -3f),    // Seed 3
+                new Vector3(88f, 1.5f, -3f),    // Tunnel mouth
+                new Vector3(94.5f, -5f, -3f),   // Tunnel bridge
+                new Vector3(94.5f, 3.2f, -3f),  // Shaft top
+                new Vector3(119f, 7.5f, -3f),   // Gate
             };
 
             gameplay.AddComponent<WorldFeedback>();
@@ -487,6 +570,17 @@ namespace PassingLight.Editor
             {
                 renderer.sprite = sprite;
                 return;
+            }
+        }
+
+        // Fills every null-sprite renderer under the instance with a fallback
+        // (prefabs can reference several uncommitted sprites, e.g. WindChime's
+        // Triangle + Rope).
+        static void OverrideMissingSprites(GameObject instance, Sprite fallback)
+        {
+            foreach (SpriteRenderer renderer in instance.GetComponentsInChildren<SpriteRenderer>(true))
+            {
+                if (renderer.sprite == null) renderer.sprite = fallback;
             }
         }
 

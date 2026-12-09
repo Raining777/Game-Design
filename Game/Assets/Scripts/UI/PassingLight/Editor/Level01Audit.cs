@@ -128,7 +128,7 @@ namespace PassingLight.Editor
             }
 
             VineBridge[] bridges = Object.FindObjectsOfType<VineBridge>();
-            Check(bridges.Length == 2, "Level01: 2 vine bridges (found " + bridges.Length + ")");
+            Check(bridges.Length == 2, "Level01: 2 vine bridges (pit 1 + tunnel; found " + bridges.Length + ")");
             foreach (VineBridge bridge in bridges)
             {
                 bool hasSolid = false;
@@ -171,7 +171,7 @@ namespace PassingLight.Editor
             }
 
             HazardNotifier[] hazards = Object.FindObjectsOfType<HazardNotifier>();
-            Check(hazards.Length == 1, "Level01: 1 fall zone (pit 2 is lethal, pit 1 is soft; found " + hazards.Length + ")");
+            Check(hazards.Length == 2, "Level01: 2 fall zones (pit 2 + tunnel pit; pit 1 has a step-back escape; found " + hazards.Length + ")");
             foreach (HazardNotifier hazard in hazards)
             {
                 Check(hazard.CompareTag("Hazard"), "fall zone tagged Hazard: " + hazard.name);
@@ -195,7 +195,7 @@ namespace PassingLight.Editor
                     }
                 }
             }
-            Check(groundBlocks >= 9, "terrain has ground blocks (" + groundBlocks + ")");
+            Check(groundBlocks >= 25, "terrain has ground blocks (" + groundBlocks + ")");
             Check(badLayer == 0, "all terrain blocks on the Ground layer (3)");
 
             // Camera
@@ -205,6 +205,21 @@ namespace PassingLight.Editor
             {
                 Check(follow.useBounds, "camera bounds enabled");
                 Check(follow.target != null, "camera follows the player");
+            }
+
+            // Wind chimes across pit 2 (C's swing mechanic)
+            int chimes = 0;
+            foreach (GameObject go in Object.FindObjectsOfType<GameObject>(true))
+            {
+                if (go.name.StartsWith("WindChime_")) chimes++;
+            }
+            Check(chimes == 3, "Level01: 3 wind chimes across pit 2 (found " + chimes + ")");
+
+            // Camera bounds match E's background handoff (Camera Min/Max)
+            if (follow != null)
+            {
+                Check(follow.minPosition.x < -5f && follow.maxPosition.x > 100f,
+                    "camera bounds cover the full level (-9..112 expected; min " + follow.minPosition + ", max " + follow.maxPosition + ")");
             }
 
             // World feedback + wisp

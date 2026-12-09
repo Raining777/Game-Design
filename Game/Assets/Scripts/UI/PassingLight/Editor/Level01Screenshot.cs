@@ -21,10 +21,11 @@ namespace PassingLight.Editor
 
             var viewpoints = new[]
             {
-                new Vector3(-2f, 1f, -10f),   // Spawn valley
-                new Vector3(16f, -1f, -10f),  // Bridge 1
-                new Vector3(28.5f, 3f, -10f), // Seed 2 ledge
-                new Vector3(57f, 0.5f, -10f), // Door flower + sea vista
+                new Vector3(-2f, 1f, -10f),    // Spawn valley
+                new Vector3(14.5f, -1f, -10f), // Bridge 1 (pit 1)
+                new Vector3(45f, 2f, -10f),    // Wind chimes over pit 2
+                new Vector3(94.5f, -4f, -10f), // Tunnel + shaft
+                new Vector3(119f, 7f, -10f),   // House balcony + door flower
             };
 
             var cameraObject = new GameObject("Screenshot Camera", typeof(Camera));
