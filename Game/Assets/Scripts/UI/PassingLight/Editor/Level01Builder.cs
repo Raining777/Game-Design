@@ -87,8 +87,8 @@ namespace PassingLight.Editor
 
             // Sky gradient + dawn sun (nearly screen-locked)
             AddParallax(SpriteObject("Dawn Sky", background.transform, new Vector3(26f, 2.6f, 25f), new Vector3(95f, 22f, 1f), Color.white, ProceduralSprites.SkyGradient(), -31, false), 0.05f, new Vector3(26f, 2.6f, 0f));
-            SpriteObject("Dawn Sun", background.transform, new Vector3(12f, -0.8f, 24f), new Vector3(70f, 18f, 1f), new Color(DawnPeach.r, DawnPeach.g, DawnPeach.b, 0.6f), ProceduralSprites.SunGlow(), -30, true);
-            SpriteObject("Horizon Peach", background.transform, new Vector3(26f, -2.2f, 23f), new Vector3(95f, 5f, 1f), new Color(DawnPeach.r, DawnPeach.g, DawnPeach.b, 0.45f), ProceduralSprites.MistBand(), -29, true);
+            SpriteObject("Dawn Sun", background.transform, new Vector3(12f, -0.8f, 24f), new Vector3(17f, 8f, 1f), new Color(DawnPeach.r, DawnPeach.g, DawnPeach.b, 0.55f), ProceduralSprites.SunGlow(), -30, true);
+            SpriteObject("Horizon Peach", background.transform, new Vector3(26f, -2.2f, 23f), new Vector3(60f, 3.5f, 1f), new Color(DawnPeach.r, DawnPeach.g, DawnPeach.b, 0.22f), ProceduralSprites.MistBand(), -29, true);
 
             // Far hills + mist (parallax 0.15)
             Sprite farHillA = ProceduralSprites.HillBlob();
@@ -106,7 +106,7 @@ namespace PassingLight.Editor
             SpriteObject("Sleeping Sea", background.transform, new Vector3(70f, -4.6f, 23f), new Vector3(30f, 3f, 1f), new Color(SlateSea.r, SlateSea.g, SlateSea.b, 0.6f), ProceduralSprites.MistBand(), -29, false);
 
             // Pine silhouettes (parallax 0.55, behind terrain)
-            float[] pineX = { -4f, 6.5f, 27f, 33.5f, 45f, 56f };
+            float[] pineX = { -5.6f, 6.5f, 27f, 33.5f, 45f, 56f };
             Sprite pine = ProceduralSprites.Pine();
             foreach (float x in pineX)
             {
@@ -146,6 +146,21 @@ namespace PassingLight.Editor
             // Stream water in pit 2 (decoration only; the fall zone is beneath)
             GameObject waterB = SpriteObject("Stream Pit 2", terrainRoot.transform, new Vector3(40f, -3.55f, -0.3f), new Vector3(12.4f, 1.1f, 1f), Color.white, ProceduralSprites.WaterTile(), 2, false);
             waterB.AddComponent<WaterSurfaceAnim>();
+
+            // Soft dark patches on the ground so the terrain reads less flat
+            Sprite mottle = ProceduralSprites.SoftCircle();
+            float[][] mottleSpots = {
+                new[] { -4.5f, -0.7f, 2.4f, 0.9f }, new[] { 2.5f, -1.9f, 3.4f, 1.1f },
+                new[] { 7.5f, -0.5f, 2.6f, 0.8f }, new[] { 12.5f, -1.2f, 2.0f, 0.8f },
+                new[] { 16f, -2.5f, 2.6f, 0.5f }, new[] { 26.5f, -1.3f, 2.8f, 1.0f },
+                new[] { 31.5f, -0.4f, 2.4f, 0.7f }, new[] { 40f, -4.3f, 2.2f, 0.5f },
+                new[] { 50.5f, -1.5f, 3.2f, 1.0f }, new[] { 56.5f, -0.6f, 2.8f, 0.8f },
+                new[] { 14.5f, -4.3f, 2.2f, 0.5f },
+            };
+            foreach (float[] spot in mottleSpots)
+            {
+                SpriteObject("Ground Mottle", terrainRoot.transform, new Vector3(spot[0], spot[1], -0.2f), new Vector3(spot[2], spot[3], 1f), new Color(HillDeep.r, HillDeep.g, HillDeep.b, 0.16f), mottle, 1, false);
+            }
 
             // ---------------------------------------------------------------
             // Dressing: grass, boulders, reeds, broken bridge, hint stones
@@ -205,6 +220,31 @@ namespace PassingLight.Editor
             GameObject playerVisual = SpriteObject("Visual", player.transform, new Vector3(0f, 0.2f, 0f), new Vector3(0.85f, 0.85f, 1f), Gold, softCircle, 5, true);
             PlayerVisualGlow visualGlow = playerVisual.AddComponent<PlayerVisualGlow>();
             visualGlow.playerLight = player.GetComponent<PlayerLight>();
+
+            // E's firefly character (from E's branch, unmodified): shows the real
+            // character when the art is present; falls back to the glow dot.
+            // Provisional wiring by A until E02 lands the official animation rig.
+            RuntimeAnimatorController fireflyController = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(
+                "Assets/Scenes/Sandbox/FireflyWalk/RightWalk.controller");
+            if (fireflyController != null)
+            {
+                Sprite fireflyIdle = null;
+                foreach (Object asset in AssetDatabase.LoadAllAssetsAtPath("Assets/Scenes/Sandbox/FireflyWalk/FireflyWalk.png"))
+                {
+                    Sprite sub = asset as Sprite;
+                    if (sub != null && sub.name == "Right_1") { fireflyIdle = sub; break; }
+                }
+                if (fireflyIdle != null)
+                {
+                    GameObject character = SpriteObject("Character (E's firefly, provisional)", player.transform, new Vector3(0f, 0.1f, 0f), new Vector3(0.85f, 0.85f, 1f), Color.white, fireflyIdle, 6, false);
+                    Animator animator = character.AddComponent<Animator>();
+                    animator.runtimeAnimatorController = fireflyController;
+                    visualGlow.characterSprite = character.GetComponent<SpriteRenderer>();
+                    visualGlow.characterAnimator = animator;
+                    visualGlow.characterParent = character.transform;
+                    playerVisual.transform.localScale = new Vector3(0.55f, 0.55f, 1f);
+                }
+            }
 
             follow.target = player.transform;
 
