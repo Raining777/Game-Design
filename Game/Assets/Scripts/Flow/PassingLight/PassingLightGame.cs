@@ -1,0 +1,231 @@
+using System;
+using System.Collections;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+namespace PassingLight
+{
+    [DefaultExecutionOrder(-100)]
+    public sealed class PassingLightGame : MonoBehaviour
+    {
+        public enum View { Menu, Controls, Story, Title, Playing, Paused, Confirm, Restoring, Complete, ChapterEnd, Loading }
+        public PassingLightUI ui;
+        public MonoBehaviour levelAdapter;
+        public bool isMenu;
+        public string playScene = "Level01";
+        public string nextScene = "Level02";
+        public bool previewInPlace;
+        public View Current { get; private set; }
+        public ILevelSession Session { get; private set; }
+        public static PassingLightGame Active { get; private set; }
+        int storyPage;
+        View confirmOrigin;
+        Action confirmAction;
+        Coroutine storyTimer, titleTimer, noticeTimer, introChain;
+        bool firstRecovery = true;
+        readonly string[] lines = {
+            "The ancient tree's light nourished the forest and the sea.",
+            "Then, one year, the ancient light went out.",
+            "The land and the sea fell asleep together.",
+            "Only one small light remained."
+        };
+
+        void Awake()
+        {
+            Active=this; Time.timeScale=1;
+            if(!ui)ui=GetComponentInChildren<PassingLightUI>(true);
+            Session=levelAdapter as ILevelSession;
+            Wire();
+        }
+        void Start()
+        {
+            if(Session!=null) {Session.Changed+=OnSnapshot;Session.Notice+=Notify;Session.RecoveryRequested+=OnFall;Session.ExitReached+=OnExit;OnSnapshot(Session.Snapshot);}
+            if(isMenu)SetView(View.Menu);else ShowTitle();
+        }
+        void OnDestroy()
+        {
+            if(Session!=null) {Session.Changed-=OnSnapshot;Session.Notice-=Notify;Session.RecoveryRequested-=OnFall;Session.ExitReached-=OnExit;}
+            Time.timeScale=1;if(Active==this)Active=null;
+        }
+        void Wire()
+        {
+            Bind(ui.startButton,BeginJourney);Bind(ui.howButton,()=>SetView(View.Controls));Bind(ui.controlsBack,()=>SetView(View.Menu));
+            Bind(ui.quitButton,()=>Ask("Quit the journey?","This journey is not saved.\nYou can always begin again.","Quit",Quit));
+            Bind(ui.storyNext,NextStory);Bind(ui.storySkip,EnterLevel);Bind(ui.titleEnter,EnterPlay);
+            Bind(ui.pauseOpen,Pause);Bind(ui.resumeButton,Resume);
+            Bind(ui.checkpointButton,AskCheckpoint);Bind(ui.restartButton,AskRestart);Bind(ui.menuButton,AskMenu);
+            Bind(ui.cancelButton,Cancel);Bind(ui.acceptButton,Accept);
+            Bind(ui.completeNext,ContinueJourney);Bind(ui.completeReplay,AskRestart);Bind(ui.completeMenu,AskMenu);
+            Bind(ui.demoReplay,Restart);Bind(ui.demoMenu,AskMenu);
+        }
+        void Bind(Button b,Action a) {b.onClick.RemoveAllListeners();b.onClick.AddListener(()=>a());}
+        void Update()
+        {
+            if(Input.GetKeyDown(KeyCode.Escape))
+            {
+                if(Current==View.Playing)Pause();else if(Current==View.Paused)Resume();else if(Current==View.Confirm)Cancel();else if(Current==View.Controls)SetView(View.Menu);
+            }
+            if(Current==View.Playing && Input.GetKeyDown(KeyCode.R))AskCheckpoint();
+            if(Current==View.Title && (Input.GetKeyDown(KeyCode.Return)||Input.GetKeyDown(KeyCode.Space)))EnterPlay();
+        }
+        public void SetView(View v)
+        {
+            Current=v;bool playable=v==View.Playing;
+            Time.timeScale=(v==View.Paused||v==View.Confirm||v==View.Complete||v==View.ChapterEnd)?0:1;
+            if(v==View.Paused)ui.PlayPauseEntrance();
+            if(v==View.Confirm)ui.PlayConfirmEntrance();
+            if(v==View.Complete)ui.PlayCompleteEntrance(Session!=null?Session.Snapshot.seedCount:3);
+            Session?.SetInputLocked(!playable);
+            GameObject panel=null;
+            switch(v)
+            {
+                case View.Menu:panel=ui.menu;break;case View.Controls:panel=ui.controls;break;case View.Story:panel=ui.prologue;break;
+                case View.Title:panel=ui.title;break;case View.Paused:panel=ui.pause;break;case View.Confirm:panel=ui.confirm;break;
+                case View.Complete:panel=ui.complete;break;case View.ChapterEnd:panel=ui.demoEnd;break;case View.Loading:panel=ui.loading;break;
+            }
+            bool showHud=playable||v==View.Paused||(v==View.Confirm&&(confirmOrigin==View.Playing||confirmOrigin==View.Paused||confirmOrigin==View.Complete||confirmOrigin==View.ChapterEnd));
+            ui.ShowOnly(panel,showHud);
+            if(Session!=null)ui.Apply(Session.Snapshot);
+            if(!playable)ui.context.SetActive(false);
+            switch(v)
+            {
+                case View.Menu:ui.Focus(ui.startButton);break;case View.Controls:ui.Focus(ui.controlsBack);break;
+                case View.Story:ui.Focus(ui.storyNext);break;case View.Title:ui.Focus(ui.titleEnter);break;
+                case View.Paused:ui.Focus(ui.resumeButton);break;case View.Confirm:ui.Focus(ui.cancelButton);break;
+                case View.Complete:ui.Focus(ui.completeNext);break;case View.ChapterEnd:ui.Focus(ui.demoReplay);break;
+                case View.Playing:UnityEngine.EventSystems.EventSystem.current?.SetSelectedGameObject(null);break;
+            }
+        }
+        public void BeginJourney() {storyPage=0;SetView(View.Story);ShowStory();}
+        void ShowStory()
+        {
+            ui.storyText.text=lines[storyPage];ui.storyNumber.text=(storyPage+1)+" / 4";
+            PassingLightUI.SetButtonLabel(ui.storyNext,storyPage==3?"Into the Valley":"Next");
+            if(storyTimer!=null)StopCoroutine(storyTimer);storyTimer=StartCoroutine(AutoStory());
+        }
+        IEnumerator AutoStory()
+        {
+            float wait=6f;
+            while(wait>0f)
+            {
+                // Slow readers keep the page until their pointer leaves it
+                if(UnityEngine.EventSystems.EventSystem.current!=null && UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject()){yield return null;continue;}
+                wait-=Time.unscaledDeltaTime;yield return null;
+            }
+            if(Current==View.Story)NextStory();
+        }
+        public void NextStory() {if(Current!=View.Story)return;if(++storyPage>=lines.Length)EnterLevel();else ShowStory();}
+        public void EnterLevel()
+        {
+            if(Current==View.Loading)return;if(storyTimer!=null)StopCoroutine(storyTimer);
+            if(previewInPlace){ShowTitle();return;}StartCoroutine(Load(playScene));
+        }
+        IEnumerator Load(string scene)
+        {
+            if(!Application.CanStreamedLevelBeLoaded(scene)) {Notify("This path is not ready yet. Please try again.");yield break;}
+            SetView(View.Loading);Time.timeScale=1;ui.loadingText.text="Following the stream...";
+            var op=SceneManager.LoadSceneAsync(scene);
+            if(op==null){SetView(isMenu?View.Menu:View.Complete);Notify("The path could not be opened.");yield break;}
+            while(!op.isDone)yield return null;
+        }
+        public void ShowTitle()
+        {
+            SetView(View.Title);if(titleTimer!=null)StopCoroutine(titleTimer);titleTimer=StartCoroutine(TitleWait());
+        }
+        IEnumerator TitleWait()
+        {
+            float wait=4.5f;
+            while(wait>0f)
+            {
+                if(UnityEngine.EventSystems.EventSystem.current!=null && UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject()){yield return null;continue;}
+                wait-=Time.unscaledDeltaTime;yield return null;
+            }
+            if(Current==View.Title)EnterPlay();
+        }
+        public void EnterPlay()
+        {
+            if(Current!=View.Title)return;if(titleTimer!=null)StopCoroutine(titleTimer);StartCoroutine(UnlockAfterTitle());
+        }
+        IEnumerator UnlockAfterTitle()
+        {
+            Current=View.Restoring;ui.HideAll();yield return null;yield return new WaitForSecondsRealtime(.12f);
+            SetView(View.Playing);
+            if(introChain!=null)StopCoroutine(introChain);introChain=StartCoroutine(IntroToasts());
+        }
+        IEnumerator IntroToasts()
+        {
+            Notify("A / D to move   |   SPACE to jump   |   E to share your light",4.5f);
+            yield return new WaitForSecondsRealtime(4.9f);
+            if(Current!=View.Playing)yield break;
+            Notify("R to return to your checkpoint   |   ESC to pause",3.5f);
+            yield return new WaitForSecondsRealtime(3.9f);
+            if(Current!=View.Playing)yield break;
+            Notify("Find 3 seeds to open the flower gate at the valley's end.",3.5f);
+        }
+        public void Pause() {if(Current==View.Playing)SetView(View.Paused);}
+        public void Resume()
+        {
+            if(Current!=View.Paused)return;
+            if(ui.pauseCard!=null){StartCoroutine(Tween.Fade(ui.pauseCard,0f,0.15f));StartCoroutine(ResumeAfter(.15f));}
+            else SetView(View.Playing);
+        }
+        IEnumerator ResumeAfter(float seconds){yield return new WaitForSecondsRealtime(seconds);SetView(View.Playing);}
+        public void AskCheckpoint() {if(Current!=View.Playing&&Current!=View.Paused)return;Ask("Return to the checkpoint?","Your seeds will stay with you.\nThe light returns and the plants fall asleep.","Return",()=>StartCoroutine(Recover()));}
+        public void AskRestart() {Ask("Restart this level?","This level's seeds will be cleared.\nYou will begin at the valley entrance.","Restart",Restart);}
+        public void AskMenu() {Ask("Return to the main menu?","This journey's progress will be cleared.\nA new journey starts in the valley.","Main Menu",ReturnToMenu);}
+        void Ask(string title,string body,string action,Action callback)
+        {
+            confirmOrigin=Current;confirmAction=callback;ui.confirmTitle.text=title;ui.confirmBody.text=body;
+            PassingLightUI.SetButtonLabel(ui.acceptButton,action);SetView(View.Confirm);
+        }
+        public void Cancel() {if(Current==View.Confirm){confirmAction=null;SetView(confirmOrigin);}}
+        public void Accept() {if(Current!=View.Confirm)return;var a=confirmAction;confirmAction=null;a?.Invoke();}
+        void Restart() {Time.timeScale=1;Session?.RestartLevel();ShowTitle();}
+        void Quit()
+        {
+            Time.timeScale=1;
+            #if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying=false;
+            #else
+            Application.Quit();
+            #endif
+        }
+        void OnSnapshot(LevelSnapshot s) {ui.Apply(s);if(Current!=View.Playing)ui.context.SetActive(false);}
+        public void Notify(string value) {Notify(value,2.8f);}
+        public void Notify(string value,float seconds)
+        {
+            if(noticeTimer!=null)StopCoroutine(noticeTimer);
+            ui.toastText.text=value;
+            ui.ToastShow();
+            noticeTimer=StartCoroutine(ClearNotice(seconds));
+        }
+        IEnumerator ClearNotice(float seconds)
+        {
+            yield return new WaitForSecondsRealtime(seconds);
+            ui.ToastHide();
+        }
+        void OnFall() {if(Current==View.Playing)StartCoroutine(Recover());}
+        IEnumerator Recover()
+        {
+            SetView(View.Restoring);Time.timeScale=1;ui.fade.blocksRaycasts=true;
+            for(float t=0;t<.24f;t+=Time.unscaledDeltaTime){ui.fade.alpha=t/.24f;yield return null;}
+            ui.fade.alpha=1;Session?.RestoreCheckpoint();yield return new WaitForSecondsRealtime(.14f);
+            for(float t=0;t<.28f;t+=Time.unscaledDeltaTime){ui.fade.alpha=1-t/.28f;yield return null;}
+            ui.fade.alpha=0;ui.fade.blocksRaycasts=false;SetView(View.Playing);
+            Notify(firstRecovery?"You wake at your checkpoint. Your seeds stay with you.":"Your seeds are safe. Try again.");
+            firstRecovery=false;
+        }
+        void OnExit() {if(Current!=View.Playing||Session==null||!Session.Snapshot.canExit)return;SetView(View.Complete);}
+        void ReturnToMenu()
+        {
+            if(previewInPlace){Session?.RestartLevel();SetView(View.Menu);return;}
+            StartCoroutine(Load("MainMenu"));
+        }
+        void ContinueJourney()
+        {
+            if(previewInPlace||string.IsNullOrWhiteSpace(nextScene)){SetView(View.ChapterEnd);return;}
+            StartCoroutine(Load(nextScene));
+        }
+    }
+}
