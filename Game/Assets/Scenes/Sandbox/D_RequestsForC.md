@@ -4,7 +4,7 @@ D 在自己的沙盒场景里用临时原型试了下面这些机关，手感已
 
 | # | 机关 | 用在哪个场景 | 要光吗 |
 |---|---|---|---|
-| 1 | Always Awake 开关（弹跳花、枯萎花、水母） | Sandbox_D、Sandbox_D_WillowTest、Sandbox_D_Level02、Sandbox_D_Level03、Sandbox_D_Level03_v2 | 不要 |
+| 1 | Always Awake 开关（弹跳花、枯萎花、水母） | Sandbox_D_WillowTest、Sandbox_D_Level02、Sandbox_D_Level03_v2 | 不要 |
 | 2 | 柳条荡秋千 | Sandbox_D_WillowTest | 一根不要、一根要 |
 | 3 | 暗洞视野 | Sandbox_D_WillowTest | 和光有关 |
 | 4 | 会长的树根 | Sandbox_D_Level03_v2 | 要 |
