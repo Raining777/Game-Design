@@ -74,12 +74,12 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
-  m_Sprite: {fileID: 2682948106665999753, guid: 0b4290cba0c8979fb4d6c8c36de84b69, type: 3}
+  m_Sprite: {fileID: 2683059986914676617, guid: 0b4290cba0c8979fb4d6c8c36de84b69, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 2.8356, y: 6.4717}
+  m_Size: {x: 2.6813, y: 6.4717}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
@@ -98,24 +98,38 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   idleFrames:
-  - {fileID: 2682948106665999753, guid: 0b4290cba0c8979fb4d6c8c36de84b69, type: 3}
-  - {fileID: 3173526850430528895, guid: 0b4290cba0c8979fb4d6c8c36de84b69, type: 3}
-  - {fileID: -2551802718432226168, guid: 0b4290cba0c8979fb4d6c8c36de84b69, type: 3}
-  - {fileID: 1065861071734038020, guid: 0b4290cba0c8979fb4d6c8c36de84b69, type: 3}
-  - {fileID: -4466888305095231819, guid: 0b4290cba0c8979fb4d6c8c36de84b69, type: 3}
-  - {fileID: 2207841081923112776, guid: 0b4290cba0c8979fb4d6c8c36de84b69, type: 3}
+  - {fileID: 2683059986914676617, guid: 0b4290cba0c8979fb4d6c8c36de84b69, type: 3}
+  - {fileID: 3745214618018838597, guid: 0b4290cba0c8979fb4d6c8c36de84b69, type: 3}
+  - {fileID: -704447504338495954, guid: 0b4290cba0c8979fb4d6c8c36de84b69, type: 3}
+  - {fileID: 2666363859901568706, guid: 0b4290cba0c8979fb4d6c8c36de84b69, type: 3}
+  - {fileID: -1853402130822991294, guid: 0b4290cba0c8979fb4d6c8c36de84b69, type: 3}
+  - {fileID: 4036555412595596321, guid: 0b4290cba0c8979fb4d6c8c36de84b69, type: 3}
+  - {fileID: 924518064953407823, guid: 0b4290cba0c8979fb4d6c8c36de84b69, type: 3}
+  - {fileID: 2065672273566740946, guid: 0b4290cba0c8979fb4d6c8c36de84b69, type: 3}
+  - {fileID: 765306234698894441, guid: 0b4290cba0c8979fb4d6c8c36de84b69, type: 3}
+  - {fileID: -1968246881879956870, guid: 0b4290cba0c8979fb4d6c8c36de84b69, type: 3}
+  - {fileID: 3588623549003485904, guid: 0b4290cba0c8979fb4d6c8c36de84b69, type: 3}
+  - {fileID: -1550050592588545262, guid: 0b4290cba0c8979fb4d6c8c36de84b69, type: 3}
   swingLeftFrames:
-  - {fileID: 4021903848955334009, guid: 0b4290cba0c8979fb4d6c8c36de84b69, type: 3}
-  - {fileID: -922027917170409933, guid: 0b4290cba0c8979fb4d6c8c36de84b69, type: 3}
-  - {fileID: 1460557360410625799, guid: 0b4290cba0c8979fb4d6c8c36de84b69, type: 3}
+  - {fileID: 3043198702164326140, guid: 0b4290cba0c8979fb4d6c8c36de84b69, type: 3}
+  - {fileID: -380377082512202502, guid: 0b4290cba0c8979fb4d6c8c36de84b69, type: 3}
+  - {fileID: 3741618519318466221, guid: 0b4290cba0c8979fb4d6c8c36de84b69, type: 3}
+  - {fileID: 2545802982714686984, guid: 0b4290cba0c8979fb4d6c8c36de84b69, type: 3}
+  - {fileID: -825586576299402518, guid: 0b4290cba0c8979fb4d6c8c36de84b69, type: 3}
+  - {fileID: 333129886899085469, guid: 0b4290cba0c8979fb4d6c8c36de84b69, type: 3}
+  - {fileID: -3052803792657018318, guid: 0b4290cba0c8979fb4d6c8c36de84b69, type: 3}
+  - {fileID: -3951289440053154582, guid: 0b4290cba0c8979fb4d6c8c36de84b69, type: 3}
   swingRightFrames:
-  - {fileID: -1518655623417819768, guid: 0b4290cba0c8979fb4d6c8c36de84b69, type: 3}
-  - {fileID: 275720387087498661, guid: 0b4290cba0c8979fb4d6c8c36de84b69, type: 3}
-  - {fileID: -2000097194770430267, guid: 0b4290cba0c8979fb4d6c8c36de84b69, type: 3}
-  holdFrame: {fileID: -2392209960021887087, guid: 0b4290cba0c8979fb4d6c8c36de84b69, type: 3}
-  idleFps: 6
-  bendSpeeds:
-  - 25
-  - 60
-  - 100
+  - {fileID: -2074619879446869811, guid: 0b4290cba0c8979fb4d6c8c36de84b69, type: 3}
+  - {fileID: 950600508183814237, guid: 0b4290cba0c8979fb4d6c8c36de84b69, type: 3}
+  - {fileID: 4503413696852728870, guid: 0b4290cba0c8979fb4d6c8c36de84b69, type: 3}
+  - {fileID: 1636002687335221107, guid: 0b4290cba0c8979fb4d6c8c36de84b69, type: 3}
+  - {fileID: -630371465366010006, guid: 0b4290cba0c8979fb4d6c8c36de84b69, type: 3}
+  - {fileID: -4446527978651998406, guid: 0b4290cba0c8979fb4d6c8c36de84b69, type: 3}
+  - {fileID: -815503357431130516, guid: 0b4290cba0c8979fb4d6c8c36de84b69, type: 3}
+  - {fileID: -59304288791192617, guid: 0b4290cba0c8979fb4d6c8c36de84b69, type: 3}
+  holdFrame: {fileID: -3654002770706569544, guid: 0b4290cba0c8979fb4d6c8c36de84b69, type: 3}
+  idleFps: 8
+  maxBendSpeed: 110
+  speedSmoothing: 10
   pivot: {fileID: 0}
