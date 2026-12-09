@@ -4786,7 +4786,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 2664889073848509625, guid: aba0a3426c8a4a244a336035324064f1, type: 3}
       propertyPath: m_Name
-      value: Player (test start near willows)
+      value: Player (B's prefab + PlayerLight, sandbox overrides)
       objectReference: {fileID: 0}
     - target: {fileID: 2664889073848509625, guid: aba0a3426c8a4a244a336035324064f1, type: 3}
       propertyPath: m_TagString
@@ -4794,7 +4794,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4520902185536177965, guid: aba0a3426c8a4a244a336035324064f1, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 30
+      value: -5
       objectReference: {fileID: 0}
     - target: {fileID: 4520902185536177965, guid: aba0a3426c8a4a244a336035324064f1, type: 3}
       propertyPath: m_LocalPosition.y
