@@ -29,6 +29,23 @@ namespace PassingLight.Editor
             }
         }
 
+        // Debug helper: builds Level01 as the only scene so the game boots
+        // straight into the level (title auto-advances) - used to inspect
+        // what a fresh player sees without navigating the menu.
+        public static void RunDirectLevelBatch()
+        {
+            var options = new BuildPlayerOptions
+            {
+                scenes = new[] { "Assets/Scenes/Level01.unity" },
+                locationPathName = "Builds/Level01Direct/Passing Light.exe",
+                target = BuildTarget.StandaloneWindows64,
+                options = BuildOptions.None,
+            };
+            BuildReport report = BuildPipeline.BuildPlayer(options);
+            Debug.Log("PREVIEWBUILD: direct-level result=" + report.summary.result);
+            if (report.summary.result != BuildResult.Succeeded) EditorApplication.Exit(1);
+        }
+
         static BuildResult Build()
         {
             string[] scenes =
