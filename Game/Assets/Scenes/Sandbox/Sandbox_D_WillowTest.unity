@@ -1564,6 +1564,10 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 874954284122490334, guid: b1f202143f7ccab42a2f7b245ef0bd34, type: 3}
+      propertyPath: startsLit
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 874954284122490334, guid: b1f202143f7ccab42a2f7b245ef0bd34, type: 3}
       propertyPath: swingCarry
       value: 1
       objectReference: {fileID: 0}
@@ -1581,11 +1585,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3894789157549744761, guid: b1f202143f7ccab42a2f7b245ef0bd34, type: 3}
       propertyPath: m_Name
-      value: WindChime_1 (always lit)
+      value: WindChime_1 (give light with E, comes back by itself)
       objectReference: {fileID: 0}
     - target: {fileID: 8782254576685757405, guid: b1f202143f7ccab42a2f7b245ef0bd34, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 35.5
+      value: 34.8
       objectReference: {fileID: 0}
     - target: {fileID: 8782254576685757405, guid: b1f202143f7ccab42a2f7b245ef0bd34, type: 3}
       propertyPath: m_LocalPosition.y
