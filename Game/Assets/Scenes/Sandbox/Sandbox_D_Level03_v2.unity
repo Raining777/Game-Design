@@ -486,7 +486,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 154117987}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9b4680c2af5d046938064c441d38cae9, type: 3}
+  m_Script: {fileID: 11500000, guid: fb586add956c13440b3727f3246a8209, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   sleepColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
@@ -503,6 +503,9 @@ MonoBehaviour:
   isWithered: 0
   awakeDuration: 4
   bounceVelocity: 20
+  wakeOnTouch: 1
+  stayLitRange: 1.5
+  stayLitAfterLeaving: 0.8
   bounceSquash: {x: 0.3, y: -0.35}
   squashDuration: 0.4
 --- !u!1 &235855941
@@ -1083,7 +1086,6 @@ GameObject:
   - component: {fileID: 484217447}
   - component: {fileID: 484217450}
   - component: {fileID: 484217449}
-  - component: {fileID: 484217448}
   m_Layer: 3
   m_Name: WallLeaf_1 (right wall, static, P3 -> P4)
   m_TagString: Untagged
@@ -1108,28 +1110,6 @@ Transform:
   - {fileID: 55110213}
   m_Father: {fileID: 235855942}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &484217448
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 484217446}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b761aa4e4919b4e2dba4710ab958fa27, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  rhythmic: 0
-  openTime: 2.5
-  closedTime: 1.5
-  warnTime: 0.6
-  startOffset: 0
-  openColor: {r: 0.45, g: 0.8, b: 0.35, a: 1}
-  warnColor: {r: 0.95, g: 0.85, b: 0.3, a: 1}
-  closedColor: {r: 0.3, g: 0.45, b: 0.25, a: 0.45}
-  wallSide: 1
-  droopAngle: 70
 --- !u!251 &484217449
 PlatformEffector2D:
   m_ObjectHideFlags: 0
@@ -1282,7 +1262,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 499616197}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9b4680c2af5d046938064c441d38cae9, type: 3}
+  m_Script: {fileID: 11500000, guid: fb586add956c13440b3727f3246a8209, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   sleepColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
@@ -1299,6 +1279,9 @@ MonoBehaviour:
   isWithered: 0
   awakeDuration: 4
   bounceVelocity: 20
+  wakeOnTouch: 1
+  stayLitRange: 1.5
+  stayLitAfterLeaving: 0.8
   bounceSquash: {x: 0.3, y: -0.35}
   squashDuration: 0.4
 --- !u!1001 &505355483
@@ -1393,7 +1376,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 505355485}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9b4680c2af5d046938064c441d38cae9, type: 3}
+  m_Script: {fileID: 11500000, guid: fb586add956c13440b3727f3246a8209, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   sleepColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
@@ -1410,6 +1393,9 @@ MonoBehaviour:
   isWithered: 0
   awakeDuration: 4
   bounceVelocity: 20
+  wakeOnTouch: 1
+  stayLitRange: 1.5
+  stayLitAfterLeaving: 0.8
   bounceSquash: {x: 0.3, y: -0.35}
   squashDuration: 0.4
 --- !u!1 &650485012
@@ -2416,7 +2402,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1255941755}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9b4680c2af5d046938064c441d38cae9, type: 3}
+  m_Script: {fileID: 11500000, guid: fb586add956c13440b3727f3246a8209, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   sleepColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
@@ -2433,6 +2419,9 @@ MonoBehaviour:
   isWithered: 0
   awakeDuration: 4
   bounceVelocity: 20
+  wakeOnTouch: 1
+  stayLitRange: 1.5
+  stayLitAfterLeaving: 0.8
   bounceSquash: {x: 0.3, y: -0.35}
   squashDuration: 0.4
 --- !u!1 &1285384744
@@ -3159,7 +3148,6 @@ GameObject:
   - component: {fileID: 2050830735}
   - component: {fileID: 2050830738}
   - component: {fileID: 2050830737}
-  - component: {fileID: 2050830736}
   m_Layer: 3
   m_Name: WallLeaf_2 (right wall, static, P4 -> P5)
   m_TagString: Untagged
@@ -3184,28 +3172,6 @@ Transform:
   - {fileID: 1107767523}
   m_Father: {fileID: 235855942}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &2050830736
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2050830734}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b761aa4e4919b4e2dba4710ab958fa27, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  rhythmic: 0
-  openTime: 2.5
-  closedTime: 1.5
-  warnTime: 0.6
-  startOffset: 0
-  openColor: {r: 0.45, g: 0.8, b: 0.35, a: 1}
-  warnColor: {r: 0.95, g: 0.85, b: 0.3, a: 1}
-  closedColor: {r: 0.3, g: 0.45, b: 0.25, a: 0.45}
-  wallSide: 1
-  droopAngle: 70
 --- !u!251 &2050830737
 PlatformEffector2D:
   m_ObjectHideFlags: 0
@@ -3602,7 +3568,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 2077801385}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9b4680c2af5d046938064c441d38cae9, type: 3}
+  m_Script: {fileID: 11500000, guid: fb586add956c13440b3727f3246a8209, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   sleepColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
@@ -3619,6 +3585,9 @@ MonoBehaviour:
   isWithered: 0
   awakeDuration: 4
   bounceVelocity: 20
+  wakeOnTouch: 1
+  stayLitRange: 1.5
+  stayLitAfterLeaving: 0.8
   bounceSquash: {x: 0.3, y: -0.35}
   squashDuration: 0.4
 --- !u!1 &2087245030
