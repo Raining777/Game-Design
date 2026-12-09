@@ -31,6 +31,15 @@ public class WindChime : LightReceiver
     [Tooltip("If the player never comes close after lending the light, it still returns after this many seconds.")]
     [SerializeField] private float unusedReturnTime = 4f;
 
+    [Header("Willow: grab anywhere along the rope")]
+    [Tooltip("0 = only the hook at the bottom (wind chime). 0.5 = anywhere on the lower half of the rope (willow).")]
+    [Range(0f, 1f)]
+    [SerializeField] private float grabAlongRope = 0f;
+    [Tooltip(">= 0: lent light flies back this many seconds after the player lets go (willow: 0.6). Below 0: it returns once the player has moved away.")]
+    [SerializeField] private float returnLightAfterRelease = -1f;
+    [Tooltip("Top speed when letting go (tiles per second). 0 = no limit.")]
+    [SerializeField] private float maxReleaseSpeed = 0f;
+
     [Header("Catching")]
     [SerializeField] private float grabRadius = 0.7f;    // How close to the bell the player gets caught
     [SerializeField] private float hangBelowBell = 0.6f; // Player hangs this far under the bell
@@ -82,8 +91,9 @@ public class WindChime : LightReceiver
     [Tooltip("Movement scripts on the player, turned off while hanging. PlayerLight stays on so E still works.")]
     [SerializeField] private string[] movementScripts = { "PlayerController", "TempTestPlayer" };
 
-    public override bool UsesPlayerLight => !startsLit;
-    public override bool CanTakeBack => !startsLit;
+    public override bool UsesPlayerLight => base.UsesPlayerLight && !startsLit;
+    public override bool CanTakeBack => base.CanTakeBack && !startsLit;
+    private bool PermanentlyLit => startsLit || AlwaysAwake;
     public override float OrbTimeScale => lightArrivalScale;
     public bool IsHolding => player != null && hanging;
 
@@ -91,6 +101,9 @@ public class WindChime : LightReceiver
     private float angle;          // Radians, 0 = straight down, positive = swung to the right
     private float angularVelocity;
     private float regrabTimer;
+    private bool mustLeaveFirst;       // After letting go, the player has to get clear of this rope before it can catch them again
+    private float holdDistance;        // How far down the rope the player is holding (rope mode)
+    private float releaseReturnTimer;  // Counts down after letting go when Return Light After Release is used
     private float arrivalTimer;    // Bigger catch range while this is above 0
     private bool playerCameClose; // Lent light only returns once the player has been here and left again
     private float lentTimer;
@@ -165,12 +178,13 @@ public class WindChime : LightReceiver
     {
         // While someone hangs on it, the resting angle shifts towards their side (their weight pulls it over)
         float restAngle = hanging ? leanSide * weightLean * Mathf.Deg2Rad : 0f;
-        float accel = -(swingGravity / ropeLength) * Mathf.Sin(angle - restAngle) - damping * angularVelocity;
+        float length = SwingLength();
+        float accel = -(swingGravity / length) * Mathf.Sin(angle - restAngle) - damping * angularVelocity;
 
         if (hanging)
         {
             float input = Input.GetAxisRaw("Horizontal");
-            accel += input * pumpStrength / ropeLength; // Pump the swing like on a playground swing
+            accel += input * pumpStrength / length; // Pump the swing like on a playground swing
         }
         else
         {
@@ -225,6 +239,23 @@ public class WindChime : LightReceiver
     }
 
     private Vector2 BellPoint() => bell != null ? (Vector2)bell.position : (Vector2)transform.position;
+    private Vector2 Anchor() => pivot != null ? (Vector2)pivot.position : (Vector2)transform.position;
+    private Vector2 RopeDirection() => new Vector2(Mathf.Sin(angle), -Mathf.Cos(angle));
+    private bool RopeMode => grabAlongRope > 0f;
+
+    // Pendulum length: shorter when the player holds the willow higher up
+    private float SwingLength() => hanging && RopeMode ? Mathf.Max(0.5f, holdDistance) : ropeLength;
+
+    // The point the player would hold: the hook, or the nearest point on the grabbable part of the rope
+    private Vector2 GrabPointFor(Vector2 playerCentre)
+    {
+        if (!RopeMode) return BellPoint();
+        Vector2 a = Anchor();
+        Vector2 dir = RopeDirection();
+        float full = ropeLength + sag;
+        float along = Mathf.Clamp(Vector2.Dot(playerCentre - a, dir), full * (1f - grabAlongRope), full);
+        return a + dir * along;
+    }
 
     // ---------- Catch and hold ----------
 
@@ -232,16 +263,27 @@ public class WindChime : LightReceiver
     {
         if (!IsAwake || regrabTimer > 0f || playerCollider == null || !playerCollider.enabled) return;
 
-        Vector2 bellPoint = BellPoint();
+        Vector2 bellPoint = GrabPointFor(playerCollider.bounds.center);
         float radius = arrivalTimer > 0f ? Mathf.Max(grabRadius, arrivalGrabRadius) : grabRadius;
-        if (Vector2.Distance(bellPoint, playerCollider.ClosestPoint(bellPoint)) > radius) return;
+        float distance = Vector2.Distance(bellPoint, playerCollider.ClosestPoint(bellPoint));
+
+        // Just let go: wait until the player is clear of the rope, so a long willow does not grab them straight back
+        if (mustLeaveFirst)
+        {
+            if (distance > grabRadius + 0.3f) mustLeaveFirst = false;
+            return;
+        }
+        if (distance > radius) return;
 
         player = playerCollider.attachedRigidbody;
         if (player == null) return;
 
+        holdDistance = Vector2.Distance(Anchor(), bellPoint);
+        hanging = true; // Set early so SwingLength() uses the hold point
+
         // Carry the player's speed into the swing, then a little extra pull from their weight
         Vector2 tangent = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
-        angularVelocity = Vector2.Dot(player.velocity, tangent) / ropeLength;
+        angularVelocity = Vector2.Dot(player.velocity, tangent) / SwingLength();
         leanSide = player.position.x < bellPoint.x ? -1f : 1f;
         angularVelocity += leanSide * catchKick;
         sagVelocity -= catchDip * sagSpring * 0.25f; // Quick dip down, then springs back
@@ -269,7 +311,9 @@ public class WindChime : LightReceiver
     {
         if (player == null) { hanging = false; return; }
 
-        Vector2 target = BellPoint() + Vector2.down * hangBelowBell;
+        Vector2 target = RopeMode
+            ? Anchor() + RopeDirection() * holdDistance          // Holding the willow where it was caught
+            : BellPoint() + Vector2.down * hangBelowBell;       // Hanging under the chime's hook
 
         // Something else moved the player far away (e.g. respawn): let go
         if (Vector2.Distance(player.position, target) > 3f) { Release(false); return; }
@@ -285,12 +329,14 @@ public class WindChime : LightReceiver
         if (!hanging) return;
         hanging = false;
         regrabTimer = regrabDelay;
+        mustLeaveFirst = true;
         if (jumped) BurstSparkles(jumpOffBurst);
+        if (!PermanentlyLit && returnLightAfterRelease >= 0f) releaseReturnTimer = Mathf.Max(0.0001f, returnLightAfterRelease);
 
         if (player != null)
         {
             player.bodyType = playerBodyType;
-            Vector2 swingVelocity = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * (angularVelocity * ropeLength);
+            Vector2 swingVelocity = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * (angularVelocity * SwingLength());
             if (jumped)
             {
                 float vx = swingVelocity.x * swingCarry;
@@ -302,9 +348,16 @@ public class WindChime : LightReceiver
                     float sameWay = Mathf.Sign(vx) == Mathf.Sign(input) ? Mathf.Abs(vx) : 0f;
                     vx = Mathf.Sign(input) * Mathf.Max(sameWay, jumpOffSideSpeed);
                 }
+                else if (Mathf.Abs(vx) > 1f)
+                {
+                    // No key held but clearly swinging: fly off the way the swing is going
+                    vx = Mathf.Sign(vx) * Mathf.Max(Mathf.Abs(vx), jumpOffSideSpeed);
+                }
 
                 float vy = Mathf.Max(swingVelocity.y * swingCarry, 0f) + jumpOffVelocity;
-                player.velocity = new Vector2(vx, vy);
+                Vector2 launch = new Vector2(vx, vy);
+                if (maxReleaseSpeed > 0f) launch = Vector2.ClampMagnitude(launch, maxReleaseSpeed);
+                player.velocity = launch;
             }
             else
             {
@@ -337,15 +390,24 @@ public class WindChime : LightReceiver
     // (Not straight after lending it: the player may still be on the way up to it.)
     private void TryReturnLight(float dt)
     {
-        if (startsLit || !IsAwake || playerTransform == null) return;
+        if (PermanentlyLit || !IsAwake || playerTransform == null) return;
 
         lentTimer += dt;
+
+        // Willow: fixed time after letting go
+        if (releaseReturnTimer > 0f)
+        {
+            releaseReturnTimer -= dt;
+            if (releaseReturnTimer <= 0f) ReturnLightToPlayer();
+            return;
+        }
+
         Vector2 bellPoint = BellPoint();
         Vector2 playerPoint = playerCollider != null ? (Vector2)playerCollider.ClosestPoint(bellPoint) : (Vector2)playerTransform.position;
         bool near = Vector2.Distance(bellPoint, playerPoint) <= returnDistance;
         if (near) playerCameClose = true;
 
-        bool leftAfterUse = playerCameClose && !near;
+        bool leftAfterUse = returnLightAfterRelease < 0f && playerCameClose && !near;
         bool neverUsed = !playerCameClose && lentTimer > unusedReturnTime;
         if (leftAfterUse || neverUsed) ReturnLightToPlayer();
     }
@@ -354,7 +416,8 @@ public class WindChime : LightReceiver
     {
         playerCameClose = false;
         lentTimer = 0f;
-        if (!startsLit) arrivalTimer = arrivalGrabTime; // Just lit: catch a falling player more easily
+        releaseReturnTimer = 0f;
+        if (!PermanentlyLit) arrivalTimer = arrivalGrabTime; // Just lit: catch a falling player more easily
     }
 
     protected override void OnSleep()
@@ -367,6 +430,7 @@ public class WindChime : LightReceiver
         Release(false);
         angle = 0f;
         angularVelocity = 0f;
+        mustLeaveFirst = false;
         sag = 0f;
         sagVelocity = 0f;
         if (startsLit) WakeWithoutLight(); // The first chime is lit again after a reset
@@ -393,8 +457,17 @@ public class WindChime : LightReceiver
     {
         Vector3 b = bell != null ? bell.position : transform.position;
         Gizmos.color = Color.yellow;
+        if (grabAlongRope > 0f)
+        {
+            // Willow: the part of the rope the player can grab
+            Vector3 top = pivot != null ? pivot.position : transform.position;
+            Vector3 from = Vector3.Lerp(top, b, 1f - grabAlongRope);
+            Gizmos.DrawLine(from + Vector3.left * grabRadius, b + Vector3.left * grabRadius);
+            Gizmos.DrawLine(from + Vector3.right * grabRadius, b + Vector3.right * grabRadius);
+            Gizmos.DrawWireSphere(from, grabRadius);
+        }
         Gizmos.DrawWireSphere(b, grabRadius);
-        if (!startsLit)
+        if (!startsLit && !AlwaysAwake && returnLightAfterRelease < 0f)
         {
             Gizmos.color = new Color(1f, 0.9f, 0.3f, 0.35f);
             Gizmos.DrawWireSphere(b, returnDistance);

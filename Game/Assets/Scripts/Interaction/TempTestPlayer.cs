@@ -5,6 +5,8 @@ using UnityEngine;
 public class TempTestPlayer : MonoBehaviour
 {
     [SerializeField] private float moveSpeed = 6f;
+    [Tooltip("How fast extra speed from a launch (willow, wind chime) eases back to normal. Same rule as B's PlayerController.")]
+    [SerializeField] private float boostDecay = 8f;
     [SerializeField] private float jumpVelocity = 12f;
     [SerializeField] private int maxJumps = 2; // 1 ground jump + 1 air jump (double jump)
 
@@ -100,7 +102,18 @@ public class TempTestPlayer : MonoBehaviour
 
         // Move left/right with A/D or the arrow keys
         float x = Input.GetAxisRaw("Horizontal");
-        body.velocity = new Vector2(x * moveSpeed, body.velocity.y);
+        float vx = body.velocity.x;
+        if (Mathf.Abs(vx) > moveSpeed && (x == 0f || Mathf.Sign(x) == Mathf.Sign(vx)))
+        {
+            // Launched faster than walking speed: keep the momentum and let it ease off,
+            // unless the player steers the other way (same as B's PlayerController)
+            vx = Mathf.MoveTowards(vx, Mathf.Sign(vx) * moveSpeed, boostDecay * Time.deltaTime);
+        }
+        else
+        {
+            vx = x * moveSpeed;
+        }
+        body.velocity = new Vector2(vx, body.velocity.y);
 
         // Refill jumps when standing on something and not moving upwards
         if (IsGrounded() && body.velocity.y <= 0.1f)

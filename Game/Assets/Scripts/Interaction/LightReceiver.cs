@@ -26,6 +26,10 @@ public class LightReceiver : MonoBehaviour
     [SerializeField] private float sleepDip = 0.1f;     // How much smaller it gets for a moment when put to sleep
     [SerializeField] private float popDuration = 0.35f;
 
+    [Header("Always awake (environment object)")]
+    [Tooltip("Awake from the start, never uses the player's light (E ignores it), and stays awake after a checkpoint.")]
+    [SerializeField] private bool alwaysAwake = false;
+
     [Header("Withered (Level 3): wakes only briefly, then returns the light on its own")]
     [SerializeField] private bool isWithered = false;
     [SerializeField] private float awakeDuration = 4f; // Seconds; give this number to D
@@ -39,12 +43,13 @@ public class LightReceiver : MonoBehaviour
     public Vector3 LightPoint => visual != null ? visual.bounds.center : transform.position;
 
     // Rules a subclass can change. Most objects accept the light any time and give it back when asked.
-    public virtual bool CanTakeBack => true;
-    public virtual bool CanReceiveLight => true;
+    public virtual bool CanTakeBack => !alwaysAwake;
+    public virtual bool CanReceiveLight => !alwaysAwake;
+    public bool AlwaysAwake => alwaysAwake;
 
     // False for objects that wake by themselves (e.g. touch-activated bounce flowers).
     // PlayerLight ignores these, so E never targets them and they never use the player's light.
-    public virtual bool UsesPlayerLight => true;
+    public virtual bool UsesPlayerLight => !alwaysAwake;
 
     // Multiplies PlayerLight's orb flight time for this object (e.g. wind chimes want the light to arrive fast)
     public virtual float OrbTimeScale => 1f;
@@ -93,7 +98,7 @@ public class LightReceiver : MonoBehaviour
             visualBottom = visual.sprite != null ? visual.sprite.bounds.min.y : 0f;
         }
 
-        SetAwake(false, false); // Every object starts asleep
+        SetAwake(alwaysAwake, false); // Every object starts asleep, unless it is always awake
         SnapColour();
     }
 
@@ -131,7 +136,7 @@ public class LightReceiver : MonoBehaviour
     // The player takes the light back by hand
     public void Sleep()
     {
-        if (!IsAwake) return;
+        if (!IsAwake || alwaysAwake) return;
         StopWitherTimer();
         SetAwake(false, true);
     }
@@ -141,7 +146,7 @@ public class LightReceiver : MonoBehaviour
     public void ResetToSleep()
     {
         StopWitherTimer();
-        SetAwake(false, false);
+        SetAwake(alwaysAwake, false); // Always-awake objects stay awake after a checkpoint
         SnapColour();
         StopPunch();
         OnReset(); // Lets subclasses restore their starting position or state
