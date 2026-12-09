@@ -293,7 +293,10 @@ namespace PassingLight.Editor
                 }
                 if (fireflyIdle != null)
                 {
-                    GameObject character = SpriteObject("Character (E's firefly, provisional)", player.transform, new Vector3(0f, 0.1f, 0f), new Vector3(0.85f, 0.85f, 1f), Color.white, fireflyIdle, 6, false);
+                    // E's frames are anchored at the feet (pivot y=0.1); the player
+                    // collider is 1x1 centred on the root, so feet sit at local
+                    // y=-0.5. Scale 0.72 -> character ~1.9 world units tall.
+                    GameObject character = SpriteObject("Character (E's firefly, provisional)", player.transform, new Vector3(0f, -0.5f, 0f), new Vector3(0.72f, 0.72f, 1f), Color.white, fireflyIdle, 6, false);
                     Animator animator = character.AddComponent<Animator>();
                     animator.runtimeAnimatorController = fireflyController;
                     visualGlow.characterSprite = character.GetComponent<SpriteRenderer>();
