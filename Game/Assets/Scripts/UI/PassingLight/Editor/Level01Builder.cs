@@ -271,6 +271,17 @@ namespace PassingLight.Editor
             player.name = "Player";
             player.transform.position = new Vector3(-5f, 0.55f, -1f);
 
+            // B's Player prefab root renderer references a sprite that was
+            // never committed (guid 311925a0...). On machines with a stale
+            // Library it resolves to a white 1x1 "Square" drawn over the
+            // character, so disable it here; the glow dot + firefly are the
+            // player visuals in this scene. (B should fix the prefab itself.)
+            SpriteRenderer playerRootRenderer = player.GetComponent<SpriteRenderer>();
+            if (playerRootRenderer != null && SpriteIsMissing(playerRootRenderer.sprite))
+            {
+                playerRootRenderer.enabled = false;
+            }
+
             SetPrivateRef(player.GetComponent<PlayerLight>(), "orbPrefab", AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Interaction/LightOrb.prefab"));
             SetEnum(player.GetComponent<PlayerLight>(), "debugResetKey", (int)KeyCode.None);
 
@@ -293,7 +304,10 @@ namespace PassingLight.Editor
                 }
                 if (fireflyIdle != null)
                 {
-                    GameObject character = SpriteObject("Character (E's firefly, provisional)", player.transform, new Vector3(0f, 0.1f, 0f), new Vector3(0.85f, 0.85f, 1f), Color.white, fireflyIdle, 6, false);
+                    // E's frames are anchored at the feet (pivot y=0.1); the player
+                    // collider is 1x1 centred on the root, so feet sit at local
+                    // y=-0.5. Scale 0.72 -> character ~1.9 world units tall.
+                    GameObject character = SpriteObject("Character (E's firefly, provisional)", player.transform, new Vector3(0f, -0.5f, 0f), new Vector3(0.72f, 0.72f, 1f), Color.white, fireflyIdle, 6, false);
                     Animator animator = character.AddComponent<Animator>();
                     animator.runtimeAnimatorController = fireflyController;
                     visualGlow.characterSprite = character.GetComponent<SpriteRenderer>();
@@ -316,21 +330,21 @@ namespace PassingLight.Editor
             BuildVineBridge(gameplay.transform, "VineBridge_Tunnel (9 wide)", new Vector3(94.5f, -6.2f, -0.6f), 9f);
 
             // Wind chimes across the 31-wide pit 2 (D's design: give light
-            // with E; the light comes back by itself). C's prefab; sprites
-            // that were never committed get A's placeholder overrides.
-            Sprite chimeFallback = ProceduralSprites.Diamond();
+            // with E; the light comes back by itself). C's prefab; the rope,
+            // triangles and bell sprites were never committed, so A wires
+            // matching placeholder art per renderer.
             GameObject chime1 = Instantiate("Assets/Prefabs/Interaction/WindChime.prefab", gameplay.transform);
             chime1.name = "WindChime_1 (give light with E, comes back by itself)";
             chime1.transform.position = new Vector3(34.8f, 6.5f, -0.6f);
-            OverrideMissingSprites(chime1, chimeFallback);
+            WireChimeVisual(chime1);
             GameObject chimeMid = Instantiate("Assets/Prefabs/Interaction/WindChime.prefab", gameplay.transform);
             chimeMid.name = "WindChime_Mid (give light with E, comes back by itself)";
             chimeMid.transform.position = new Vector3(45f, 8.5f, -0.6f);
-            OverrideMissingSprites(chimeMid, chimeFallback);
+            WireChimeVisual(chimeMid);
             GameObject chime3 = Instantiate("Assets/Prefabs/Interaction/WindChime.prefab", gameplay.transform);
             chime3.name = "WindChime_3 (give light with E, comes back by itself)";
             chime3.transform.position = new Vector3(54.8f, 9.5f, -0.6f);
-            OverrideMissingSprites(chime3, chimeFallback);
+            WireChimeVisual(chime3);
 
             // Bounce flowers (touch-activated, no light needed)
             Sprite flowerSprite = ProceduralSprites.BounceFlowerSprite();
@@ -455,7 +469,10 @@ namespace PassingLight.Editor
         {
             GameObject go = new GameObject(name);
             if (parent != null) go.transform.SetParent(parent, false);
-            go.transform.position = position;
+            // Local, not world: children must follow their parent (e.g. the
+            // character under the player). Previously world position was set
+            // after parenting, pinning the child at a fixed world spot.
+            go.transform.localPosition = position;
             go.transform.localScale = scale;
             SpriteRenderer renderer = go.AddComponent<SpriteRenderer>();
             renderer.sprite = sprite;
@@ -573,14 +590,55 @@ namespace PassingLight.Editor
             }
         }
 
-        // Fills every null-sprite renderer under the instance with a fallback
-        // (prefabs can reference several uncommitted sprites, e.g. WindChime's
-        // Triangle + Rope).
+        // Sprites referenced by committed prefabs whose art was never pushed
+        // to the repo. With a stale Library these still resolve (drawing the
+        // old placeholder/white art); on a clean clone they are null. Either
+        // way they must be replaced or disabled in the scene.
+        static readonly string[] MissingSpriteGuids =
+        {
+            "311925a002f4447b3a28927169b83ea6", // shared "Square" (Player root, WindChime rope, ...)
+            "75f5f34dc1b5347e0b8351032682f224", // WindChime Triangle
+            "a86470a3",                          // WindChime Bell (prefix; full guid unknown)
+        };
+
+        static bool SpriteIsMissing(Sprite sprite)
+        {
+            if (sprite == null) return true;
+            if (!AssetDatabase.TryGetGUIDAndLocalFileIdentifier(sprite, out string guid, out long _))
+                return false;
+            foreach (string bad in MissingSpriteGuids)
+                if (guid.StartsWith(bad)) return true;
+            return false;
+        }
+
+        // Fills every missing-sprite renderer under the instance with a
+        // fallback (prefabs can reference several uncommitted sprites, e.g.
+        // WindChime's Triangle + Rope).
         static void OverrideMissingSprites(GameObject instance, Sprite fallback)
         {
             foreach (SpriteRenderer renderer in instance.GetComponentsInChildren<SpriteRenderer>(true))
             {
-                if (renderer.sprite == null) renderer.sprite = fallback;
+                if (SpriteIsMissing(renderer.sprite)) renderer.sprite = fallback;
+            }
+        }
+
+        // C's WindChime prefab references rope/triangle/bell sprites that were
+        // never committed. A wires matching placeholder art per renderer so the
+        // chime reads as a chime instead of stretched blocks. E/C real art
+        // replaces these later.
+        static void WireChimeVisual(GameObject chime)
+        {
+            Sprite rope = ProceduralSprites.ChimeRope();
+            Sprite triangle = ProceduralSprites.ChimeTriangle();
+            Sprite bell = ProceduralSprites.ChimeBell();
+            foreach (SpriteRenderer renderer in chime.GetComponentsInChildren<SpriteRenderer>(true))
+            {
+                if (!SpriteIsMissing(renderer.sprite)) continue;
+                string n = renderer.gameObject.name;
+                if (n.StartsWith("Triangle")) renderer.sprite = triangle;
+                else if (n.StartsWith("Rope")) renderer.sprite = rope;
+                else if (n.StartsWith("Bell")) renderer.sprite = bell;
+                else renderer.sprite = triangle;
             }
         }
 

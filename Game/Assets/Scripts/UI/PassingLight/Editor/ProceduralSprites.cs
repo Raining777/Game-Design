@@ -62,6 +62,9 @@ namespace PassingLight.Editor
         public static Sprite Sunbeam() => GetOrBuild("Sunbeam", 32, BuildSunbeam);
         public static Sprite LightPillar() => GetOrBuild("LightPillar", 32, BuildLightPillar);
         public static Sprite Ring() => GetOrBuild("Ring", 128, BuildRing);
+        public static Sprite ChimeRope() => GetOrBuild("ChimeRope", 128, BuildChimeRope);
+        public static Sprite ChimeTriangle() => GetOrBuild("ChimeTriangle", 64, BuildChimeTriangle);
+        public static Sprite ChimeBell() => GetOrBuild("ChimeBell", 64, BuildChimeBell);
         public static Sprite HintStone1() => GetOrBuild("HintStone1", 96, (x, y) => BuildHintStone(x, y, true));
         public static Sprite HintStone2() => GetOrBuild("HintStone2", 96, (x, y) => BuildHintStone(x, y, false));
 
@@ -70,7 +73,8 @@ namespace PassingLight.Editor
             SoftCircle(); SunGlow(); Vignette(); GroundTile(); HillBlob(); AncientTree();
             Pine(); Rock(); GrassTuft(); Sprout(); BounceFlowerSprite(); VinePlank();
             SeedSprite(); DoorFlowerSprite(); WaterTile(); MistBand(); Diamond();
-            SkyGradient(); Sunbeam(); LightPillar(); Ring(); HintStone1(); HintStone2();
+            SkyGradient(); Sunbeam(); LightPillar(); Ring(); ChimeRope(); ChimeTriangle(); ChimeBell();
+            HintStone1(); HintStone2();
             AssetDatabase.SaveAssets();
             Debug.Log("ProceduralSprites: A's WorldArt placeholder sprites are ready.");
         }
@@ -450,6 +454,47 @@ static Color BuildWaterTile(int x, int y)
 
         // Flat river stone with an incised pictogram: a bridge arc, a light dot
         // travelling to it, and (stone 1 only) a gold E glyph.
+
+        static Color BuildChimeRope(int x, int y)
+        {
+            // 128px: a gently waving rope line down the centre (1x1 world)
+            float px = (x + 0.5f) / 128f, py = (y + 0.5f) / 128f;
+            float wave = Mathf.Sin(py * Mathf.PI * 6f) * 0.05f;
+            float d = Mathf.Abs(px - 0.5f - wave) / 0.075f;
+            float a = Mathf.Clamp01(1f - d);
+            float wave2 = Mathf.Sin(py * Mathf.PI * 6f + Mathf.PI) * 0.05f;
+            float d2 = Mathf.Abs(px - 0.5f - wave2) / 0.06f;
+            a = Mathf.Max(a, Mathf.Clamp01(1f - d2) * 0.45f);
+            return new Color(1f, 1f, 1f, a * 0.95f);
+        }
+
+        static Color BuildChimeTriangle(int x, int y)
+        {
+            // 64px: hanging chime piece - ring at the top, triangle below (1x1 world)
+            float px = (x + 0.5f) / 64f, py = (y + 0.5f) / 64f;
+            float ring = Mathf.Clamp01(0.5f - (Mathf.Abs(Circle(px, py, 0.5f, 0.84f, 0.08f)) - 0.05f) / 0.02f);
+            float t = 0f;
+            if (py < 0.82f && py > 0.1f)
+            {
+                float halfWidth = Mathf.Lerp(0.05f, 0.36f, Mathf.Clamp01((0.8f - py) / 0.6f));
+                float edge = Mathf.Abs(px - 0.5f) / halfWidth - 1f;
+                t = Mathf.Clamp01(0.5f - edge / 0.05f);
+            }
+            float shade = Mathf.Clamp01(0.82f - (px - 0.5f) * 0.35f);
+            return new Color(shade, shade, shade, Mathf.Max(ring, t) * 0.96f);
+        }
+
+        static Color BuildChimeBell(int x, int y)
+        {
+            // 64px: rounded bell body with a small clapper below (1x1 world)
+            float px = (x + 0.5f) / 64f, py = (y + 0.5f) / 64f;
+            float body = Circle(px, py, 0.5f, 0.6f, 0.24f);
+            float clapper = Circle(px, py, 0.5f, 0.26f, 0.07f);
+            float d = Mathf.Min(body, clapper);
+            float a = SmoothEdge(d, 0.08f);
+            float shade = Mathf.Clamp01(0.85f - (px - 0.5f) * 0.3f);
+            return new Color(shade, shade, shade, a);
+        }
         static Color BuildHintStone(int x, int y, bool withKey)
         {
             float px = (x + 0.5f) / 96f, py = (y + 0.5f) / 96f;
