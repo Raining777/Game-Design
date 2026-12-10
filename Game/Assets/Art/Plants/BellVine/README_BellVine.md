@@ -6,12 +6,12 @@
 
 | 文件 | 说明 |
 | --- | --- |
-| `BellVine_Sheet.png` | 13 帧，每帧 294×671，PPU 103.682，轴心 (0.5374, 0.8927) = 挂点 |
+| `BellVine_Sheet.png` | 29 帧（14 列 × 3 行），每帧 278×671，PPU 103.682，轴心 (0.5396, 0.8927) = 挂点 |
 | `BellVineArt.prefab` | SpriteRenderer（Order 0）+ `BellVineBend`，帧已全部拖好 |
-| `Scripts/Art/BellVineBend.cs` | 只换图：没人抓 → Idle 循环；抓住慢 → Hold；抓住在荡 → SwingL/R 0–2，越快越弯 |
+| `Scripts/Art/BellVineBend.cs` | 只换图：没人抓 → 12 帧微风循环；抓住后按摆动速度在 Hold 和 SwingL/R 0–7 之间平滑切换，越快越弯 |
 | `Art/Trees/Level01/Level01_BellBranches.prefab` | 三根挂花的细树枝（Order -2，世界坐标，和 MidTrees 一样放在根上） |
 
-帧：`Idle_0–5`（微风，6fps 循环）、`SwingR_0–2`（底部往右荡，藤身往左拖）、`SwingL_0–2`、`Hold`。
+帧：`Idle_00–11`（微风，8fps 循环，每朵铃铛各自错开摆动）、`SwingR_0–7`（底部往右荡，藤身和铃铛往左拖）、`SwingL_0–7`、`Hold`。
 
 **抓点**：挂点正下方 5.5 格，正好等于场景里三个 Bell 的 local y = -5.5，碰撞和主角挂的位置都不变。
 
