@@ -833,6 +833,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1652152482}
     m_Modifications:
+    - target: {fileID: 2396073330274998101, guid: 6e673487397ddf742878e82361bfeb6d, type: 3}
+      propertyPath: holdTime
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 2396073330274998101, guid: 6e673487397ddf742878e82361bfeb6d, type: 3}
+      propertyPath: escapePresses
+      value: 2
+      objectReference: {fileID: 0}
     - target: {fileID: 2723501640627394953, guid: 6e673487397ddf742878e82361bfeb6d, type: 3}
       propertyPath: m_LocalPosition.x
       value: 57
@@ -975,7 +983,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4776173530501044352, guid: d6880d1ef8824004690b2dce955f5955, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 3.96
+      value: 4.96
       objectReference: {fileID: 0}
     - target: {fileID: 4776173530501044352, guid: d6880d1ef8824004690b2dce955f5955, type: 3}
       propertyPath: m_LocalPosition.z
@@ -1037,7 +1045,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 289822743}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c4ba72bd7022e4224acbf96659d999fd, type: 3}
+  m_Script: {fileID: 11500000, guid: b98b2dd7aeb412341ad320325b30ecc0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   sleepColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
@@ -1054,6 +1062,9 @@ MonoBehaviour:
   isWithered: 0
   awakeDuration: 4
   bounceVelocity: 18
+  wakeOnTouch: 1
+  stayLitRange: 1.5
+  stayLitAfterLeaving: 0.8
   bounceSquash: {x: 0.3, y: -0.35}
   squashDuration: 0.4
   riseHeight: 1
@@ -1299,7 +1310,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 363860035}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c4ba72bd7022e4224acbf96659d999fd, type: 3}
+  m_Script: {fileID: 11500000, guid: b98b2dd7aeb412341ad320325b30ecc0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   sleepColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
@@ -1316,6 +1327,9 @@ MonoBehaviour:
   isWithered: 0
   awakeDuration: 4
   bounceVelocity: 18
+  wakeOnTouch: 1
+  stayLitRange: 1.5
+  stayLitAfterLeaving: 0.8
   bounceSquash: {x: 0.3, y: -0.35}
   squashDuration: 0.4
   riseHeight: 1
@@ -1839,12 +1853,12 @@ GameObject:
   - component: {fileID: 464860600}
   - component: {fileID: 464860601}
   m_Layer: 0
-  m_Name: Trench (background foreshadow, no interaction)
+  m_Name: OLD_Trench (background foreshadow, no interaction)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &464860600
 Transform:
   m_ObjectHideFlags: 0
@@ -4092,6 +4106,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1652152482}
     m_Modifications:
+    - target: {fileID: 789136700849106660, guid: e1e831e51436c084d89a3b8b811fad07, type: 3}
+      propertyPath: strength
+      value: 2
+      objectReference: {fileID: 0}
     - target: {fileID: 4513883288845565699, guid: e1e831e51436c084d89a3b8b811fad07, type: 3}
       propertyPath: m_Name
       value: WaterCurrent_1 (pushes left over the gap)
@@ -5858,9 +5876,37 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3898454256676951548, guid: 722d90b5bcc157b4ab21c3821268fe36, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 2.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 3898454256676951548, guid: 722d90b5bcc157b4ab21c3821268fe36, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 1.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 3898454256676951548, guid: 722d90b5bcc157b4ab21c3821268fe36, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -0.01
+      objectReference: {fileID: 0}
+    - target: {fileID: 5683830836537585843, guid: 722d90b5bcc157b4ab21c3821268fe36, type: 3}
+      propertyPath: m_Size.x
+      value: 3.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 5683830836537585843, guid: 722d90b5bcc157b4ab21c3821268fe36, type: 3}
+      propertyPath: m_Size.y
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 5683830836537585843, guid: 722d90b5bcc157b4ab21c3821268fe36, type: 3}
+      propertyPath: m_Offset.x
+      value: 0.95
+      objectReference: {fileID: 0}
+    - target: {fileID: 5683830836537585843, guid: 722d90b5bcc157b4ab21c3821268fe36, type: 3}
+      propertyPath: m_Offset.y
+      value: 3
+      objectReference: {fileID: 0}
     - target: {fileID: 7550370267200941306, guid: 722d90b5bcc157b4ab21c3821268fe36, type: 3}
       propertyPath: m_Name
-      value: Seaweed_1 (give light in the pit, grows to top -1, climb out right)
+      value: Seaweed_1 (give light in the pit, grows to top -1.6, climb out right)
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -6548,7 +6594,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4776173530501044352, guid: d6880d1ef8824004690b2dce955f5955, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 8.36
+      value: 9.36
       objectReference: {fileID: 0}
     - target: {fileID: 4776173530501044352, guid: d6880d1ef8824004690b2dce955f5955, type: 3}
       propertyPath: m_LocalPosition.z
@@ -6610,7 +6656,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 2118091837}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c4ba72bd7022e4224acbf96659d999fd, type: 3}
+  m_Script: {fileID: 11500000, guid: b98b2dd7aeb412341ad320325b30ecc0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   sleepColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
@@ -6627,6 +6673,9 @@ MonoBehaviour:
   isWithered: 0
   awakeDuration: 4
   bounceVelocity: 18
+  wakeOnTouch: 1
+  stayLitRange: 1.5
+  stayLitAfterLeaving: 0.8
   bounceSquash: {x: 0.3, y: -0.35}
   squashDuration: 0.4
   riseHeight: 1

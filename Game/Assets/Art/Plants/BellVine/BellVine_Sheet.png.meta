@@ -1,0 +1,752 @@
+fileFormatVersion: 2
+guid: 0b4290cba0c8979fb4d6c8c36de84b69
+TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 4096
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 9
+  spritePivot: {x: 0.5396, y: 0.8927}
+  spritePixelsToUnits: 103.682
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 3
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: Standalone
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: BellVine_Idle_00
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1342
+        width: 278
+        height: 671
+      alignment: 9
+      pivot: {x: 0.5396, y: 0.8927}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1b533631edafba48d85f5adb1b5260f5
+      internalID: 2683059986914676617
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BellVine_Idle_01
+      rect:
+        serializedVersion: 2
+        x: 278
+        y: 1342
+        width: 278
+        height: 671
+      alignment: 9
+      pivot: {x: 0.5396, y: 0.8927}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f73fade36d49d489e41b89baf5d52053
+      internalID: 3745214618018838597
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BellVine_Idle_02
+      rect:
+        serializedVersion: 2
+        x: 556
+        y: 1342
+        width: 278
+        height: 671
+      alignment: 9
+      pivot: {x: 0.5396, y: 0.8927}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f27c26d5f8d973808d89e558523476fd
+      internalID: -704447504338495954
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BellVine_Idle_03
+      rect:
+        serializedVersion: 2
+        x: 834
+        y: 1342
+        width: 278
+        height: 671
+      alignment: 9
+      pivot: {x: 0.5396, y: 0.8927}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9b70602aea9c43e383f9d0397342ee38
+      internalID: 2666363859901568706
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BellVine_Idle_04
+      rect:
+        serializedVersion: 2
+        x: 1112
+        y: 1342
+        width: 278
+        height: 671
+      alignment: 9
+      pivot: {x: 0.5396, y: 0.8927}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b42f979a4b1e24e5f885d74a200f104e
+      internalID: -1853402130822991294
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BellVine_Idle_05
+      rect:
+        serializedVersion: 2
+        x: 1390
+        y: 1342
+        width: 278
+        height: 671
+      alignment: 9
+      pivot: {x: 0.5396, y: 0.8927}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2808b05f92535886717da9a63c14c0ff
+      internalID: 4036555412595596321
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BellVine_Idle_06
+      rect:
+        serializedVersion: 2
+        x: 1668
+        y: 1342
+        width: 278
+        height: 671
+      alignment: 9
+      pivot: {x: 0.5396, y: 0.8927}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 47dd8b3b399e4cf63dff7ce895045eb4
+      internalID: 924518064953407823
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BellVine_Idle_07
+      rect:
+        serializedVersion: 2
+        x: 1946
+        y: 1342
+        width: 278
+        height: 671
+      alignment: 9
+      pivot: {x: 0.5396, y: 0.8927}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b7da7ef8968f1e5e92d8f26bee67a467
+      internalID: 2065672273566740946
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BellVine_Idle_08
+      rect:
+        serializedVersion: 2
+        x: 2224
+        y: 1342
+        width: 278
+        height: 671
+      alignment: 9
+      pivot: {x: 0.5396, y: 0.8927}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c77d9030726872fd604d05729bc162bb
+      internalID: 765306234698894441
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BellVine_Idle_09
+      rect:
+        serializedVersion: 2
+        x: 2502
+        y: 1342
+        width: 278
+        height: 671
+      alignment: 9
+      pivot: {x: 0.5396, y: 0.8927}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e6eed5398ab4110aef5b49c9d51cdcbb
+      internalID: -1968246881879956870
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BellVine_Idle_10
+      rect:
+        serializedVersion: 2
+        x: 2780
+        y: 1342
+        width: 278
+        height: 671
+      alignment: 9
+      pivot: {x: 0.5396, y: 0.8927}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5af044f38618da9bd877a076094804b3
+      internalID: 3588623549003485904
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BellVine_Idle_11
+      rect:
+        serializedVersion: 2
+        x: 3058
+        y: 1342
+        width: 278
+        height: 671
+      alignment: 9
+      pivot: {x: 0.5396, y: 0.8927}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6d9320033bac3c466a1d490476354ec3
+      internalID: -1550050592588545262
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BellVine_SwingR_0
+      rect:
+        serializedVersion: 2
+        x: 3336
+        y: 1342
+        width: 278
+        height: 671
+      alignment: 9
+      pivot: {x: 0.5396, y: 0.8927}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d52b670d2f4bb8eccde2180a2c576cc1
+      internalID: -2074619879446869811
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BellVine_SwingR_1
+      rect:
+        serializedVersion: 2
+        x: 3614
+        y: 1342
+        width: 278
+        height: 671
+      alignment: 9
+      pivot: {x: 0.5396, y: 0.8927}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0e70d7fc1ce0f02f4c99243ca4a5fc84
+      internalID: 950600508183814237
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BellVine_SwingR_2
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 671
+        width: 278
+        height: 671
+      alignment: 9
+      pivot: {x: 0.5396, y: 0.8927}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8c44bbfa6ecc0f1fa54b6a031df02729
+      internalID: 4503413696852728870
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BellVine_SwingR_3
+      rect:
+        serializedVersion: 2
+        x: 278
+        y: 671
+        width: 278
+        height: 671
+      alignment: 9
+      pivot: {x: 0.5396, y: 0.8927}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 42a061959666186803b7147967359caa
+      internalID: 1636002687335221107
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BellVine_SwingR_4
+      rect:
+        serializedVersion: 2
+        x: 556
+        y: 671
+        width: 278
+        height: 671
+      alignment: 9
+      pivot: {x: 0.5396, y: 0.8927}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ed8ec826b1e30a8ea337db703c6f3f9c
+      internalID: -630371465366010006
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BellVine_SwingR_5
+      rect:
+        serializedVersion: 2
+        x: 834
+        y: 671
+        width: 278
+        height: 671
+      alignment: 9
+      pivot: {x: 0.5396, y: 0.8927}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 72ba3cb30cdd932752f5317ff4c3a10a
+      internalID: -4446527978651998406
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BellVine_SwingR_6
+      rect:
+        serializedVersion: 2
+        x: 1112
+        y: 671
+        width: 278
+        height: 671
+      alignment: 9
+      pivot: {x: 0.5396, y: 0.8927}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b8e2d85e7535518ff6b8045472cbb3dd
+      internalID: -815503357431130516
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BellVine_SwingR_7
+      rect:
+        serializedVersion: 2
+        x: 1390
+        y: 671
+        width: 278
+        height: 671
+      alignment: 9
+      pivot: {x: 0.5396, y: 0.8927}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 65a5bc9715f87cc9eaba673dee1d2708
+      internalID: -59304288791192617
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BellVine_SwingL_0
+      rect:
+        serializedVersion: 2
+        x: 1668
+        y: 671
+        width: 278
+        height: 671
+      alignment: 9
+      pivot: {x: 0.5396, y: 0.8927}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b0b46f75a8c6fae8fe4d5b0acfc59f98
+      internalID: 3043198702164326140
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BellVine_SwingL_1
+      rect:
+        serializedVersion: 2
+        x: 1946
+        y: 671
+        width: 278
+        height: 671
+      alignment: 9
+      pivot: {x: 0.5396, y: 0.8927}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6c12e9c7b48f5693fe094454a8e5c48d
+      internalID: -380377082512202502
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BellVine_SwingL_2
+      rect:
+        serializedVersion: 2
+        x: 2224
+        y: 671
+        width: 278
+        height: 671
+      alignment: 9
+      pivot: {x: 0.5396, y: 0.8927}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 82e8abb269551a7656bd2b38178fc2e2
+      internalID: 3741618519318466221
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BellVine_SwingL_3
+      rect:
+        serializedVersion: 2
+        x: 2502
+        y: 671
+        width: 278
+        height: 671
+      alignment: 9
+      pivot: {x: 0.5396, y: 0.8927}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 799ebf4d67f878c4a5758a67b931eb46
+      internalID: 2545802982714686984
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BellVine_SwingL_4
+      rect:
+        serializedVersion: 2
+        x: 2780
+        y: 671
+        width: 278
+        height: 671
+      alignment: 9
+      pivot: {x: 0.5396, y: 0.8927}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0f7b91bb52ff3e22db7680359bccec89
+      internalID: -825586576299402518
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BellVine_SwingL_5
+      rect:
+        serializedVersion: 2
+        x: 3058
+        y: 671
+        width: 278
+        height: 671
+      alignment: 9
+      pivot: {x: 0.5396, y: 0.8927}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9ff576d8da2589198d7a006d394d4458
+      internalID: 333129886899085469
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BellVine_SwingL_6
+      rect:
+        serializedVersion: 2
+        x: 3336
+        y: 671
+        width: 278
+        height: 671
+      alignment: 9
+      pivot: {x: 0.5396, y: 0.8927}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2e1d5096f14a0425a04306a93572ad1c
+      internalID: -3052803792657018318
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BellVine_SwingL_7
+      rect:
+        serializedVersion: 2
+        x: 3614
+        y: 671
+        width: 278
+        height: 671
+      alignment: 9
+      pivot: {x: 0.5396, y: 0.8927}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0e0afc64f373cee590e610a40aa71079
+      internalID: -3951289440053154582
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BellVine_Hold
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 278
+        height: 671
+      alignment: 9
+      pivot: {x: 0.5396, y: 0.8927}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a50ca36f1ae0faa953484adb5e17fd32
+      internalID: -3654002770706569544
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    nameFileIdTable:
+      BellVine_Idle_00: 2683059986914676617
+      BellVine_Idle_01: 3745214618018838597
+      BellVine_Idle_02: -704447504338495954
+      BellVine_Idle_03: 2666363859901568706
+      BellVine_Idle_04: -1853402130822991294
+      BellVine_Idle_05: 4036555412595596321
+      BellVine_Idle_06: 924518064953407823
+      BellVine_Idle_07: 2065672273566740946
+      BellVine_Idle_08: 765306234698894441
+      BellVine_Idle_09: -1968246881879956870
+      BellVine_Idle_10: 3588623549003485904
+      BellVine_Idle_11: -1550050592588545262
+      BellVine_SwingR_0: -2074619879446869811
+      BellVine_SwingR_1: 950600508183814237
+      BellVine_SwingR_2: 4503413696852728870
+      BellVine_SwingR_3: 1636002687335221107
+      BellVine_SwingR_4: -630371465366010006
+      BellVine_SwingR_5: -4446527978651998406
+      BellVine_SwingR_6: -815503357431130516
+      BellVine_SwingR_7: -59304288791192617
+      BellVine_SwingL_0: 3043198702164326140
+      BellVine_SwingL_1: -380377082512202502
+      BellVine_SwingL_2: 3741618519318466221
+      BellVine_SwingL_3: 2545802982714686984
+      BellVine_SwingL_4: -825586576299402518
+      BellVine_SwingL_5: 333129886899085469
+      BellVine_SwingL_6: -3052803792657018318
+      BellVine_SwingL_7: -3951289440053154582
+      BellVine_Hold: -3654002770706569544
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
