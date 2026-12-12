@@ -1,12 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// One leaf drifting down in a falling-leaf stream (Level 3 climb). The player can stand on it and is
-// carried down with it, so the way up is to keep hopping to the next leaf above.
-// Spawned by FallingLeafStream; put this on the leaf prefab.
-//
-// Leaf prefab: this script + Rigidbody2D (set to Kinematic by the script) + BoxCollider2D, Layer Ground,
-// plus a Platform Effector 2D (Use One Way, collider "Used By Effector") so the player can jump up through it.
+// One leaf drifting down in a falling-leaf stream (Level 3 climb).
 [RequireComponent(typeof(Rigidbody2D))]
 public class FallingLeaf : MonoBehaviour
 {

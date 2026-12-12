@@ -1,8 +1,7 @@
 using System;
 using UnityEngine;
 
-// One per level: the single source of truth for collected seeds and whether the exit is open.
-// A's HUD and the exit flower read from here; no other script keeps its own seed count.
+// One per level
 public class LevelProgress : MonoBehaviour
 {
     [SerializeField] private int requiredSeeds = 3;
@@ -14,10 +13,9 @@ public class LevelProgress : MonoBehaviour
     public int RequiredSeeds => requiredSeeds;
     public bool CanExit => SeedCount >= requiredSeeds;
 
-    // (current, required). A's HUD and the exit flower listen to this.
+    // (current, required); A's HUD and the exit flower listen
     public event Action<int, int> SeedCountChanged;
     // Raised whenever the player enters the exit flower, open or not.
-    // A's UI checks CanExit: complete the level if true, show a hint if false.
     public event Action ExitReached;
 
     private void Awake()
@@ -53,7 +51,6 @@ public class LevelProgress : MonoBehaviour
     }
 
     // Full level restart only: every seed comes back and the count returns to zero.
-    // Returning to a checkpoint does NOT call this, because collected seeds are kept.
     public void RestartProgress()
     {
         foreach (Seed seed in FindObjectsOfType<Seed>(true))

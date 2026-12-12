@@ -2,16 +2,13 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// Attached to the player: tracks how much light the player holds,
-// and gives or takes back the light when E is pressed.
-// If a light orb prefab is assigned, the light flies between the player and the object;
-// otherwise it changes hands instantly.
+// Attached to the player
 public class PlayerLight : MonoBehaviour
 {
     [SerializeField] private int maxLight = 1;           // Kept as a variable so it can be extended later
     [SerializeField] private float interactRange = 1.5f; // Interaction range in tiles; tune with D
     [SerializeField] private KeyCode interactKey = KeyCode.E;
-    [SerializeField] private KeyCode debugResetKey = KeyCode.T; // Sandbox testing only. In the real game, B's respawn event calls ResetAllLight()
+    [SerializeField] private KeyCode debugResetKey = KeyCode.T; // Sandbox testing only.
 
     [Header("Light orb (leave empty for instant give / take)")]
     [SerializeField] private LightOrb orbPrefab;
@@ -20,11 +17,10 @@ public class PlayerLight : MonoBehaviour
     public int LightCount { get; private set; }
     public int MaxLight => maxLight;
 
-    // True while the light is flying to or from an object; E presses are ignored until it lands
+    // True while the light is flying to or from an object
     public bool IsLightTravelling => blockingFlights > 0;
 
     // Raised whenever the amount of light held changes (current, max).
-    // E listens to this to brighten or dim the player.
     public event Action<int, int> LightCountChanged;
 
     private readonly List<LightOrb> activeOrbs = new List<LightOrb>();
@@ -81,7 +77,7 @@ public class PlayerLight : MonoBehaviour
         }
         else if (LightCount > 0)
         {
-            // Some objects only accept the light once a condition is met (the tree heart needs all seeds)
+            // Some objects only accept the light once a condition is met
             if (!target.CanReceiveLight)
             {
                 target.RefuseLight();
@@ -95,7 +91,6 @@ public class PlayerLight : MonoBehaviour
     }
 
     // Sends the light between the player and a receiver, then runs onArrive.
-    // blocking: true for E presses, so the player cannot press E again mid-flight.
     private void SendOrb(LightReceiver receiver, bool toPlayer, bool blocking, Action onArrive)
     {
         if (orbPrefab == null || receiver == null)
@@ -134,8 +129,7 @@ public class PlayerLight : MonoBehaviour
         LightCountChanged?.Invoke(LightCount, maxLight);
     }
 
-    // Finds the nearest receiver in range. Distance is measured to the closest point
-    // on its collider, so the player can reach a long vine bridge from either end.
+    // Finds the nearest receiver in range.
     private LightReceiver FindNearestReceiver()
     {
         Vector2 origin = transform.position;
@@ -159,8 +153,7 @@ public class PlayerLight : MonoBehaviour
         return nearest;
     }
 
-    // Return to checkpoint: any light in flight disappears, every object falls asleep
-    // and the light goes back to the player
+    // Return to checkpoint
     public void ResetAllLight()
     {
         foreach (LightOrb orb in activeOrbs.ToArray())

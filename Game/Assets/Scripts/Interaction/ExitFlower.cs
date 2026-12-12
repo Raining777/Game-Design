@@ -2,7 +2,6 @@ using System;
 using UnityEngine;
 
 // The door flower at the end of a level: closed until every seed is collected.
-// Entering it always reports to LevelProgress; A's UI decides between "complete" and "find more seeds".
 [RequireComponent(typeof(Collider2D))]
 public class ExitFlower : MonoBehaviour
 {

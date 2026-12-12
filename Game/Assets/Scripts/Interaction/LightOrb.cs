@@ -2,10 +2,6 @@ using System;
 using UnityEngine;
 
 // The light flying between the player and an object.
-// PlayerLight spawns one when the light is given, taken back, or returns on its own,
-// and the object only wakes (or the player only gets the light back) when the orb arrives.
-// Placeholder look: a soft glow with a faint halo and a thin fading trail, drifting like a firefly.
-// E can replace it: turn off "Build Soft Look" and put the final sprite / particles on the prefab.
 public class LightOrb : MonoBehaviour
 {
     [Header("Flight path")]

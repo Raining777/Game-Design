@@ -1,14 +1,12 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Crab: while awake it walks back and forth between its start point and an end point,
-// carrying anything standing on its back. When the light is taken away it stops where it is.
-// On reset (return to checkpoint) it goes back to its start point, so it can never be left out of reach.
+// Crab: while awake it walks back and forth, carrying the player
 [RequireComponent(typeof(Rigidbody2D))]
 public class Crab : LightReceiver
 {
-    [SerializeField] private float travelDistance = 4f; // Tiles from the start point; negative walks left. Give to D.
-    [SerializeField] private float speed = 2f;          // Tiles per second. Give to D.
+    [SerializeField] private float travelDistance = 4f; // Tiles from the start point; negative walks left.
+    [SerializeField] private float speed = 2f;          // Tiles per second.
 
     private Rigidbody2D body;
     private Collider2D crabCollider;
@@ -72,7 +70,7 @@ public class Crab : LightReceiver
         if (collision.rigidbody != null) riders.Remove(collision.rigidbody);
     }
 
-    // Return to checkpoint: go back to the start point and walk towards the end again next time
+    // Return to checkpoint
     protected override void OnReset()
     {
         body.position = startPoint;
@@ -81,7 +79,7 @@ public class Crab : LightReceiver
         riders.Clear();
     }
 
-    // Shows the walking path in the Scene view when the crab is selected (helps D place it)
+    // Shows the walking path in the Scene view when the crab is selected
     private void OnDrawGizmosSelected()
     {
         Vector3 from = Application.isPlaying ? (Vector3)startPoint : transform.position;

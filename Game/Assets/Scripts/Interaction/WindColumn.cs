@@ -1,16 +1,10 @@
 using UnityEngine;
 
-// Dandelion updraft (D request 6). Always on, needs no light.
-// Only works while the player's centre is inside the column: it cancels gravity and blows the player up
-// to near the top, where they bob. Gusts make it bumpy and push the player gently sideways.
-// The moment the player leaves the column, normal gravity takes over again.
-// (Different from UnderwaterVent: no floating outside, and it is gusty.)
-//
-// Set the column size with the BoxCollider2D (Is Trigger).
+// Dandelion updraft (D request 6).
 [RequireComponent(typeof(BoxCollider2D))]
 public class WindColumn : MonoBehaviour
 {
-    [SerializeField] private float liftSpeed = 7f;     // Upward speed in the lower part of the column (tiles per second)
+    [SerializeField] private float liftSpeed = 7f;     // Upward speed in the lower part of the column
     [Tooltip("Distance below the top where the lift eases off, so the player bobs near the top instead of flying out.")]
     [SerializeField] private float slowZone = 1.8f;
     [SerializeField] private float gustStrength = 4.5f; // How strong the up-and-down gusts are

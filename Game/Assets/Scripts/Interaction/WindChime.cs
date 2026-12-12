@@ -2,20 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-// Wind chime (Level 3): hangs from a branch on a rope. While lit, the player catches it when touching
-// the bell, swings with it (left / right to pump) and jumps off with the swing's speed.
-// - Starts Lit: the first chime of a row, always lit, does not use the player's light.
-// - Otherwise the player lends the light with E. Once the player has moved away, the light flies
-//   back on its own, so the next chime can be lit straight away.
-//
-// Prefab layout:
-//   WindChime (this script, placed at the point where the rope hangs from the branch)
-//     Pivot          (rotated by the script)
-//       Rope         (thin sprite, stretched by the script)
-//       Bells        (optional decoration: the stacked little bells along the rope; they swing with the Pivot)
-//       Sparkles     (optional Particle System: glowing dots that fall while the chime swings)
-//       Bell         (the hook at the bottom the player holds: SpriteRenderer + CircleCollider2D trigger for E).
-//                    Move it down to make the chime longer.
+// Wind chime (Level 3): hangs from a branch on a rope.
 public class WindChime : LightReceiver
 {
     [Header("Parts")]
@@ -49,7 +36,7 @@ public class WindChime : LightReceiver
     [Tooltip("Right after being lit, the chime catches the player from further away and pulls them in.")]
     [SerializeField] private float arrivalGrabRadius = 1.8f;
     [SerializeField] private float arrivalGrabTime = 0.6f; // Seconds the bigger catch range lasts after lighting up
-    [SerializeField] private float pullInSpeed = 18f;      // How fast a caught player is pulled to the hook (tiles per second)
+    [SerializeField] private float pullInSpeed = 18f;      // How fast a caught player is pulled to the hook
 
     [Header("Swing")]
     [SerializeField] private float swingGravity = 20f;   // Higher = faster swing
@@ -101,8 +88,8 @@ public class WindChime : LightReceiver
     private float angle;          // Radians, 0 = straight down, positive = swung to the right
     private float angularVelocity;
     private float regrabTimer;
-    private bool mustLeaveFirst;       // After letting go, the player has to get clear of this rope before it can catch them again
-    private float holdDistance;        // How far down the rope the player is holding (rope mode)
+    private bool mustLeaveFirst;
+    private float holdDistance;        // How far down the rope the player is holding
     private float releaseReturnTimer;  // Counts down after letting go when Return Light After Release is used
     private float arrivalTimer;    // Bigger catch range while this is above 0
     private bool playerCameClose; // Lent light only returns once the player has been here and left again
@@ -176,7 +163,7 @@ public class WindChime : LightReceiver
 
     private void Swing(float dt)
     {
-        // While someone hangs on it, the resting angle shifts towards their side (their weight pulls it over)
+        // While someone hangs on it, the resting angle shifts towards their side
         float restAngle = hanging ? leanSide * weightLean * Mathf.Deg2Rad : 0f;
         float length = SwingLength();
         float accel = -(swingGravity / length) * Mathf.Sin(angle - restAngle) - damping * angularVelocity;
@@ -206,7 +193,7 @@ public class WindChime : LightReceiver
         pivot.localRotation = Quaternion.Euler(0f, 0f, angle * Mathf.Rad2Deg);
     }
 
-    // More swing = more sparkles. Only while the player hangs on a lit chime.
+    // More swing = more sparkles.
     private void UpdateSparkles()
     {
         if (sparkles == null) return;
@@ -246,7 +233,7 @@ public class WindChime : LightReceiver
     // Pendulum length: shorter when the player holds the willow higher up
     private float SwingLength() => hanging && RopeMode ? Mathf.Max(0.5f, holdDistance) : ropeLength;
 
-    // The point the player would hold: the hook, or the nearest point on the grabbable part of the rope
+    // The point the player would hold
     private Vector2 GrabPointFor(Vector2 playerCentre)
     {
         if (!RopeMode) return BellPoint();
@@ -323,7 +310,7 @@ public class WindChime : LightReceiver
         player.MovePosition(Vector2.MoveTowards(player.position, target, pullInSpeed * Time.fixedDeltaTime));
     }
 
-    // jumped: true when the player jumps off, false when dropped (light taken, reset, respawn)
+    // jumped: true when the player jumps off, false when dropped
     private void Release(bool jumped)
     {
         if (!hanging) return;
@@ -368,8 +355,7 @@ public class WindChime : LightReceiver
         player = null;
     }
 
-    // Turn movement back on a little later: after a jump, wait so the movement script does not
-    // cancel the launch speed; otherwise wait one frame so the same key press is not used twice.
+    // Turn movement back on a little later
     private IEnumerator ResumeScripts(GameObject playerObject, float delay)
     {
         List<MonoBehaviour> scripts = new List<MonoBehaviour>(pausedScripts);
@@ -380,14 +366,13 @@ public class WindChime : LightReceiver
         {
             if (script != null) script.enabled = true;
         }
-        // B's PlayerController: give the jumps back after letting go (ignored if the method does not exist)
+        // B's PlayerController: give the jumps back after letting go
         if (playerObject != null) playerObject.SendMessage("ResetJumps", SendMessageOptions.DontRequireReceiver);
     }
 
     // ---------- Lent light ----------
 
     // The light comes back once the player has been at this chime and then moved away.
-    // (Not straight after lending it: the player may still be on the way up to it.)
     private void TryReturnLight(float dt)
     {
         if (PermanentlyLit || !IsAwake || playerTransform == null) return;

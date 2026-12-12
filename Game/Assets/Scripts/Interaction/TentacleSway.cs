@@ -1,8 +1,6 @@
 using UnityEngine;
 
-// Decoration only: rocks a tentacle (or any plant) gently back and forth around its base,
-// so the root stays attached to the body and only the tip sways.
-// Works with the tentacle's starting position and rotation set in the Inspector.
+// Decoration only
 [RequireComponent(typeof(SpriteRenderer))]
 public class TentacleSway : MonoBehaviour
 {

@@ -3,7 +3,6 @@ using System.Collections;
 using UnityEngine;
 
 // A seed: collected when the player touches it, then hidden until a full level restart.
-// Floats gently in place, and shrinks and rises when collected.
 [RequireComponent(typeof(Collider2D))]
 public class Seed : MonoBehaviour
 {
@@ -20,7 +19,6 @@ public class Seed : MonoBehaviour
     [SerializeField] private Animator animator;
 
     // E hooks the pickup sound and particles here.
-    // The seed hides itself after the short animation, so effects should not be children of the seed.
     public event Action<Seed> Collected;
 
     private Collider2D seedCollider;
