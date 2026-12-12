@@ -1,8 +1,6 @@
 using UnityEngine;
 
-// Falling-leaf stream (Level 3 climb): big leaves keep drifting down from the top of this area,
-// swaying from side to side. The player climbs by hopping from leaf to leaf.
-// Always on, needs no light. Place this object at the TOP of the stream.
+// Falling-leaf stream (Level 3 climb)
 public class FallingLeafStream : MonoBehaviour
 {
     [SerializeField] private FallingLeaf leafPrefab;

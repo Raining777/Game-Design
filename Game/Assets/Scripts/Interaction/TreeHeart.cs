@@ -2,9 +2,6 @@ using System;
 using UnityEngine;
 
 // Tree heart (end of Level 3): the only object that keeps the light for good.
-// It accepts the light only after every seed in the level is collected. Giving it the light
-// counts as reaching the level's exit, so A's UI moves on to the ending.
-// Do not tick "Is Withered" on this object.
 public class TreeHeart : LightReceiver
 {
     // E hooks the ending animation here (light spreading through the tree)

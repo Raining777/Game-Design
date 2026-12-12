@@ -1,11 +1,7 @@
 using System;
 using UnityEngine;
 
-// Bounce flower: lights up by itself when the player touches it, and stays lit while the player
-// is still around it (bouncing straight up keeps it lit). It goes dark once the player moves away
-// to the side. It does not use the player's light, so E ignores it.
-// While lit, the player bounces high when landing on it from above.
-// (Turn off Wake On Touch to go back to the old "give the light with E" behaviour.)
+// Bounce flower
 public class BounceFlower : LightReceiver
 {
     [SerializeField] private float bounceVelocity = 14f; // Convert to "tiles of height" later and give the number to D
@@ -22,7 +18,7 @@ public class BounceFlower : LightReceiver
     [SerializeField] private Vector2 bounceSquash = new Vector2(0.3f, -0.35f); // Wider and flatter for a moment
     [SerializeField] private float squashDuration = 0.4f;
 
-    // Raised every time the player bounces off this flower (E hooks sound / Animator trigger here)
+    // Raised every time the player bounces off this flower
     public event Action<BounceFlower> Bounced;
 
     public override bool UsesPlayerLight => base.UsesPlayerLight && !wakeOnTouch;
@@ -69,7 +65,7 @@ public class BounceFlower : LightReceiver
             WakeWithoutLight(); // Lights up the moment the player touches it
         }
 
-        if (!IsAwake) return; // Light-mode flower that is asleep: acts as a normal platform
+        if (!IsAwake) return; // Light-mode flower that is asleep
 
         Rigidbody2D playerBody = collision.rigidbody;
         if (playerBody == null) return;

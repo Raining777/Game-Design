@@ -1,9 +1,6 @@
 using UnityEngine;
 
 // Safe helpers for driving E's Animator from interaction scripts.
-// Agreed parameter names: Awake (bool), Withered (bool), Bounce (trigger), Collect (trigger), Open (bool).
-// If there is no Animator, no controller, or the parameter is missing, the call simply does nothing,
-// so objects still work with placeholder art.
 public static class AnimatorParams
 {
     public const string Awake = "Awake";

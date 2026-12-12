@@ -2,19 +2,15 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// Sea anemone (Level 2): its tentacles stretch out and pull back on a loop. If the player touches
-// them while they are out, the anemone slowly drags the player in and holds them.
-// The player can break free early by pressing jump several times; otherwise it lets go after a while.
-// It never makes the player fail; it only costs time.
-// Optionally, giving it the light calms it, so its tentacles stay in while it holds the light.
+// Sea anemone (Level 2): its tentacles stretch out and pull back on a loop.
 [DefaultExecutionOrder(100)] // Runs after the player's own movement each physics step, so the hold wins
 public class Anemone : LightReceiver
 {
     [Header("Tentacles")]
     [SerializeField] private Collider2D tentacleZone;   // Trigger collider on the Tentacles child
     [SerializeField] private Transform tentacleVisual;  // The Tentacles child; grows and shrinks
-    [SerializeField] private float outTime = 2f;        // Seconds the tentacles stay out. Give to D.
-    [SerializeField] private float inTime = 1.5f;       // Seconds they stay in (the safe moment to pass). Give to D.
+    [SerializeField] private float outTime = 2f;        // Seconds the tentacles stay out.
+    [SerializeField] private float inTime = 1.5f;       // Seconds they stay in (the safe moment to pass).
     [SerializeField] private float stretchSpeed = 4f;   // How fast the tentacles grow and shrink
 
     [Header("Tentacle colours (placeholder, E will replace these)")]
@@ -22,16 +18,16 @@ public class Anemone : LightReceiver
     [SerializeField] private Color calmTentacleColor = new Color(0.72f, 0.88f, 0.97f, 0.86f); // Calmed by the light (pale blue)
 
     [Header("Grab")]
-    [SerializeField] private float pullSpeed = 2f;       // How fast the player is dragged in (tiles per second)
-    [SerializeField] private float holdTime = 4f;        // Seconds before it lets go by itself. Give to D.
+    [SerializeField] private float pullSpeed = 2f;       // How fast the player is dragged in
+    [SerializeField] private float holdTime = 4f;        // Seconds before it lets go by itself.
     [SerializeField] private float releaseCooldown = 1f; // Cannot grab the same player again straight away
     [SerializeField] private bool lightCalmsIt = true;   // If ticked, while it holds the light its tentacles stay in
 
     [Header("Breaking free")]
-    [SerializeField] private int escapePresses = 4;      // Jump presses needed to break free early; 0 turns this off
+    [SerializeField] private int escapePresses = 4;      // Jump presses needed to break free early
     [SerializeField] private float escapeHop = 6f;       // Small upward push when breaking free
 
-    // A's HUD can show "press jump to break free" while grabbed; E can hook struggle animation and sound
+    // A's HUD can show "press jump to break free" while grabbed
     public event Action<Anemone> PlayerGrabbed;
     public event Action<Anemone, bool> PlayerReleased; // bool: true if the player broke free
 
@@ -61,7 +57,7 @@ public class Anemone : LightReceiver
         }
         if (tentacleZone != null) tentacleZone.isTrigger = true;
         cycleTimer = outTime;
-        base.Awake(); // Sets the starting (asleep) state, which also sets the normal tentacle colour
+        base.Awake();
     }
 
     private bool Calm => lightCalmsIt && IsAwake;

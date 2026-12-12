@@ -1,13 +1,11 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Underwater vent (Level 2): always on. Carries the player up the column, then lets them
-// float near the top, bobbing gently up and down as if held by the water.
-// How high the player goes is set by the column's height (Scale Y), so D can see it in the scene.
+// Underwater vent (Level 2): always on.
 [RequireComponent(typeof(Collider2D))]
 public class UnderwaterVent : MonoBehaviour
 {
-    [SerializeField] private float liftSpeed = 8f;        // Fastest upward speed in the column (tiles per second). Give to D.
+    [SerializeField] private float liftSpeed = 8f;        // Fastest upward speed in the column
     [SerializeField] private float hoverDepth = 0.6f;     // How far below the top the player floats (tiles)
     [SerializeField] private float bobAmount = 0.25f;     // How far the player drifts up and down while floating (tiles)
     [SerializeField] private float bobSpeed = 2f;         // How fast the bobbing is
@@ -36,8 +34,6 @@ public class UnderwaterVent : MonoBehaviour
     }
 
     // Steers the player's vertical speed towards a floating height that slowly moves up and down.
-    // Far below it, the player rises at up to liftSpeed; close to it, they follow the gentle bob.
-    // FixedUpdate stops while Time.timeScale is 0 (A's pause menu).
     private void FixedUpdate()
     {
         if (inside.Count == 0) return;

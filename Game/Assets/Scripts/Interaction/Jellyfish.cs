@@ -1,11 +1,10 @@
 using UnityEngine;
 
-// Jellyfish (Level 2): a bounce flower that floats. Asleep it rests low and still;
-// touched, it glows, drifts up a little and bobs gently, and bounces the player like a bounce flower.
+// Jellyfish (Level 2): a bounce flower that floats.
 [RequireComponent(typeof(Rigidbody2D))]
 public class Jellyfish : BounceFlower
 {
-    [SerializeField] private float riseHeight = 1f;   // How far it floats up when woken (tiles). Give to D.
+    [SerializeField] private float riseHeight = 1f;   // How far it floats up when woken (tiles).
     [SerializeField] private float riseSpeed = 1.5f;  // How fast it rises and sinks (tiles per second)
     [SerializeField] private float bobAmount = 0.15f; // Gentle up-and-down while awake (tiles)
     [SerializeField] private float bobSpeed = 2f;
@@ -20,11 +19,10 @@ public class Jellyfish : BounceFlower
         body.bodyType = RigidbodyType2D.Kinematic; // Moved by this script, not by gravity
         body.interpolation = RigidbodyInterpolation2D.Interpolate;
         restPoint = transform.position;
-        base.Awake(); // BounceFlower and LightReceiver set up the bounce and the starting (asleep) state
+        base.Awake();
     }
 
     // Rises smoothly when woken, sinks smoothly when the light is taken back.
-    // FixedUpdate stops while Time.timeScale is 0 (A's pause menu).
     private void FixedUpdate()
     {
         float targetLift = IsAwake ? riseHeight : 0f;

@@ -2,13 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// Breakable spider silk: looks exactly like normal (solid) silk, so the player cannot tell which
-// strands give way. When the player runs, jumps or falls into it hard enough, it shakes for a moment
-// and snaps where it was hit. It stays broken: the two loose ends hang down from where they are still
-// attached and swing a little, like real torn silk. Needs no light.
-//
-// Put this on a WebSilk-style strand: Square sprite + BoxCollider2D, Layer Ground.
-// The strand runs along its local X axis (Scale X = length, Scale Y = thickness).
+// Breakable spider silk
 [RequireComponent(typeof(Collider2D))]
 public class BreakableSilk : MonoBehaviour
 {
@@ -156,7 +150,7 @@ public class BreakableSilk : MonoBehaviour
         DrawLooseEnd(end);
     }
 
-    // Soft thread physics (Verlet): light gravity, air drag, a little sway, fixed segment lengths
+    // Soft thread physics (Verlet)
     private void SwingLooseEnds(float dt)
     {
         if (dt <= 0f) return;

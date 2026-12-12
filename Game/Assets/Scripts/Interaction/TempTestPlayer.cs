@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// Temporary test player for Sandbox_C only. Will be replaced by B's player.
+// Temporary test player for Sandbox_C only.
 [RequireComponent(typeof(Rigidbody2D))]
 public class TempTestPlayer : MonoBehaviour
 {
@@ -59,7 +59,7 @@ public class TempTestPlayer : MonoBehaviour
         if (spriteRenderer != null && stunTimer <= 0f) spriteRenderer.color = normalColor;
     }
 
-    // Sandbox version of "back to the last checkpoint": return to the start and reset the light
+    // Sandbox version of "back to the last checkpoint"
     private void OnHitByHazard(GameObject hazard)
     {
         stunTimer = 0f;
@@ -105,8 +105,7 @@ public class TempTestPlayer : MonoBehaviour
         float vx = body.velocity.x;
         if (Mathf.Abs(vx) > moveSpeed && (x == 0f || Mathf.Sign(x) == Mathf.Sign(vx)))
         {
-            // Launched faster than walking speed: keep the momentum and let it ease off,
-            // unless the player steers the other way (same as B's PlayerController)
+            // Launched faster than walking speed
             vx = Mathf.MoveTowards(vx, Mathf.Sign(vx) * moveSpeed, boostDecay * Time.deltaTime);
         }
         else
@@ -130,8 +129,6 @@ public class TempTestPlayer : MonoBehaviour
     }
 
     // Checks a thin box just below the player's feet for any solid collider.
-    // The box starts right at the feet because Unity's 2D physics leaves a tiny gap
-    // between colliders, so a box that starts lower can miss the ground.
     private bool IsGrounded()
     {
         Bounds b = bodyCollider.bounds;

@@ -1,14 +1,6 @@
 using UnityEngine;
 
-// Bending branch (Level 3 climb), like a diving board. The further out the player stands and the longer
-// they stay, the lower it bends. Jumping off while it is bent springs the player higher than a normal jump.
-// When the player leaves, it springs back and wobbles. Needs no light.
-//
-// Prefab layout (place this object where the branch joins the trunk):
-//   BendingBranch (this script; Scale 1. To make it point left, set Rotation Y to 180)
-//     Branch      (Square sprite + BoxCollider2D, NOT a trigger, Layer Ground;
-//                  Position X = half the length, Scale X = length, Scale Y = thickness)
-//   For E's art: one straight branch picture with its Pivot at the trunk end works; the script only turns it.
+// Bending branch (Level 3 climb), like a diving board.
 public class BendingBranch : MonoBehaviour
 {
     [SerializeField] private Collider2D branchCollider;
@@ -26,7 +18,7 @@ public class BendingBranch : MonoBehaviour
     private Rigidbody2D player;
     private Collider2D playerCollider;
     private Quaternion baseRotation; // As placed
-    private float bend;         // Current bend in degrees (0 = straight, positive = down)
+    private float bend;         // Current bend in degrees
     private float bendVelocity;
     private float standTime;
     private bool standing;
@@ -71,7 +63,7 @@ public class BendingBranch : MonoBehaviour
         bendVelocity += accel * dt;
         bend += bendVelocity * dt;
 
-        // Turning around its own Z: the tip goes down (also when it points left with Rotation Y 180)
+        // Turning around its own Z: the tip goes down
         Quaternion oldRotation = transform.rotation;
         Quaternion newRotation = baseRotation * Quaternion.Euler(0f, 0f, -bend);
         transform.rotation = newRotation;
@@ -86,7 +78,7 @@ public class BendingBranch : MonoBehaviour
         }
     }
 
-    // Standing = touching the branch from above. reach = 0 at the trunk, 1 at the tip
+    // Standing = touching the branch from above.
     private bool PlayerStandingOn(out float reach)
     {
         reach = 0f;

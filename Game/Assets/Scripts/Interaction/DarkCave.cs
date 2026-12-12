@@ -1,9 +1,6 @@
 using UnityEngine;
 
-// Dark cave (D request 3). While the player is inside this area the screen goes dark,
-// with only a soft circle of view around the player.
-// The circle is bigger while the player holds the light, and shrinks after the light is given away.
-// Everything is built at runtime: just set the area with the BoxCollider2D (Is Trigger).
+// Dark cave (D request 3).
 [RequireComponent(typeof(BoxCollider2D))]
 public class DarkCave : MonoBehaviour
 {
@@ -14,7 +11,7 @@ public class DarkCave : MonoBehaviour
     [SerializeField] private Color darkness = new Color(0.02f, 0.02f, 0.05f, 1f);
     [Tooltip("Inner part of the circle that stays fully clear (0..1). The rest fades softly into the dark.")]
     [SerializeField] private float clearPart = 0.55f;
-    [SerializeField] private int sortingOrder = 500;          // Drawn above the level (UI is separate and stays visible)
+    [SerializeField] private int sortingOrder = 500;          // Drawn above the level
 
     private BoxCollider2D zone;
     private Transform player;

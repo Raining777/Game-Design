@@ -1,14 +1,12 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Underwater current (Level 2): pushes the player in one direction while they are inside the zone.
-// It moves the player's position directly, so it works however the player controller sets its velocity.
-// It does not make the player fail; it only makes walking against it slower.
+// Underwater current (Level 2)
 [RequireComponent(typeof(Collider2D))]
 public class WaterCurrent : MonoBehaviour
 {
     [SerializeField] private Vector2 direction = Vector2.left;
-    [SerializeField] private float strength = 3f; // Tiles per second. The test player walks at 6, so it can still walk against it.
+    [SerializeField] private float strength = 3f; // Tiles per second.
 
     private readonly HashSet<Rigidbody2D> inside = new HashSet<Rigidbody2D>();
 

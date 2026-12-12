@@ -3,8 +3,6 @@ using System.Collections;
 using UnityEngine;
 
 // Base class for every object that can receive the light.
-// Handles the awake/asleep state, the placeholder look, the withered timer,
-// and small "juice" animations on the Visual child (pop when woken, dip when put to sleep, squash).
 public class LightReceiver : MonoBehaviour
 {
     [Header("Placeholder colours (E will replace these with final art)")]
@@ -42,27 +40,25 @@ public class LightReceiver : MonoBehaviour
     // Where the light orb flies to: the centre of the visual
     public Vector3 LightPoint => visual != null ? visual.bounds.center : transform.position;
 
-    // Rules a subclass can change. Most objects accept the light any time and give it back when asked.
+    // Rules a subclass can change.
     public virtual bool CanTakeBack => !alwaysAwake;
     public virtual bool CanReceiveLight => !alwaysAwake;
     public bool AlwaysAwake => alwaysAwake;
 
     // False for objects that wake by themselves (e.g. touch-activated bounce flowers).
-    // PlayerLight ignores these, so E never targets them and they never use the player's light.
     public virtual bool UsesPlayerLight => !alwaysAwake;
 
-    // Multiplies PlayerLight's orb flight time for this object (e.g. wind chimes want the light to arrive fast)
+    // Multiplies PlayerLight's orb flight time for this object
     public virtual float OrbTimeScale => 1f;
 
-    // Raised when the object wakes up or falls asleep (E hooks animation and sound here)
+    // Raised when the object wakes up or falls asleep
     public event Action<LightReceiver> Woke;
     public event Action<LightReceiver> Slept;
 
     // Raised when the player tries to give the light but this object cannot accept it yet.
-    // The UI adapter can turn this into a hint for the player.
     public event Action<LightReceiver> LightRefused;
 
-    // Raised when a withered object gives the light back by itself. PlayerLight listens to this.
+    // Raised when a withered object gives the light back by itself.
     public static event Action<LightReceiver> LightAutoReturned;
 
     private Coroutine witherTimer;
@@ -90,8 +86,7 @@ public class LightReceiver : MonoBehaviour
 
         if (visual != null)
         {
-            // Never scale an object that has a collider on it (e.g. the vine bridge Platform),
-            // otherwise the player could fall through while it animates.
+            // Never scale objects with colliders, or the player can fall through
             canAnimate = visual.transform != transform && visual.GetComponent<Collider2D>() == null;
             visualBaseScale = visual.transform.localScale;
             visualBasePosition = visual.transform.localPosition;
@@ -116,7 +111,6 @@ public class LightReceiver : MonoBehaviour
     }
 
     // Wakes without the player's light (touch, or already lit at the start).
-    // No withered countdown, because no light was given that could fly back.
     protected void WakeWithoutLight()
     {
         if (IsAwake) return;
@@ -124,7 +118,6 @@ public class LightReceiver : MonoBehaviour
     }
 
     // Lent light comes home by itself, e.g. a wind chime once the player has moved away.
-    // The orb flies back to the player the same way as for a withered object.
     protected void ReturnLightToPlayer()
     {
         if (!IsAwake) return;
@@ -141,8 +134,7 @@ public class LightReceiver : MonoBehaviour
         SetAwake(false, true);
     }
 
-    // Used when returning to a checkpoint: go straight back to sleep
-    // without raising the event (no "fall asleep" animation)
+    // Used when returning to a checkpoint
     public void ResetToSleep()
     {
         StopWitherTimer();
@@ -167,7 +159,6 @@ public class LightReceiver : MonoBehaviour
     }
 
     // Subclasses call this for their own feedback, e.g. the bounce flower squashing when landed on.
-    // amount: (0.3, -0.3) = 30 % wider and 30 % flatter at the peak.
     protected void PunchVisual(Vector2 amount, float duration)
     {
         if (!animateVisual || !canAnimate || duration <= 0f) return;
@@ -177,7 +168,6 @@ public class LightReceiver : MonoBehaviour
     }
 
     // Withered objects can only hold the light for a short time.
-    // WaitForSeconds follows Time.timeScale, so the countdown also stops while A's pause menu is open.
     private IEnumerator WitherCountdown()
     {
         yield return new WaitForSeconds(awakeDuration);
@@ -199,7 +189,7 @@ public class LightReceiver : MonoBehaviour
         StartColourFade();
         AnimatorParams.SetBool(animator, AnimatorParams.Awake, awake);
 
-        // Lets subclasses add their own behaviour (e.g. a vine bridge turning its collider on)
+        // Lets subclasses add their own behaviour
         if (awake) OnWake();
         else OnSleep();
 
@@ -269,8 +259,7 @@ public class LightReceiver : MonoBehaviour
         if (canAnimate && visual != null) ApplyVisualScale(visualBaseScale);
     }
 
-    // Keeps the bottom of the sprite in the same place while the height changes,
-    // so the object squashes onto the ground instead of floating.
+    // Squash from the bottom so the object stays on the ground
     private void ApplyVisualScale(Vector3 scale)
     {
         Transform v = visual.transform;

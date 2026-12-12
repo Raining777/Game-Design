@@ -1,13 +1,6 @@
 using UnityEngine;
 
-// Dry leaf (Level 3 climb): a brittle platform. When the player stands on it, it trembles and
-// drops away after a moment, so the player has to jump off quickly. A few seconds later it grows back.
-// Given the light, it turns green and holds firm. The light is only lent: once the player has been
-// on it and moved away, the light flies back on its own.
-//
-// Prefab layout:
-//   DryLeaf  (this script + BoxCollider2D, NOT a trigger, Layer Ground; Scale 1)
-//     Visual (SpriteRenderer; drag into Visual. This is what shakes and falls)
+// Dry leaf (Level 3 climb): a brittle platform.
 [RequireComponent(typeof(Collider2D))]
 public class DryLeaf : LightReceiver
 {

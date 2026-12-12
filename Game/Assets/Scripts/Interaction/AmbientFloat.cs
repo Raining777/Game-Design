@@ -1,7 +1,6 @@
 using UnityEngine;
 
-// Decoration only (pale background jellyfish, fish, drifting plants): bobs and sways gently.
-// Give it no collider, so the player passes through it and cannot give it the light.
+// Decoration only (pale background jellyfish, fish, drifting plants)
 public class AmbientFloat : MonoBehaviour
 {
     [SerializeField] private float bobAmount = 0.2f;   // Up and down (tiles)

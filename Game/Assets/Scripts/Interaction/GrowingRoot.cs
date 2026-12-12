@@ -1,13 +1,6 @@
 using UnityEngine;
 
-// Growing root (D request 4): a knot on the tree trunk. Given the light, a root grows out of the knot
-// into a walkable path (a bridge when horizontal, a step / pillar when vertical).
-// Taking the light back shrinks it into the knot, so anyone standing on it falls. A checkpoint resets it at once.
-//
-// Prefab layout:
-//   GrowingRoot (this script, at the knot; keep Scale 1)
-//     Knot      (SpriteRenderer: the knot on the trunk; drag into Visual so it lights up)
-//     Platform  (Square sprite + BoxCollider2D, Layer Ground; the script sizes and places it)
+// Growing root (D request 4): a knot on the tree trunk.
 public class GrowingRoot : LightReceiver
 {
     [Header("Root")]
@@ -45,7 +38,7 @@ public class GrowingRoot : LightReceiver
         }
     }
 
-    // Grows in FixedUpdate so it moves together with the physics (and can carry the player)
+    // Grows in FixedUpdate so it moves together with the physics
     private void FixedUpdate()
     {
         float target = IsAwake ? fullLength : minLength;
@@ -57,8 +50,7 @@ public class GrowingRoot : LightReceiver
         if (growing) PushPlayerAhead();
     }
 
-    // If the player is in the way while the root grows, the tip carries them along:
-    // a pillar lifts the player up, a bridge pushes them sideways. Nobody ends up stuck inside it.
+    // If the player is in the way while the root grows, the tip carries them along
     private void PushPlayerAhead()
     {
         if (player == null || playerCollider == null || player.bodyType != RigidbodyType2D.Dynamic) return;
@@ -106,7 +98,7 @@ public class GrowingRoot : LightReceiver
         platform.localRotation = Quaternion.Euler(0f, 0f, angle);
         platform.localScale = new Vector3(Mathf.Max(0.01f, length), thickness, 1f);
 
-        // The stub in the knot is only for looks; the player can stand on it once it has started growing
+        // The stub in the knot is only for looks
         if (platformCollider != null) platformCollider.enabled = length > minLength + 0.05f;
     }
 
