@@ -6,7 +6,7 @@ using UnityEngine.EventSystems;
 namespace PassingLight.Editor
 {
     /// <summary>
-    /// A's Level 1 assembly: builds Assets/Scenes/Level01.unity from D's
+    /// A's Level 1 assembly: builds Assets/Scenes/Sandbox/Level01_LegacyPreview.unity from D's
     /// latest greybox layout (Sandbox_D_WillowTest.unity on main adb69ff,
     /// pit 2 is 31 wide, tunnel + shaft + house at the east end) using B/C's
     /// real prefabs and E's art prefabs, plus A's UI, hints, checkpoint/
@@ -34,7 +34,7 @@ namespace PassingLight.Editor
     /// </summary>
     public static class Level01Builder
     {
-        const string ScenePath = "Assets/Scenes/Level01.unity";
+        const string ScenePath = "Assets/Scenes/Sandbox/Level01_LegacyPreview.unity";
         const string LevelUIPath = "Assets/Prefabs/UI/PassingLight/PassingLightLevelUI.prefab";
         const string WorldFolder = "Assets/UI/PassingLight/World";
         const string PhysicsMatPath = WorldFolder + "/TerrainNoFriction.physicsMaterial2D";
@@ -49,14 +49,14 @@ namespace PassingLight.Editor
         static readonly Color SlateSea = Hex("5C7C84");
         static readonly Color SleepGrey = Hex("8C9694");
 
-        [MenuItem("Passing Light/Level 01/Rebuild Level 01 Scene...")]
+        [MenuItem("Passing Light/Level 01/Generate Legacy Layout Preview...")]
         public static void RebuildMenu()
         {
-            if (!EditorUtility.DisplayDialog("Rebuild Level 01 scene?",
-                "This replaces Assets/Scenes/Level01.unity. Save your changes before continuing.\n" +
+            if (!EditorUtility.DisplayDialog("Generate the old layout in Sandbox?",
+                "This replaces Assets/Scenes/Sandbox/Level01_LegacyPreview.unity. Save your changes before continuing.\n" +
                 "Team note: D owns Level01 normally; A registers this occupation on Issue #1.",
                 "Rebuild", "Cancel")) return;
-            BuildAll();
+            Build();
         }
 
         public static void BuildAll()
@@ -64,7 +64,7 @@ namespace PassingLight.Editor
             ProceduralSprites.BuildAll();
             PassingLightUITools.GenerateForBatch(); // Rebuilds A's UI prefabs, MainMenu, Sandbox_A
             Build();
-            Debug.Log("LEVEL01_GENERATED: Level01.unity assembled with A's UI and provisional art.");
+            Debug.Log("LEVEL01_GENERATED: legacy preview assembled with A's UI and provisional art.");
         }
 
         public static void Build()

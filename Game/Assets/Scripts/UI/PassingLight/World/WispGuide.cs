@@ -65,6 +65,12 @@ namespace PassingLight
         {
             if (player == null || waypoints == null || waypoints.Length == 0) return;
 
+            // The long cave doubles back underneath the forest.
+            if (player.position.y < -3f && player.position.x > 65f && waypoints.Length == 14)
+            {
+                float y=player.position.y, x=player.position.x;
+                nextWaypoint = x>97f ? 12 : x>89f ? 11 : y>-8f && x>76f && x<87f ? 9 : 10;
+            }
             if (!guiding)
             {
                 // Track forward progress (only forward counts as progress).
@@ -74,7 +80,7 @@ namespace PassingLight
                     lastProgressX = x;
                     idleTimer = 0f;
                     // The player passes waypoints by walking past them.
-                    while (nextWaypoint < waypoints.Length && x > waypoints[nextWaypoint].x + 0.5f)
+                    while (player.position.y >= -3f && nextWaypoint < waypoints.Length && x > waypoints[nextWaypoint].x + 0.5f)
                     {
                         nextWaypoint++;
                     }
@@ -96,6 +102,7 @@ namespace PassingLight
                 return;
             }
 
+            if (nextWaypoint >= waypoints.Length) { StopGuiding(); return; }
             Vector3 target = waypoints[nextWaypoint];
             transform.position = Vector3.MoveTowards(transform.position, target, moveSpeed * Time.deltaTime);
 
@@ -116,7 +123,7 @@ namespace PassingLight
 
         private void BeginGuiding()
         {
-            if (waypoints.Length == 0) return;
+            if (nextWaypoint >= waypoints.Length) return;
             guiding = true;
             waitingAtGoal = false;
             if (player != null)
