@@ -20,6 +20,12 @@ namespace PassingLight
         public ILevelSession Session { get; private set; }
         public static PassingLightGame Active { get; private set; }
         int storyPage;
+        int chapter;
+        // Each chapter can contribute once, including after a replay.
+        static int completedMask;
+        public static int JourneySeeds => 3 * ((completedMask & 1) + ((completedMask >> 1) & 1) + ((completedMask >> 2) & 1));
+        public static int ChapterOf(string scene) => scene == "Level03" ? 3 : scene == "Level02" ? 2 : 1;
+
         View confirmOrigin;
         Action confirmAction;
         Coroutine storyTimer, titleTimer, noticeTimer, introChain;
@@ -34,8 +40,11 @@ namespace PassingLight
         void Awake()
         {
             Active=this; Time.timeScale=1;
+            chapter=ChapterOf(gameObject.scene.name);
+            if(isMenu || gameObject.scene.name=="Level01") completedMask=0;
             if(!ui)ui=GetComponentInChildren<PassingLightUI>(true);
             Session=levelAdapter as ILevelSession;
+            ui.ConfigureChapter(chapter);
             Wire();
         }
         void Start()
@@ -57,7 +66,7 @@ namespace PassingLight
             Bind(ui.checkpointButton,AskCheckpoint);Bind(ui.restartButton,AskRestart);Bind(ui.menuButton,AskMenu);
             Bind(ui.cancelButton,Cancel);Bind(ui.acceptButton,Accept);
             Bind(ui.completeNext,ContinueJourney);Bind(ui.completeReplay,AskRestart);Bind(ui.completeMenu,AskMenu);
-            Bind(ui.demoReplay,Restart);Bind(ui.demoMenu,AskMenu);
+            Bind(ui.demoReplay,ReplayJourney);Bind(ui.demoMenu,AskMenu);
         }
         void Bind(Button b,Action a) {b.onClick.RemoveAllListeners();b.onClick.AddListener(()=>a());}
         void Update()
@@ -161,18 +170,20 @@ namespace PassingLight
             Notify("R to return to your checkpoint   |   ESC to pause",3.5f);
             yield return new WaitForSecondsRealtime(3.9f);
             if(Current!=View.Playing)yield break;
-            Notify("Find 3 seeds to open the flower gate at the valley's end.",3.5f);
+            Notify(chapter==3 ? "Collect three seeds, then give your light to the tree heart." :
+                chapter==2 ? "Find three seeds and approach the pearl clam." :
+                "Find three seeds to open the flower gate.",3.5f);
         }
         public void Pause() {if(Current==View.Playing)SetView(View.Paused);}
         public void Resume()
         {
             if(Current!=View.Paused)return;
-            if(ui.pauseCard!=null){StartCoroutine(Tween.Fade(ui.pauseCard,0f,0.15f));StartCoroutine(ResumeAfter(.15f));}
+            if(ui.pauseCard!=null){Current=View.Restoring;StartCoroutine(Tween.Fade(ui.pauseCard,0f,0.15f));StartCoroutine(ResumeAfter(.15f));}
             else SetView(View.Playing);
         }
         IEnumerator ResumeAfter(float seconds){yield return new WaitForSecondsRealtime(seconds);SetView(View.Playing);}
         public void AskCheckpoint() {if(Current!=View.Playing&&Current!=View.Paused)return;Ask("Return to the checkpoint?","Your seeds will stay with you.\nThe light returns and the plants fall asleep.","Return",()=>StartCoroutine(Recover()));}
-        public void AskRestart() {Ask("Restart this level?","This level's seeds will be cleared.\nYou will begin at the valley entrance.","Restart",Restart);}
+        public void AskRestart() {Ask("Restart this level?","This level's seeds will be cleared.\nYou will return to the chapter entrance.","Restart",Restart);}
         public void AskMenu() {Ask("Return to the main menu?","This journey's progress will be cleared.\nA new journey starts in the valley.","Main Menu",ReturnToMenu);}
         void Ask(string title,string body,string action,Action callback)
         {
@@ -181,7 +192,19 @@ namespace PassingLight
         }
         public void Cancel() {if(Current==View.Confirm){confirmAction=null;SetView(confirmOrigin);}}
         public void Accept() {if(Current!=View.Confirm)return;var a=confirmAction;confirmAction=null;a?.Invoke();}
-        void Restart() {Time.timeScale=1;Session?.RestartLevel();ShowTitle();}
+        void Restart()
+        {
+            if(!previewInPlace) completedMask &= ~(1 << (chapter-1));
+            Time.timeScale=1;
+            if(chapter>1 && !previewInPlace)
+            {
+                // Also reset moving hazards and the clam's closing animation.
+                StartCoroutine(Load(gameObject.scene.name));
+                return;
+            }
+            Session?.RestartLevel();
+            ShowTitle();
+        }
         void Quit()
         {
             Time.timeScale=1;
@@ -216,7 +239,23 @@ namespace PassingLight
             Notify(firstRecovery?"You wake at your checkpoint. Your seeds stay with you.":"Your seeds are safe. Try again.");
             firstRecovery=false;
         }
-        void OnExit() {if(Current!=View.Playing||Session==null||!Session.Snapshot.canExit)return;SetView(View.Complete);}
+        void OnExit()
+        {
+            if(Current!=View.Playing || Session==null || !Session.Snapshot.canExit) return;
+            if(!previewInPlace) completedMask |= 1 << (chapter-1);
+            if(chapter==3)
+            {
+                ui.ShowJourneyResult(JourneySeeds);
+                SetView(View.ChapterEnd);
+                return;
+            }
+            SetView(View.Complete);
+        }
+        void ReplayJourney()
+        {
+            if(chapter==3 && !previewInPlace) StartCoroutine(Load("Level01"));
+            else Restart();
+        }
         void ReturnToMenu()
         {
             if(previewInPlace){Session?.RestartLevel();SetView(View.Menu);return;}

@@ -5,16 +5,16 @@ using UnityEngine;
 namespace PassingLight.Editor
 {
     /// <summary>
-    /// A's one-click preview build: packages MainMenu + Level01 into a
-    /// Windows standalone player under Game/Builds/Level01Preview so anyone
+    /// A's one-click preview build: packages MainMenu and all three chapters into a
+    /// Windows standalone player under Game/Builds/JourneyPreview so anyone
     /// (teammates, playtesters) can run the game outside the Editor.
     /// Batch entry: -executeMethod PassingLight.Editor.PreviewBuild.RunBatch
     /// </summary>
     public static class PreviewBuild
     {
-        const string OutFolder = "Builds/Level01Preview";
+        const string OutFolder = "Builds/JourneyPreview";
 
-        [MenuItem("Passing Light/Build/Level 01 Preview (Windows)")]
+        [MenuItem("Passing Light/Build/Full Journey (Windows)")]
         public static void RunFromMenu()
         {
             Build();
@@ -52,6 +52,8 @@ namespace PassingLight.Editor
             {
                 "Assets/Scenes/MainMenu.unity",
                 "Assets/Scenes/Level01.unity",
+                "Assets/Scenes/Level02.unity",
+                "Assets/Scenes/Level03.unity",
             };
 
             var options = new BuildPlayerOptions

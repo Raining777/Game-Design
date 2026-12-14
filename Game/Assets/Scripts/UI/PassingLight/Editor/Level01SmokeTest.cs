@@ -22,46 +22,35 @@ namespace PassingLight.Editor
         [MenuItem("Passing Light/Level 01/Run Smoke Test (Play Mode)")]
         public static void RunFromMenu()
         {
-            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
-            if (EditorApplication.isPlaying) return;
-            EditorSceneManager.OpenScene(ScenePath);
-            EditorApplication.isPlaying = true;
-            EditorApplication.delayCall += () =>
-            {
-                SmokeDriver driver = Object.FindObjectOfType<SmokeDriver>();
-                if (driver == null)
-                {
-                    GameObject go = new GameObject("SmokeDriver");
-                    go.AddComponent<SmokeDriver>().autoExitPlayMode = true;
-                }
-            };
+            if (!EditorApplication.isPlaying && EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+                Launch(ScenePath, "level");
         }
 
-        // Batch entry: enters play mode from a delayed call so the editor loop
-        // is fully running first (entering play mode during -executeMethod
-        // startup can hang). The driver exits the editor when it finishes.
-        public static void RunBatchSmoke()
+        public static void RunBatchSmoke() => Launch(ScenePath, "level");
+        public static void RunJourney() => Launch("Assets/Scenes/MainMenu.unity", "journey");
+
+        static void Launch(string scene, string mode)
         {
-            EditorApplication.delayCall += () =>
-            {
-                EditorSceneManager.OpenScene(ScenePath);
-                EditorApplication.delayCall += () =>
-                {
-                    EditorApplication.isPlaying = true;
-                    EditorApplication.delayCall += () =>
-                    {
-                        SmokeDriver driver = Object.FindObjectOfType<SmokeDriver>();
-                        if (driver == null)
-                        {
-                            GameObject go = new GameObject("SmokeDriver");
-                            SmokeDriver d = go.AddComponent<SmokeDriver>();
-                            d.autoExitPlayMode = false;
-                            d.ExitEditorWhenDone = true;
-                        }
-                    };
-                };
-            };
+            EditorSceneManager.OpenScene(scene);
+            SessionState.SetString("PassingLight.Test",mode);
+            EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
         }
 
+        // SessionState survives the domain reload on entering Play Mode.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void Attach()
+        {
+            string mode=SessionState.GetString("PassingLight.Test","");
+            if(mode=="") return;
+            SessionState.EraseString("PassingLight.Test");
+            var go=new GameObject("Passing Light tests");
+            if(mode=="journey") go.AddComponent<JourneySmoke>();
+            else
+            {
+                var driver=go.AddComponent<SmokeDriver>();
+                driver.ExitEditorWhenDone=Application.isBatchMode;
+                driver.autoExitPlayMode=!Application.isBatchMode;
+            }
+        }
     }
 }

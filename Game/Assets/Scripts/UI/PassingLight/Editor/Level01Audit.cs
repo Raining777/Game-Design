@@ -144,7 +144,7 @@ namespace PassingLight.Editor
             }
 
             BounceFlower[] flowers = Object.FindObjectsOfType<BounceFlower>();
-            Check(flowers.Length == 2, "Level01: 2 bounce flowers (found " + flowers.Length + ")");
+            Check(flowers.Length == 3, "Level01: 3 bounce flowers (found " + flowers.Length + ")");
             foreach (BounceFlower flower in flowers)
             {
                 Check(!flower.UsesPlayerLight, "bounce flower wakes on touch: " + flower.name);
@@ -171,7 +171,7 @@ namespace PassingLight.Editor
             }
 
             HazardNotifier[] hazards = Object.FindObjectsOfType<HazardNotifier>();
-            Check(hazards.Length == 2, "Level01: 2 fall zones (pit 2 + tunnel pit; pit 1 has a step-back escape; found " + hazards.Length + ")");
+            Check(hazards.Length == 2, "Level01: 2 fall zones (below the cave and forest; found " + hazards.Length + ")");
             foreach (HazardNotifier hazard in hazards)
             {
                 Check(hazard.CompareTag("Hazard"), "fall zone tagged Hazard: " + hazard.name);
@@ -186,9 +186,9 @@ namespace PassingLight.Editor
             int badLayer = 0;
             if (terrain != null)
             {
-                foreach (Transform child in terrain)
+                foreach (Transform child in terrain.GetComponentsInChildren<Transform>())
                 {
-                    if (child.GetComponent<BoxCollider2D>() != null)
+                    if (child.GetComponent<BoxCollider2D>() != null && !child.GetComponent<BoxCollider2D>().isTrigger)
                     {
                         groundBlocks++;
                         if (child.gameObject.layer != 3) badLayer++;
@@ -218,8 +218,8 @@ namespace PassingLight.Editor
             // Camera bounds match E's background handoff (Camera Min/Max)
             if (follow != null)
             {
-                Check(follow.minPosition.x < -5f && follow.maxPosition.x > 100f,
-                    "camera bounds cover the full level (-9..112 expected; min " + follow.minPosition + ", max " + follow.maxPosition + ")");
+                Check(follow.minPosition.x <= 0f && follow.minPosition.y <= -14f && follow.maxPosition.x >= 112f,
+                    "camera bounds cover the full level (forest and deep cave; min " + follow.minPosition + ", max " + follow.maxPosition + ")");
             }
 
             // World feedback + wisp

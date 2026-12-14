@@ -43,9 +43,9 @@ namespace PassingLight
 
         private readonly List<LightReceiver> receivers = new List<LightReceiver>();
         private LightReceiver awakeReceiver;      // The object currently holding the light (if any)
-        private bool lightTravelling;
         private string checkpointName = "Entrance";
         private int requiredSeeds = 3;
+        private int chapter;
         private float promptTimer;
         private string currentPrompt = "";
         private string lightOwner = "Player";
@@ -61,6 +61,7 @@ namespace PassingLight
 
         private void Awake()
         {
+            chapter = PassingLightGame.ChapterOf(gameObject.scene.name);
             FindReferences();
             if (player != null) spawnPosition = player.position;
 
@@ -239,12 +240,11 @@ namespace PassingLight
 
         private void OnLightCountChanged(int current, int max)
         {
-            lightTravelling = false;
             UpdateLightOwner(current);
             Publish();
 
             // First give: teach the take-back half of the loop immediately.
-            if (current == 0 && onceHints.Add("first-give"))
+            if (chapter==1 && current == 0 && onceHints.Add("first-give"))
             {
                 Notice?.Invoke("It wakes. Press E again to take your light back.");
             }
@@ -252,7 +252,6 @@ namespace PassingLight
 
         private void OnReceiverWoke(LightReceiver receiver)
         {
-            lightTravelling = false;
             awakeReceiver = receiver;
             lightOwner = FriendlyName(receiver);
             Publish();
@@ -305,6 +304,11 @@ namespace PassingLight
             state.objective = ObjectiveFor(current);
             Publish();
 
+            if(chapter>1)
+            {
+                if(current>0) Notice?.Invoke(ObjectiveFor(current));
+                return;
+            }
             switch (current)
             {
                 case 1:
@@ -333,7 +337,7 @@ namespace PassingLight
             {
                 int missing = requiredSeeds - state.seedCount;
                 string seedWord = missing == 1 ? "seed" : "seeds";
-                Notice?.Invoke("The flower gate still sleeps. It needs " + missing + " more " + seedWord + ".");
+                Notice?.Invoke("The exit needs " + missing + " more " + seedWord + ".");
                 doorLockedToastCooldown = 15f;
             }
         }
@@ -352,7 +356,7 @@ namespace PassingLight
 
         private void RefreshPrompt()
         {
-            if (player == null)
+            if (inputLocked || player == null)
             {
                 SetPrompt("");
                 return;
@@ -378,8 +382,8 @@ namespace PassingLight
                 LevelProgress progress = LevelProgress.Current;
                 int missing = requiredSeeds - (progress != null ? progress.SeedCount : 0);
                 SetPrompt(progress != null && progress.CanExit
-                    ? "The gate is open. Step inside."
-                    : "The flower gate sleeps. It needs " + missing + " more seed" + (missing == 1 ? "" : "s") + " to open.");
+                    ? (chapter==2 ? "Wait for the clam to open. Step inside." : "The gate is open. Step inside.")
+                    : "The exit needs " + missing + " more seed" + (missing == 1 ? "" : "s") + " to open.");
                 return;
             }
 
@@ -422,6 +426,16 @@ namespace PassingLight
         {
             int light = playerLight != null ? playerLight.LightCount : 0;
 
+            if(receiver is TreeHeart)
+                return !receiver.CanReceiveLight ? "Find all three seeds first." :
+                    light>0 ? "E — Give your light to the tree heart." : "Bring your light back to the heart.";
+            if(!(receiver is VineBridge) || chapter!=1)
+            {
+                if(receiver.IsAwake) return receiver.CanTakeBack ? "E — Take back your light." : "The light will return on its own.";
+                if(light<=0) return "Retrieve your light first.";
+                if(!receiver.CanReceiveLight) return "It cannot take the light yet.";
+                return "E — Share your light. Wake the "+FriendlyName(receiver)+".";
+            }
             if (receiver.IsAwake)
             {
                 if (!receiver.CanTakeBack) return "The light stays here.";
@@ -443,7 +457,7 @@ namespace PassingLight
 
             if (light <= 0)
             {
-                return "You carry no light. It is waking the other bridge.";
+                return "Retrieve your light first.";
             }
 
             if (!receiver.CanReceiveLight)
@@ -488,6 +502,8 @@ namespace PassingLight
 
         private string ObjectiveFor(int seeds)
         {
+            if(chapter==2) return seeds>=requiredSeeds ? "Approach the pearl clam on the right." : "Find three seeds in the reef.";
+            if(chapter==3) return seeds>=requiredSeeds ? "Give your light to the tree heart." : "Climb the tree. Find three seeds.";
             if (seeds >= requiredSeeds) return "The gate flower has opened — head right!";
             if (seeds == requiredSeeds - 1) return "One more seed to wake the gate flower.";
             if (seeds == requiredSeeds - 2) return "Two more seeds to wake the gate flower.";
@@ -511,7 +527,6 @@ namespace PassingLight
             else
             {
                 lightOwner = "flying";
-                lightTravelling = true;
             }
         }
 

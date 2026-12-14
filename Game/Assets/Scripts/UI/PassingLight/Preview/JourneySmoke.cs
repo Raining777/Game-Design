@@ -1,0 +1,144 @@
+#if UNITY_EDITOR
+using System.Collections;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEditor;
+using System.Linq;
+using View = PassingLight.PassingLightGame.View;
+
+namespace PassingLight
+{
+    // Exercises real scene transitions and trigger colliders. Traversal between
+    // landmarks is simulated, so platforming still needs a human playthrough.
+    public sealed class JourneySmoke : MonoBehaviour
+    {
+        int checks;
+        float deadline;
+        PassingLightGame Flow => PassingLightGame.Active;
+        void Check(bool ok,string detail)
+        {
+            Debug.Log((ok?"JOURNEY_PASS ":"JOURNEY_FAIL ")+detail);
+            if(!ok) { EditorApplication.Exit(1); throw new System.InvalidOperationException(detail); }
+            checks++;
+        }
+        void Update()
+        {
+            if(Time.realtimeSinceStartup>deadline) Check(false,"Timeout in "+SceneManager.GetActiveScene().name);
+        }
+        IEnumerator AwaitView(string scene,View view)
+        {
+            float end=Time.realtimeSinceStartup+10;
+            while(Time.realtimeSinceStartup<end && (!Flow || Flow.gameObject.scene.name!=scene || Flow.Current!=view))
+                yield return null;
+            Check(Flow && Flow.gameObject.scene.name==scene && Flow.Current==view,scene+" "+view);
+        }
+        IEnumerator MoveTo(Transform player,Vector3 point)
+        {
+            var rb=player.GetComponent<Rigidbody2D>();
+            rb.velocity=Vector2.zero;
+            rb.position=point;
+            player.position=point;
+            Physics2D.SyncTransforms();
+            yield return new WaitForSecondsRealtime(.12f);
+        }
+        IEnumerator Start()
+        {
+            DontDestroyOnLoad(gameObject);
+            deadline=Time.realtimeSinceStartup+90;
+            yield return null;
+            yield return AwaitView("MainMenu",View.Menu);
+            Flow.ui.startButton.onClick.Invoke();
+            yield return AwaitView("MainMenu",View.Story);
+            Flow.ui.storySkip.onClick.Invoke();
+            for(int chapter=1;chapter<=3;chapter++)
+            {
+                string scene="Level0"+chapter;
+                yield return AwaitView(scene,View.Title);
+                Check(Flow.ui.titleChapter.text==new[]{"","CHAPTER ONE","CHAPTER TWO","CHAPTER THREE"}[chapter],scene+" chapter label");
+                Flow.ui.titleEnter.onClick.Invoke();
+                yield return AwaitView(scene,View.Playing);
+                if(chapter>1)
+                {
+                    LevelProgress.Current.CollectSeed();
+                    Flow.Pause();
+                    Flow.AskRestart();
+                    Flow.Accept();
+                    yield return AwaitView(scene,View.Title);
+                    Flow.EnterPlay();
+                    yield return AwaitView(scene,View.Playing);
+                    Check(PassingLightGame.JourneySeeds==(chapter-1)*3,scene+" restart keeps previous chapters");
+                }
+                var player=FindObjectOfType<PlayerController>().transform;
+                var progress=LevelProgress.Current;
+                Check(progress && progress.SeedCount==0 && Flow.Session!=null,scene+" fresh progress");
+                Check(FindObjectsOfType<CameraFollow>().Single().target==player,scene+" camera");
+                Check(FindObjectsOfType<PlayerVisualGlow>().Single().characterSprite!=null,scene+" firefly");
+                Check(FindObjectsOfType<CheckpointNotifier>().Length==(chapter==2?3:2),scene+" checkpoints");
+                Check(!FindObjectsOfType<Transform>(true).Any(t=>t.GetComponents<MonoBehaviour>().Any(m=>m==null)),scene+" no missing scripts");
+                Flow.Pause();
+                Check(Time.timeScale==0 && !player.GetComponent<PlayerController>().enabled,scene+" pause");
+                Flow.Resume();
+                yield return AwaitView(scene,View.Playing);
+                progress.ReachExit();
+                Check(Flow.Current==View.Playing,scene+" locked exit");
+                var seeds=FindObjectsOfType<Seed>().OrderBy(s=>s.name).ToArray();
+                Check(seeds.Length==3,scene+" seed instances");
+                int count=0;
+                foreach(var seed in seeds)
+                {
+                    yield return MoveTo(player,seed.transform.position);
+                    count++;
+                    Check(progress.SeedCount==count && Flow.ui.seedText.text==count+" / 3",scene+" pickup "+count);
+                    if(count==1)
+                    {
+                        foreach(var cp in FindObjectsOfType<CheckpointNotifier>().OrderBy(c=>c.name))
+                        {
+                            yield return MoveTo(player,cp.transform.position);
+                            Check(Vector2.Distance(player.GetComponent<PlayerRespawn>().respawnPoint,cp.transform.position)<.1f,scene+" saved checkpoint");
+                            HazardEvents.HitPlayer(gameObject);
+                            yield return AwaitView(scene,View.Playing);
+                            Check(progress.SeedCount==1 && Vector2.Distance(player.position,cp.transform.position)<1,scene+" recovery "+cp.name+" at "+player.position);
+                        }
+                    }
+                }
+                if(chapter<3)
+                {
+                    var gate=FindObjectsOfType<ExitFlower>().Single();
+                    Check(gate.IsOpen,scene+" exit unlocked");
+                    if(chapter==2)
+                    {
+                        var clam=gate.GetComponent<ExitClam>();
+                        Check(clam!=null,"clam present");
+                        yield return MoveTo(player,gate.transform.position+Vector3.left*2.5f);
+                        yield return new WaitForSecondsRealtime(5f);
+                        Check(!clam.transform.Find("Blocker").GetComponent<Collider2D>().enabled,"clam physically open");
+                    }
+                    yield return MoveTo(player,gate.transform.position);
+                    yield return AwaitView(scene,View.Complete);
+                    Check(PassingLightGame.JourneySeeds==chapter*3,scene+" running total");
+                    Flow.ui.completeNext.onClick.Invoke();
+                }
+                else
+                {
+                    var heart=FindObjectOfType<TreeHeart>();
+                    Check(heart.CanReceiveLight,"heart accepts light");
+                    heart.Wake();
+                    yield return AwaitView(scene,View.ChapterEnd);
+                    Check(PassingLightGame.JourneySeeds==9,"all nine seeds");
+                    Flow.ui.demoReplay.onClick.Invoke();
+                }
+            }
+            yield return AwaitView("Level01",View.Title);
+            Check(PassingLightGame.JourneySeeds==0,"new journey clears progress");
+            Flow.EnterPlay();
+            yield return AwaitView("Level01",View.Playing);
+            Flow.Pause();
+            Flow.ui.menuButton.onClick.Invoke();
+            Flow.ui.acceptButton.onClick.Invoke();
+            yield return AwaitView("MainMenu",View.Menu);
+            Debug.Log("JOURNEY_RESULT "+checks+" passed");
+            EditorApplication.Exit(0);
+        }
+    }
+}
+#endif

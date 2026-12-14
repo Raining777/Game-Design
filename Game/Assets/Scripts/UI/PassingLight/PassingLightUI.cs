@@ -45,6 +45,7 @@ namespace PassingLight
 
         int lastSeedCount = -1;
         string lastOwner = "";
+        Coroutine hidingPrompt;
 
         static Sprite Art(string n) { return Resources.Load<Sprite>("PassingLight/" + n); }
         static Sprite WorldArt(string n) { return Resources.Load<Sprite>("WorldArt/" + n); }
@@ -77,6 +78,49 @@ namespace PassingLight
             BuildDemoEnd();
             BuildLoadingAndToast();
             HideAll();
+        }
+
+        static void SetCopy(GameObject panel, string label, string value)
+        {
+            foreach(var text in panel.GetComponentsInChildren<Text>(true))
+                if(text.name==label) { text.text=value; return; }
+            Debug.LogWarning("Missing chapter label: "+label, panel);
+        }
+
+        public void ConfigureChapter(int chapter)
+        {
+            SetCopy(controls,"Goal","Share your light with one creature at a time.\nFind three seeds in each chapter.");
+            if(chapter==1) return;
+            bool sea=chapter==2;
+            titleChapter.text=sea ? "CHAPTER TWO" : "CHAPTER THREE";
+            titleName.text=sea ? "The Sleeping Sea" : "Night in the Ancient Tree";
+            titleSubtitle.text=sea ? "Ride the currents. Wake the reef." : "Borrow their strength. Return the light.";
+            SetCopy(title,"Watermark",chapter.ToString());
+            SetButtonLabel(titleEnter,sea ? "Enter the Sea" : "Climb the Tree");
+            SetCopy(pause,"Chapter header",titleChapter.text+"   ·   "+titleName.text.ToUpperInvariant());
+            SetCopy(pause,"Pause line",sea ? "The tide can wait." : "The branches hold you safe.");
+            if(!sea) return;
+            SetCopy(complete,"Complete title","The sea stirs again");
+            SetCopy(complete,"Complete line","Follow the roots up into the ancient tree.");
+            SetCopy(complete,"Next chapter hint","Chapter Three · The Ancient Tree");
+            SetButtonLabel(completeNext,"Follow the Roots");
+            SetButtonLabel(completeReplay,"Replay the Sea");
+        }
+
+        public void ShowJourneyResult(int seeds)
+        {
+            SetCopy(demoEnd,"Heading","JOURNEY COMPLETE    ·    "+seeds+" / 9 SEEDS");
+            SetCopy(demoEnd,"Title","The light lives on");
+            SetCopy(demoEnd,"Description","Light runs from the roots to the sea.\nHigh in the branches, a new bud glows.");
+            SetButtonLabel(demoReplay,"Begin Again");
+            var card=demoReplay.transform.parent;
+            for(int i=0;i<9;i++)
+            {
+                var mark=Img(card,"Journey seed "+i,new Vector2(188+i*32,247),
+                    new Vector2(18,24),i<seeds ? Gold : InkSoft,Art("seed"));
+                mark.raycastTarget=false;
+                if(i<seeds) StartCoroutine(Tween.Scale(mark.rectTransform,1f,.32f,.07f*i,0f));
+            }
         }
 
         void BuildMenu()
@@ -501,6 +545,12 @@ namespace PassingLight
                     contextObject.text = "";
                 }
             }
+            if (show && hidingPrompt != null)
+            {
+                StopCoroutine(hidingPrompt);
+                hidingPrompt=null;
+                context.SetActive(false);
+            }
             if (show && !context.activeSelf)
             {
                 context.SetActive(true);
@@ -509,9 +559,9 @@ namespace PassingLight
                 cg.alpha = 0f;
                 StartCoroutine(Tween.Fade(cg, 1f, 0.18f));
             }
-            else if (!show && context.activeSelf)
+            else if (!show && context.activeSelf && hidingPrompt==null)
             {
-                StartCoroutine(HideContextSoon());
+                hidingPrompt=StartCoroutine(HideContextSoon());
             }
         }
 
@@ -520,6 +570,7 @@ namespace PassingLight
             CanvasGroup cg = context.GetComponent<CanvasGroup>();
             if (cg == null) cg = context.AddComponent<CanvasGroup>();
             yield return Tween.Fade(cg, 0f, 0.15f);
+            hidingPrompt=null;
             context.SetActive(false);
         }
 
