@@ -69,6 +69,39 @@ namespace PassingLight
                     Check(PassingLightGame.JourneySeeds==(chapter-1)*3,scene+" restart keeps previous chapters");
                 }
                 var player=FindObjectOfType<PlayerController>().transform;
+                yield return new WaitForSeconds(.35f);
+                var motion=FindObjectOfType<FireflyMotion>().GetComponent<Animator>();
+                Check(motion.runtimeAnimatorController.animationClips.Length==8,scene+" all eight player clips");
+                Check(FindObjectsOfType<SeedPickupEffect>().Count(e=>e.effect && e.GetComponentInChildren<Animator>())==3,scene+" pickup effects");
+                var rb=player.GetComponent<Rigidbody2D>();
+                rb.velocity=Vector2.up*6;
+                yield return new WaitForSeconds(.07f);
+                Check(motion.GetCurrentAnimatorStateInfo(0).IsName("FireflyJump"),scene+" jump animation");
+                yield return new WaitForSeconds(.65f);
+                if(chapter==1)
+                {
+                    Check(FindObjectsOfType<WindChime>().Any(w=>w.name=="Willow"),"Willow");
+                    Check(FindObjectOfType<ExitFlower>().GetComponentInChildren<Animator>(),"gate animation");
+                }
+                if(chapter==2)
+                {
+                    Check(FindObjectsOfType<Jellyfish>().Count(j=>j.GetComponentInChildren<Animator>())==3,"jellyfish controllers");
+                    Check(FindObjectOfType<BackgroundParallax>() && FindObjectOfType<CrabVisualFacing>(),"coral and crab");
+                    var crab=FindObjectOfType<Crab>();
+                    crab.Wake();
+                    yield return new WaitForSeconds(.12f);
+                    Check(crab.GetComponentInChildren<Animator>().GetBool("Awake"),"crab animated wake");
+                    crab.Sleep();
+                }
+                if(chapter==3)
+                {
+                    Check(FindObjectsOfType<FallingLeaf>().Length>0,"falling leaf stream");
+                    Check(FindObjectOfType<BendingBranch>() && FindObjectOfType<DryLeaf>() && FindObjectOfType<BreakableSilk>(),"branch, dry leaf and silk");
+                    var bridge=FindObjectsOfType<VineBridge>().First(v=>v.IsWithered);
+                    bridge.Wake();
+                    Check(bridge.GetComponentInChildren<Animator>().GetBool("Awake"),"timed vine animation");
+                    bridge.Sleep();
+                }
                 var progress=LevelProgress.Current;
                 Check(progress && progress.SeedCount==0 && Flow.Session!=null,scene+" fresh progress");
                 Check(FindObjectsOfType<CameraFollow>().Single().target==player,scene+" camera");
