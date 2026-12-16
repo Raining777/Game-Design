@@ -47,9 +47,24 @@ namespace PassingLight
             deadline=Time.realtimeSinceStartup+90;
             yield return null;
             yield return AwaitView("MainMenu",View.Menu);
+            Flow.ui.howButton.onClick.Invoke();
+            yield return AwaitView("MainMenu",View.Controls);
+            Flow.ui.controlsBack.onClick.Invoke();
+            Flow.ui.quitButton.onClick.Invoke();
+            yield return AwaitView("MainMenu",View.Confirm);
+            Flow.ui.cancelButton.onClick.Invoke();
+            yield return AwaitView("MainMenu",View.Menu);
             Flow.ui.startButton.onClick.Invoke();
             yield return AwaitView("MainMenu",View.Story);
+            for(int i=0;i<4;i++) {
+                if(i>0)Flow.ui.storyNext.onClick.Invoke();
+                yield return new WaitForSecondsRealtime(.52f);
+                var painting=Flow.ui.prologue.GetComponentsInChildren<UnityEngine.UI.RawImage>()
+                    .FirstOrDefault(img=>img.enabled && img.texture && img.texture.name=="Page"+i);
+                Check(painting && Flow.ui.storyNumber.text==(i+1)+" / 4" && Flow.ui.storyText.color.a>.95f,"Illustrated page "+(i+1));
+            }
             Flow.ui.storySkip.onClick.Invoke();
+            Check(Object.FindObjectOfType<LanternCurtain>()!=null,"Loading curtain");
             for(int chapter=1;chapter<=3;chapter++)
             {
                 string scene="Level0"+chapter;

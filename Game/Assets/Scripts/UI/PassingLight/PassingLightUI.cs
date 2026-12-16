@@ -12,7 +12,7 @@ namespace PassingLight
     /// ready to use. 1280x720 reference, Scale With Screen Size, paper / ink /
     /// gold palette, English text, unscaled-time animations.
     /// </summary>
-    public sealed class PassingLightUI : MonoBehaviour
+    public sealed partial class PassingLightUI : MonoBehaviour
     {
         public Canvas canvas;
         public CanvasGroup fade;
@@ -409,6 +409,7 @@ namespace PassingLight
 
             HideAll();
             if (root) root.SetActive(true);
+            FadeInPanel(root);
             if (showHud) hud.SetActive(true);
 
             if (root == menu && !wasMenu) StartCoroutine(PlayMenuEntrance());
@@ -658,8 +659,8 @@ namespace PassingLight
                     var rt = menuOrbs[i].rectTransform;
                     Vector2 p = rt.anchoredPosition;
                     rt.anchoredPosition = new Vector2(
-                        470f + i * 60f + Mathf.Sin(t * speed + phase) * 34f,
-                        150f + i * 90f + Mathf.Cos(t * speed * 1.3f + phase) * 26f);
+                        535f + i * 53f + Mathf.Sin(t * speed + phase) * 34f,
+                        -305f - (i * 79f % 300f) + Mathf.Cos(t * speed * 1.3f + phase) * 26f);
                     var c = menuOrbs[i].color;
                     c.a = 0.25f + 0.2f * Mathf.Sin(t * (1.1f + i * 0.3f) + phase);
                     menuOrbs[i].color = c;

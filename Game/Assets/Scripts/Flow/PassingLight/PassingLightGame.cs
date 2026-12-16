@@ -45,6 +45,7 @@ namespace PassingLight
             if(!ui)ui=GetComponentInChildren<PassingLightUI>(true);
             Session=levelAdapter as ILevelSession;
             ui.ConfigureChapter(chapter);
+            ui.OpenBook(isMenu, chapter);
             Wire();
         }
         void Start()
@@ -73,7 +74,7 @@ namespace PassingLight
         {
             if(Input.GetKeyDown(KeyCode.Escape))
             {
-                if(Current==View.Playing)Pause();else if(Current==View.Paused)Resume();else if(Current==View.Confirm)Cancel();else if(Current==View.Controls)SetView(View.Menu);
+                if(Current==View.Playing)Pause();else if(Current==View.Paused)Resume();else if(Current==View.Confirm)Cancel();else if(Current==View.Controls || Current==View.Story)SetView(View.Menu);
             }
             if(Current==View.Playing && Input.GetKeyDown(KeyCode.R))AskCheckpoint();
             if(Current==View.Title && (Input.GetKeyDown(KeyCode.Return)||Input.GetKeyDown(KeyCode.Space)))EnterPlay();
@@ -109,6 +110,7 @@ namespace PassingLight
         public void BeginJourney() {storyPage=0;SetView(View.Story);ShowStory();}
         void ShowStory()
         {
+            ui.Illustrate(storyPage);
             ui.storyText.text=lines[storyPage];ui.storyNumber.text=(storyPage+1)+" / 4";
             PassingLightUI.SetButtonLabel(ui.storyNext,storyPage==3?"Into the Valley":"Next");
             if(storyTimer!=null)StopCoroutine(storyTimer);storyTimer=StartCoroutine(AutoStory());
@@ -133,9 +135,16 @@ namespace PassingLight
         IEnumerator Load(string scene)
         {
             if(!Application.CanStreamedLevelBeLoaded(scene)) {Notify("This path is not ready yet. Please try again.");yield break;}
-            SetView(View.Loading);Time.timeScale=1;ui.loadingText.text="Following the stream...";
+            if(Current==View.Loading)yield break;
+            Current=View.Loading;
+            var curtain=LanternCurtain.Create();
+            ui.canvas.GetComponent<GraphicRaycaster>().enabled=false;
+            UnityEngine.EventSystems.EventSystem.current?.SetSelectedGameObject(null);
+            yield return curtain.Close();
+            Time.timeScale=1;
             var op=SceneManager.LoadSceneAsync(scene);
-            if(op==null){SetView(isMenu?View.Menu:View.Complete);Notify("The path could not be opened.");yield break;}
+            curtain.Reveal(op);
+            if(op==null){ui.canvas.GetComponent<GraphicRaycaster>().enabled=true;SetView(isMenu?View.Menu:View.Complete);Notify("The path could not be opened.");yield break;}
             while(!op.isDone)yield return null;
         }
         public void ShowTitle()
@@ -158,7 +167,9 @@ namespace PassingLight
         }
         IEnumerator UnlockAfterTitle()
         {
-            Current=View.Restoring;ui.HideAll();yield return null;yield return new WaitForSecondsRealtime(.12f);
+            Current=View.Restoring;
+            yield return ui.RevealWorld();
+            ui.HideAll();
             SetView(View.Playing);
             if(introChain!=null)StopCoroutine(introChain);introChain=StartCoroutine(IntroToasts());
         }
@@ -202,8 +213,16 @@ namespace PassingLight
                 StartCoroutine(Load(gameObject.scene.name));
                 return;
             }
+            StartCoroutine(ResetInPlace());
+        }
+        IEnumerator ResetInPlace()
+        {
+            Current=View.Loading;
+            var curtain=LanternCurtain.Create();
+            yield return curtain.Close();
             Session?.RestartLevel();
             ShowTitle();
+            curtain.Reveal();
         }
         void Quit()
         {
