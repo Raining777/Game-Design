@@ -47,6 +47,10 @@ namespace PassingLight
             deadline=Time.realtimeSinceStartup+90;
             yield return null;
             yield return AwaitView("MainMenu",View.Menu);
+            Flow.ui.menuOptions.onClick.Invoke();
+            yield return AwaitView("MainMenu",View.Options);
+            Check(Flow.ui.volume.gameObject.activeInHierarchy,"volume control visible");
+            Flow.ui.backOptions.onClick.Invoke();
             Flow.ui.howButton.onClick.Invoke();
             yield return AwaitView("MainMenu",View.Controls);
             Flow.ui.controlsBack.onClick.Invoke();
@@ -125,6 +129,10 @@ namespace PassingLight
                 Check(!FindObjectsOfType<Transform>(true).Any(t=>t.GetComponents<MonoBehaviour>().Any(m=>m==null)),scene+" no missing scripts");
                 Flow.Pause();
                 Check(Time.timeScale==0 && !player.GetComponent<PlayerController>().enabled,scene+" pause");
+                Flow.ui.pauseOptions.onClick.Invoke();
+                Check(Flow.Current==View.Options && Time.timeScale==0,scene+" settings paused");
+                Flow.ui.backOptions.onClick.Invoke();
+                Check(Flow.Current==View.Paused && Time.timeScale==0,scene+" back to pause");
                 Flow.Resume();
                 yield return AwaitView(scene,View.Playing);
                 progress.ReachExit();
@@ -173,6 +181,13 @@ namespace PassingLight
                     heart.Wake();
                     yield return AwaitView(scene,View.ChapterEnd);
                     Check(PassingLightGame.JourneySeeds==9,"all nine seeds");
+                    Check(Flow.ui.EndingPlaying && Flow.ui.EndFocus.gameObject.activeInHierarchy,"ending controls");
+                    yield return new WaitForSecondsRealtime(.5f);
+                    Flow.ui.EndFocus.onClick.Invoke();
+                    Check(!Flow.ui.EndingPlaying && Flow.ui.demoReplay.gameObject.activeInHierarchy,"skip reveals replay");
+                    Flow.ui.demoMenu.onClick.Invoke();
+                    Flow.ui.cancelButton.onClick.Invoke();
+                    Check(Flow.Current==View.ChapterEnd && !Flow.ui.EndingPlaying,"return to result");
                     Flow.ui.demoReplay.onClick.Invoke();
                 }
             }

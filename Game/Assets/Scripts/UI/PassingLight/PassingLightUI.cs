@@ -107,22 +107,6 @@ namespace PassingLight
             SetButtonLabel(completeReplay,"Replay the Sea");
         }
 
-        public void ShowJourneyResult(int seeds)
-        {
-            SetCopy(demoEnd,"Heading","JOURNEY COMPLETE    ·    "+seeds+" / 9 SEEDS");
-            SetCopy(demoEnd,"Title","The light lives on");
-            SetCopy(demoEnd,"Description","Light runs from the roots to the sea.\nHigh in the branches, a new bud glows.");
-            SetButtonLabel(demoReplay,"Begin Again");
-            var card=demoReplay.transform.parent;
-            for(int i=0;i<9;i++)
-            {
-                var mark=Img(card,"Journey seed "+i,new Vector2(188+i*32,247),
-                    new Vector2(18,24),i<seeds ? Gold : InkSoft,Art("seed"));
-                mark.raycastTarget=false;
-                if(i<seeds) StartCoroutine(Tween.Scale(mark.rectTransform,1f,.32f,.07f*i,0f));
-            }
-        }
-
         void BuildMenu()
         {
             menu = Root("Main Menu");
@@ -398,6 +382,7 @@ namespace PassingLight
 
         public void HideAll()
         {
+            if(options)options.SetActive(false);
             foreach (var g in new[] { menu, controls, prologue, title, hud, pause, confirm, complete, demoEnd, loading, toast }) if (g) g.SetActive(false);
             if (context) context.SetActive(false);
         }
@@ -512,6 +497,7 @@ namespace PassingLight
             if (owner != lastOwner)
             {
                 lightText.text = owner;
+                if(lamp)lamp.color=snapshot.lightOwner=="Player"?Honey:new Color(.56f,.92f,1f,.75f);
                 lastOwner = owner;
             }
 
@@ -521,11 +507,7 @@ namespace PassingLight
                 if (objectiveText.text != snapshot.objective)
                 {
                     objectiveText.text = snapshot.objective;
-                    StartCoroutine(Tween.FadeColor(new GraphicTarget(objectiveText), new Color(Ink.r, Ink.g, Ink.b, .8f), 0.3f));
-                    if (snapshot.canExit)
-                    {
-                        StartCoroutine(Tween.FadeColor(new GraphicTarget(objectiveText), new Color(214 / 255f, 168 / 255f, 78 / 255f, 1f), 0.4f));
-                    }
+                    StartCoroutine(Tween.FadeColor(new GraphicTarget(objectiveText), snapshot.canExit ? Honey : Ivory, 0.3f));
                 }
             }
 
@@ -534,6 +516,8 @@ namespace PassingLight
             bool show = !string.IsNullOrEmpty(prompt);
             if (show)
             {
+                bool action=prompt.StartsWith("E — ");
+                if(action && promptKey)prompt=prompt.Substring(4);
                 int split = prompt.IndexOf(". ");
                 if (split > 0 && split < prompt.Length - 2)
                 {
@@ -545,6 +529,7 @@ namespace PassingLight
                     contextVerb.text = prompt;
                     contextObject.text = "";
                 }
+                PromptLayout(action);
             }
             if (show && hidingPrompt != null)
             {
@@ -641,6 +626,7 @@ namespace PassingLight
         {
             float t = Time.unscaledTime;
 
+            MeterUpdate();
             // Ken Burns on the menu backdrop
             if (menuBackdrop != null && menu.activeSelf)
             {
@@ -657,7 +643,7 @@ namespace PassingLight
                     float phase = i * 2.1f;
                     float speed = 0.55f + i * 0.18f;
                     var rt = menuOrbs[i].rectTransform;
-                    Vector2 p = rt.anchoredPosition;
+
                     rt.anchoredPosition = new Vector2(
                         535f + i * 53f + Mathf.Sin(t * speed + phase) * 34f,
                         -305f - (i * 79f % 300f) + Mathf.Cos(t * speed * 1.3f + phase) * 26f);
@@ -698,7 +684,7 @@ namespace PassingLight
 
         public static void SetButtonLabel(Button b, string value)
         {
-            Text label = b.GetComponentInChildren<Text>();
+            Text label = b.GetComponentInChildren<Text>(true);
             if (label != null) label.text = value;
         }
 

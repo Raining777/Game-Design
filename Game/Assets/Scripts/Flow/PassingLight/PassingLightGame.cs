@@ -9,7 +9,7 @@ namespace PassingLight
     [DefaultExecutionOrder(-100)]
     public sealed class PassingLightGame : MonoBehaviour
     {
-        public enum View { Menu, Controls, Story, Title, Playing, Paused, Confirm, Restoring, Complete, ChapterEnd, Loading }
+        public enum View { Menu, Controls, Story, Title, Playing, Paused, Confirm, Restoring, Complete, ChapterEnd, Loading, Options }
         public PassingLightUI ui;
         public MonoBehaviour levelAdapter;
         public bool isMenu;
@@ -60,6 +60,8 @@ namespace PassingLight
         }
         void Wire()
         {
+            Bind(isMenu?ui.menuOptions:ui.pauseOptions,()=>SetView(View.Options));
+            Bind(ui.backOptions,CloseOptions);
             Bind(ui.startButton,BeginJourney);Bind(ui.howButton,()=>SetView(View.Controls));Bind(ui.controlsBack,()=>SetView(View.Menu));
             Bind(ui.quitButton,()=>Ask("Quit the journey?","This journey is not saved.\nYou can always begin again.","Quit",Quit));
             Bind(ui.storyNext,NextStory);Bind(ui.storySkip,EnterLevel);Bind(ui.titleEnter,EnterPlay);
@@ -69,20 +71,27 @@ namespace PassingLight
             Bind(ui.completeNext,ContinueJourney);Bind(ui.completeReplay,AskRestart);Bind(ui.completeMenu,AskMenu);
             Bind(ui.demoReplay,ReplayJourney);Bind(ui.demoMenu,AskMenu);
         }
+        void CloseOptions()
+        {
+            if(Current!=View.Options)return;
+            PlayerPrefs.Save();
+            SetView(isMenu?View.Menu:View.Paused);
+            ui.Focus(isMenu?ui.menuOptions:ui.pauseOptions);
+        }
         void Bind(Button b,Action a) {b.onClick.RemoveAllListeners();b.onClick.AddListener(()=>a());}
         void Update()
         {
             if(Input.GetKeyDown(KeyCode.Escape))
             {
-                if(Current==View.Playing)Pause();else if(Current==View.Paused)Resume();else if(Current==View.Confirm)Cancel();else if(Current==View.Controls || Current==View.Story)SetView(View.Menu);
+                if(Current==View.Options)CloseOptions();else if(Current==View.ChapterEnd && ui.EndingPlaying)ui.FinishEnding();else if(Current==View.Playing)Pause();else if(Current==View.Paused)Resume();else if(Current==View.Confirm)Cancel();else if(Current==View.Controls || Current==View.Story)SetView(View.Menu);
             }
-            if(Current==View.Playing && Input.GetKeyDown(KeyCode.R))AskCheckpoint();
+            if((Current==View.Playing || Current==View.Paused) && Input.GetKeyDown(KeyCode.R))AskCheckpoint();
             if(Current==View.Title && (Input.GetKeyDown(KeyCode.Return)||Input.GetKeyDown(KeyCode.Space)))EnterPlay();
         }
         public void SetView(View v)
         {
             Current=v;bool playable=v==View.Playing;
-            Time.timeScale=(v==View.Paused||v==View.Confirm||v==View.Complete||v==View.ChapterEnd)?0:1;
+            Time.timeScale=(v==View.Options||v==View.Paused||v==View.Confirm||v==View.Complete||v==View.ChapterEnd)?0:1;
             if(v==View.Paused)ui.PlayPauseEntrance();
             if(v==View.Confirm)ui.PlayConfirmEntrance();
             if(v==View.Complete)ui.PlayCompleteEntrance(Session!=null?Session.Snapshot.seedCount:3);
@@ -90,20 +99,21 @@ namespace PassingLight
             GameObject panel=null;
             switch(v)
             {
+                case View.Options:panel=ui.options;break;
                 case View.Menu:panel=ui.menu;break;case View.Controls:panel=ui.controls;break;case View.Story:panel=ui.prologue;break;
                 case View.Title:panel=ui.title;break;case View.Paused:panel=ui.pause;break;case View.Confirm:panel=ui.confirm;break;
                 case View.Complete:panel=ui.complete;break;case View.ChapterEnd:panel=ui.demoEnd;break;case View.Loading:panel=ui.loading;break;
             }
-            bool showHud=playable||v==View.Paused||(v==View.Confirm&&(confirmOrigin==View.Playing||confirmOrigin==View.Paused||confirmOrigin==View.Complete||confirmOrigin==View.ChapterEnd));
-            ui.ShowOnly(panel,showHud);
+            ui.ShowOnly(panel,playable);
             if(Session!=null)ui.Apply(Session.Snapshot);
             if(!playable)ui.context.SetActive(false);
             switch(v)
             {
+                case View.Options:ui.SelectVolume();break;
                 case View.Menu:ui.Focus(ui.startButton);break;case View.Controls:ui.Focus(ui.controlsBack);break;
                 case View.Story:ui.Focus(ui.storyNext);break;case View.Title:ui.Focus(ui.titleEnter);break;
                 case View.Paused:ui.Focus(ui.resumeButton);break;case View.Confirm:ui.Focus(ui.cancelButton);break;
-                case View.Complete:ui.Focus(ui.completeNext);break;case View.ChapterEnd:ui.Focus(ui.demoReplay);break;
+                case View.Complete:ui.Focus(ui.completeNext);break;case View.ChapterEnd:ui.Focus(ui.EndFocus);break;
                 case View.Playing:UnityEngine.EventSystems.EventSystem.current?.SetSelectedGameObject(null);break;
             }
         }
@@ -117,6 +127,7 @@ namespace PassingLight
         }
         IEnumerator AutoStory()
         {
+            if(!ui.AutoPages)yield break;
             float wait=6f;
             while(wait>0f)
             {
@@ -153,6 +164,7 @@ namespace PassingLight
         }
         IEnumerator TitleWait()
         {
+            if(!ui.AutoPages)yield break;
             float wait=4.5f;
             while(wait>0f)
             {
@@ -237,6 +249,7 @@ namespace PassingLight
         public void Notify(string value) {Notify(value,2.8f);}
         public void Notify(string value,float seconds)
         {
+            if(Current!=View.Playing)return;
             if(noticeTimer!=null)StopCoroutine(noticeTimer);
             ui.toastText.text=value;
             ui.ToastShow();

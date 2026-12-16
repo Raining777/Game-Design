@@ -119,10 +119,14 @@ namespace PassingLight
                 Prologue();
                 ExitPage();
             }
+            ReadingOptions(menuScene);
             Chapter(chapter);
             if(!menuScene) {
-                Painting(complete,chapter==1?"Page2":"Page1");
-                Painting(demoEnd,"Page0");
+                JourneyHud();
+                ExitPage();
+                RestPage();
+                if(chapter<3)ChapterReward(chapter);
+                else Epilogue();
             }
         }
 
@@ -136,9 +140,10 @@ namespace PassingLight
             Type(f,"PASSING",308,177,510,116,90,Ivory);
             Type(f,"LIGHT",308,273,510,138,116,Honey);
             Filigree(f,308,361,143);
-            startButton=Choice(f,"Begin Journey",308,435,31);
-            howButton=Choice(f,"How to Play",308,500);
-            quitButton=Choice(f,"Quit",308,565);
+            startButton=Choice(f,"Begin Journey",308,420,31);
+            howButton=Choice(f,"How to Play",308,481);
+            menuOptions=Choice(f,"Settings",308,542);
+            quitButton=Choice(f,"Quit",308,603);
             menuOrbs=new Image[10];
             for(int i=0;i<menuOrbs.Length;i++)
                 menuOrbs[i]=Img(f,"Ember",Vector2.zero,Vector2.one*(10+i%4*4),Honey,Art("orb"));
@@ -161,8 +166,8 @@ namespace PassingLight
         void ExitPage()
         {
             ClearPanel(confirm);
-            Painting(confirm,"Cover");
-            Dim(confirm,.86f);
+            if(page)Painting(confirm,"Cover");
+            Dim(confirm,.9f);
             var f=Frame(confirm);
             confirmCard=f.gameObject.AddComponent<CanvasGroup>();
             confirmTitle=Type(f,"Quit the journey?",640,233,1080,85,54,Ivory);
@@ -232,6 +237,7 @@ namespace PassingLight
             ClearPanel(title);
             Painting(title,chapter==1?"Cover":chapter==2?"Page2":"Page1");
             Dim(title,.78f);
+            title.transform.Find("World dim").GetComponent<Image>().raycastTarget=false;
             var f=Frame(title);
             titleLayout=f.gameObject.AddComponent<CanvasGroup>();
             titleChapter=Type(f,heading,640,200,780,50,24,Honey);
@@ -254,8 +260,8 @@ namespace PassingLight
             if(!group)group=root.AddComponent<CanvasGroup>();
             group.blocksRaycasts=group.interactable=true;
             group.alpha=0;
-            if(before && before!=root && (before==menu || before==controls || before==prologue || before==confirm)
-                && (root==menu || root==controls || root==prologue || root==confirm) && page)
+            if(before && before!=root && (before==menu || before==options || before==controls || before==prologue || before==confirm)
+                && (root==menu || root==options || root==controls || root==prologue || root==confirm) && page)
             {
                 // Fade only the upper layer. The lower painting stays opaque throughout.
                 before.SetActive(true);
@@ -275,6 +281,6 @@ namespace PassingLight
             yield return Tween.Fade(title.GetComponent<CanvasGroup>(),0f,.38f);
         }
 
-        void OnDestroy() { if(dusk)Destroy(dusk); }
+        void OnDestroy() { if(dusk)Destroy(dusk); if(feather)Destroy(feather); if(halo)Destroy(halo); }
     }
 }
