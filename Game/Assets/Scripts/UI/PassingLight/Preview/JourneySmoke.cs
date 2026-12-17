@@ -104,7 +104,7 @@ namespace PassingLight
                 }
                 if(chapter==2)
                 {
-                    Check(FindObjectsOfType<Jellyfish>().Count(j=>j.GetComponentInChildren<Animator>())==3,"jellyfish controllers");
+                    Check(FindObjectsOfType<Jellyfish>().Count(j=>j.GetComponentInChildren<Animator>())==4,"jellyfish controllers");
                     Check(FindObjectOfType<BackgroundParallax>() && FindObjectOfType<CrabVisualFacing>(),"coral and crab");
                     var crab=FindObjectOfType<Crab>();
                     crab.Wake();
@@ -125,7 +125,7 @@ namespace PassingLight
                 Check(progress && progress.SeedCount==0 && Flow.Session!=null,scene+" fresh progress");
                 Check(FindObjectsOfType<CameraFollow>().Single().target==player,scene+" camera");
                 Check(FindObjectsOfType<PlayerVisualGlow>().Single().characterSprite!=null,scene+" firefly");
-                Check(FindObjectsOfType<CheckpointNotifier>().Length==(chapter==2?3:2),scene+" checkpoints");
+                Check(FindObjectsOfType<CheckpointNotifier>().Length==(chapter==2?4:chapter==3?3:2),scene+" checkpoints");
                 Check(!FindObjectsOfType<Transform>(true).Any(t=>t.GetComponents<MonoBehaviour>().Any(m=>m==null)),scene+" no missing scripts");
                 Flow.Pause();
                 Check(Time.timeScale==0 && !player.GetComponent<PlayerController>().enabled,scene+" pause");
@@ -152,8 +152,17 @@ namespace PassingLight
                             yield return MoveTo(player,cp.transform.position);
                             Check(Vector2.Distance(player.GetComponent<PlayerRespawn>().respawnPoint,cp.transform.position)<.1f,scene+" saved checkpoint");
                             HazardEvents.HitPlayer(gameObject);
+                            Check(Vector2.Distance(player.position,cp.transform.position)<.1f,scene+" exact respawn "+cp.name);
                             yield return AwaitView(scene,View.Playing);
-                            Check(progress.SeedCount==1 && Vector2.Distance(player.position,cp.transform.position)<1,scene+" recovery "+cp.name+" at "+player.position);
+                            var controller=player.GetComponent<PlayerController>();
+                            // Checkpoint_0 is above the root bank. Verify the landing using the player ground sensor.
+                            bool onBank = chapter==3 && cp.name=="Checkpoint_0";
+                            bool settled = onBank
+                                ? Mathf.Abs(player.position.x-cp.transform.position.x)<.15f &&
+                                  Mathf.Abs(player.GetComponent<Collider2D>().bounds.min.y-4.2f)<.1f &&
+                                  Physics2D.OverlapCircle(controller.groundCheck.position,controller.groundRadius,controller.groundLayer)
+                                : Vector2.Distance(player.position,cp.transform.position)<1;
+                            Check(progress.SeedCount==1 && settled,scene+" recovery "+cp.name+" at "+player.position);
                         }
                     }
                 }

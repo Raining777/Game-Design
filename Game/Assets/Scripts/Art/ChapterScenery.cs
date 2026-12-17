@@ -1,0 +1,335 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace PassingLight
+{
+    // Presentation only. Keep authored colliders, scene transforms and interaction state intact.
+    [DefaultExecutionOrder(500)]
+    public sealed class ChapterScenery : MonoBehaviour
+    {
+        readonly Dictionary<string, Sprite> pieces = new Dictionary<string, Sprite>();
+        readonly List<Material> palettes = new List<Material>();
+        readonly List<SpriteRenderer> distanceLayers = new List<SpriteRenderer>();
+        readonly List<Drift> drifts = new List<Drift>();
+        Camera lens;
+        int chapter;
+        Material stone, moss, wood, haze;
+        readonly List<Transform> leafStreams = new List<Transform>();
+        Sprite glow, ring;
+        float elapsed;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        static void Register()
+        {
+            SceneManager.sceneLoaded -= Install;
+            SceneManager.sceneLoaded += Install;
+        }
+
+        static void Install(Scene scene, LoadSceneMode mode)
+        {
+            int id = scene.name == "Level01" ? 1 : scene.name == "Level02" ? 2 : scene.name == "Level03" ? 3 : 0;
+            if (id == 0) return;
+            var root = new GameObject("Chapter scenery");
+            SceneManager.MoveGameObjectToScene(root, scene);
+            root.AddComponent<ChapterScenery>().chapter = id;
+        }
+
+        static Color Ink(string hex)
+        {
+            ColorUtility.TryParseHtmlString("#" + hex, out Color color);
+            return color;
+        }
+
+        Material Tint(string dark, string light)
+        {
+            var mat = new Material(Resources.Load<Shader>("Grove/CanopyTint"));
+            mat.SetColor("_Dark", Ink(dark));
+            mat.SetColor("_Light", Ink(light));
+            palettes.Add(mat);
+            return mat;
+        }
+
+        Sprite Art(string key)
+        {
+            if (pieces.TryGetValue(key, out var sprite)) return sprite;
+            var tex = Resources.Load<Texture2D>("Grove/" + key);
+            var rect = new Rect(0, 0, tex.width, tex.height);
+            // The LudicArts ledges include empty margins for placement on a tile grid.
+            if (key == "fish_grey_long_a") rect = new Rect(30,43,98,44);
+            if (key == "fish_grey_long_b") rect = new Rect(0,43,98,44);
+            if (key == "Tile_10") rect = new Rect(84, 0, 172, 148);
+            if (key == "Tile_11") rect = new Rect(0, 0, 256, 148);
+            if (key == "Tile_12") rect = new Rect(0, 0, 172, 148);
+            if (key == "Object_6" || key == "Object_8") rect = new Rect(90, 0, 76, 51);
+            if (key == "Object_13" || key == "Object_14") rect = new Rect(6, 0, 244, 96);
+            if (key == "Object_2") rect = new Rect(12, 12, 208, 96);
+            sprite = Sprite.Create(tex, rect, Vector2.one * .5f, rect.width, 0, SpriteMeshType.FullRect);
+            sprite.name = key;
+            pieces.Add(key, sprite);
+            return sprite;
+        }
+
+        SpriteRenderer Place(Sprite art, Vector2 center, float width, float height, int order, Material palette = null)
+        {
+            var s = new GameObject(art.name).AddComponent<SpriteRenderer>();
+            s.transform.SetParent(transform, false);
+            s.transform.position = center;
+            s.transform.localScale = new Vector3(width / art.bounds.size.x, height / art.bounds.size.y, 1);
+            s.sprite = art;
+            s.sortingOrder = order;
+            if (palette) s.sharedMaterial = palette;
+            else if (art == glow) s.sharedMaterial = haze;
+            return s;
+        }
+
+        void Start()
+        {
+            lens = Camera.main;
+            glow = Resources.Load<Sprite>("WorldArt/SoftCircle");
+            ring = Resources.Load<Sprite>("WorldArt/Ring");
+            bool sea = chapter == 2;
+            haze = Tint("ffffff","ffffff");
+            haze.SetFloat("_Feather",1);
+            foreach (var stream in FindObjectsOfType<FallingLeafStream>()) leafStreams.Add(stream.transform);
+            stone = sea ? Tint("092344","328f9b") : Tint("10182a","557877");
+            moss = sea ? Tint("082340","74f4dd") : chapter == 1 ? Tint("142333","a3dc91") : Tint("281632","ecd183");
+            wood = Tint("21132b","c07847");
+            var originals = FindObjectsOfType<SpriteRenderer>();
+            if (chapter == 1)
+            {
+                var shade = Tint("071221","486778");
+                foreach (var key in new[]{"Cave Back","Cave Far","Cave Mid","Cave Front"})
+                    distanceLayers.Add(Place(Art(key), Vector2.zero, 1, 1, -2, shade));
+            }
+            if (chapter == 3)
+                distanceLayers.Add(Place(Art("forest-background"),Vector2.zero,1,1,-20,Tint("11172f","577e82")));
+
+            foreach (var s in originals)
+            {
+                if (!s.enabled || !s.sprite || s.gameObject.scene != gameObject.scene) continue;
+                if (sea && s.name=="Body" && s.sprite.name=="Capsule" && s.GetComponentInParent<Eel>())
+                {
+                    s.forceRenderingOff = true;
+                    for(int side=0;side<2;side++)
+                    {
+                        var b=s.bounds;
+                        Vector2 center=b.center+Vector3.right*((side==0?-.25f:.25f)*b.size.x);
+                        var half=Place(Art(side==0?"fish_grey_long_a":"fish_grey_long_b"),center,b.size.x*.502f,b.size.y,0);
+                        half.transform.SetParent(s.GetComponentInParent<Eel>().transform,true);
+                        half.color=Ink("ffdf58");
+                    }
+                }
+                if(s.sprite.name!="Square") continue;
+                string n = s.name.Split(' ')[0];
+                if (chapter==1 && n=="Rope")
+                {
+                    var chime=s.GetComponentInParent<WindChime>();
+                    if(chime && chime.name=="Willow")
+                    {
+                        // Leaves share the existing sway and stretch of the willow.
+                        for(int k=0;k<8;k++)
+                        {
+                            var foliage=Place(Art("Branch2_Grad_1"),Vector2.zero,1,1,1);
+                            foliage.transform.SetParent(s.transform,false);
+                            foliage.transform.localPosition=new Vector3((k%2==0?1:-1)*.86f,.46f-k*.125f,0);
+                            foliage.transform.localScale=new Vector3(3.7f,.18f,1);
+                            foliage.flipY=true;
+                            foliage.flipX=k%2!=0;
+                            foliage.color=Ink(k%2==0?"a5d954":"c5ec78");
+                        }
+                    }
+                }
+                if (n == "Spawn" || n == "Seed" || n.StartsWith("TunnelBackground") || n == "Cave_Backdrop")
+                    { s.forceRenderingOff = true; continue; }
+                if (chapter == 1 && (n.StartsWith("Cave_") || n.StartsWith("Shaft_Ledge") ||
+                    n.StartsWith("TunnelPit_") || n == "TunnelFloor_B" || n == "Bedrock" || n == "Balcony_Wall_R" || n == "Wall_RightBound"))
+                    Terrain(s);
+                if (sea && (n.StartsWith("Reef_") || n.StartsWith("Ledge_") || n.StartsWith("Wall_") || n == "ClamReef"))
+                    Terrain(s);
+                if (chapter == 3)
+                {
+                    if (n.StartsWith("Forest_") || n.StartsWith("Trunk_") || n.StartsWith("RootHall_") ||
+                        n == "FallenLog" || n == "HighBranch" || n == "SapPit_Floor" ||
+                        (n.Length == 2 && n[0] == 'P' && char.IsDigit(n[1]))) Terrain(s);
+                    if (n == "Branch" || n == "Stem" || (n == "Platform" && s.GetComponentInParent<GrowingRoot>()))
+                    {
+                        s.sprite = Art("bark_willow");
+                        s.sharedMaterial = moss;
+                        s.color = Color.white;
+                    }
+                    if (n == "Visual" && (s.GetComponentInParent<DryLeaf>() || s.transform.parent.name.StartsWith("WallLeaf")))
+                        s.sprite = Art("leaf_texture");
+                    if (n == "Visual" && s.GetComponentInParent<TreeHeart>())
+                    {
+                        s.sprite = Resources.Load<Sprite>("WorldArt/Sprout");
+                        Place(glow, s.transform.position, 7, 7, -1).color = Ink("ffc55c99");
+                        for(int side=-1;side<=1;side+=2)
+                        {
+                            var branch=Place(Art("Branch2_Grad_1"),(Vector2)s.transform.position+Vector2.right*side*.86f,.9f,1.9f,1);
+                            branch.flipX=side<0;
+                            branch.color=Ink("ffe4a2");
+                        }
+                        Place(ring, s.transform.position, 2.25f, 2.25f, -1).color = Ink("ffdf9470");
+                    }
+                }
+            }
+            if (chapter == 3)
+            {
+                // Branch silhouettes behind the trunk, anchored to the walls.
+                for(int i=0;i<14;i++)
+                {
+                    float side=i%2==0 ? 1 : -1;
+                    var branch=Place(Art(i%3==0?"Branch2_Grad_1":"Branch3_Grad_1"),
+                        new Vector2(6.8f*side,3.5f+i*2.1f),3.9f+Mathf.Cos(i),5.2f,-5);
+                    branch.flipX=side>0;
+                    branch.color=Ink("122939b0");
+                }
+            }
+            foreach (var c in FindObjectsOfType<WaterCurrent>()) Stream(c, true);
+            foreach (var c in FindObjectsOfType<UnderwaterVent>()) Stream(c, false);
+            foreach (var c in FindObjectsOfType<WindColumn>()) Stream(c, false);
+            for (int i=0; i<32; i++)
+                drifts.Add(new Drift(Place(sea ? ring : glow, Vector2.zero, 1, 1, 2),
+                    new Bounds(), i, false, sea ? Ink("bbffff") : Ink("ffe998")));
+        }
+
+        void Terrain(SpriteRenderer source)
+        {
+            Bounds b = source.bounds;
+            bool sea = chapter == 2, tree = chapter == 3;
+            float w=b.size.x, h=b.size.y, y=b.max.y;
+            source.forceRenderingOff = true;
+            bool wall = source.name.Contains("Wall") || source.name.Contains("Ceiling");
+            if (h > 1.1f || wall)
+            {
+                var body = Art(tree ? "bark_willow" : sea ? "mossy_sandstone" : "mossy_rock");
+                var face = Place(body, b.center, 1, 1, source.name.StartsWith("ClamReef") ? -2 : 0, tree ? wood : stone);
+                face.drawMode = SpriteDrawMode.Tiled;
+                face.size = new Vector2(w/4, h/4);
+                face.transform.localScale = new Vector3(4,4,1);
+            }
+            if (wall)
+            {
+                if (w<h)
+                    for(float v=b.min.y+1;v<b.max.y;v+=2.35f)
+                    {
+                        var stem=Place(Art("Branch2_Grad_1"),new Vector2(b.center.x,v),1.35f+Mathf.Abs(Mathf.Sin(v)),2.65f,1);
+                        stem.flipY=true;
+                        stem.flipX = Mathf.Sin(v)>0;
+                        stem.color=tree?Ink("928750"):Ink("3a957d");
+                    }
+                return;
+            }
+            float depth = Mathf.Min(1.06f,h+.06f);
+            float tip = Mathf.Min(.85f,w*.46f);
+            float mid = w-2*tip;
+            float top = y+.06f-depth/2;
+            Place(Art("Tile_10"), new Vector2(b.min.x+tip/2,top),tip,depth,1,moss);
+            Place(Art("Tile_12"), new Vector2(b.max.x-tip/2,top),tip,depth,1,moss);
+            int count = Mathf.CeilToInt(mid/1.85f);
+            for(int i=0;i<count;i++)
+                Place(Art("Tile_11"),new Vector2(b.min.x+tip+(i+.5f)*mid/count,top),mid/count+.006f,depth,1,moss);
+            for(int i=0;i<w/2;i++)
+            {
+                float x=b.min.x+Mathf.Min(w-.25f, .38f+i*2.1f);
+                var tuft = Place(Art(sea?"Object_8":"Object_6"), new Vector2(x,y+.12f),.49f,.32f,1);
+                tuft.color = tree ? Ink("fadb88") : Ink("b7eddb");
+                if (w<3 || i%3!=0) continue;
+                Place(Art(i%2==0 ? (tree?"Object_13":"Object_14") : "Object_2"),
+                    new Vector2(x+.35f,y+.2f),1.45f,.56f,-1).color = Ink("b5c9be");
+                var vine=Place(Art(i%2==0?"Branch3_Grad_1":"Branch2_Grad_1"),
+                    new Vector2(x+.12f,y-depth-.32f),.68f,1.36f,0);
+                vine.flipY=true;
+                vine.color=tree?Ink("c1ad50"):sea?Ink("4beccc"):Ink("75af91");
+            }
+        }
+
+        struct Drift
+        {
+            public SpriteRenderer sprite;
+            public Bounds area;
+            public int index;
+            public bool left;
+            public Color color;
+            public Drift(SpriteRenderer sprite,Bounds area,int index,bool left,Color color)
+            {
+                this.sprite=sprite; this.area=area; this.index=index; this.left=left; this.color=color;
+            }
+        }
+
+        void Stream(Component zone,bool left)
+        {
+            if (zone.TryGetComponent<SpriteRenderer>(out var s) && s.sprite && s.sprite.name=="Square")
+                s.forceRenderingOff=true;
+            Bounds b=zone.GetComponent<Collider2D>().bounds;
+            Place(glow,b.center,b.size.x*1.3f,b.size.y*1.35f,-1).color=Ink("70ffff59");
+            for(int i=0;i<28;i++)
+            {
+                Sprite particle=left ? glow : chapter==3 ? Art("leaf_texture") : ring;
+                drifts.Add(new Drift(Place(particle,Vector2.zero,1,1,2),b,i,left,Ink("dbffff")));
+            }
+        }
+
+        void LateUpdate()
+        {
+            if (!lens) return;
+            foreach (var stream in leafStreams)
+            {
+                if(!stream) continue;
+                for(int j=0;j<stream.childCount;j++)
+                {
+                    var child=stream.GetChild(j);
+                    if(child.TryGetComponent<SpriteRenderer>(out var leaf) && leaf.sprite && leaf.sprite.name=="Square")
+                        leaf.sprite=Art("leaf_texture");
+                }
+            }
+            elapsed+=Time.deltaTime;
+            Vector2 cameraPos=lens.transform.position;
+            float height=lens.orthographicSize*2, width=height*lens.aspect;
+            for(int i=0;i<distanceLayers.Count;i++)
+            {
+                var s=distanceLayers[i];
+                bool cave=chapter==1;
+                float alpha=cave?Mathf.SmoothStep(0,1,Mathf.InverseLerp(-1,-6,cameraPos.y)*Mathf.InverseLerp(59,69,cameraPos.x)):1;
+                s.color=new Color(1,1,1,alpha);
+                float panX=cave?Mathf.InverseLerp(63,110,cameraPos.x):Mathf.InverseLerp(-52,7,cameraPos.x);
+                float panY=cave?Mathf.InverseLerp(-17,0,cameraPos.y):Mathf.InverseLerp(0,29,cameraPos.y);
+                float overscan=.18f+i*.05f;
+                s.transform.position=cameraPos+new Vector2((.5f-panX)*width*overscan,(.5f-panY)*height*overscan);
+                s.transform.localScale=new Vector3(width*(1.03f+overscan),height*(1.03f+overscan)/s.sprite.bounds.size.y,1);
+                s.transform.position+=Vector3.forward*(4-i*.1f);
+            }
+            foreach(var d in drifts)
+            {
+                bool air=d.area.size.x==0;
+                if (!air && Mathf.Abs(cameraPos.x-d.area.center.x)>width*.6f+d.area.extents.x)
+                { d.sprite.enabled=false; continue; }
+                d.sprite.enabled=true;
+                int i=d.index;
+                float t=Mathf.Repeat(i*.71829f+elapsed*(air ? .045f : .24f)*(1+i%5*.14f),1);
+                float across=Mathf.Repeat(.17f+i*.23467f,.96f)+.02f*Mathf.Sin(i+elapsed*2);
+                var area=air ? new Bounds(cameraPos,new Vector3(width,height,1)) : d.area;
+                if(air)
+                {
+                    float depth=.32f+.12f*(i%4);
+                    across=Mathf.Repeat(across-cameraPos.x*depth/width,1);
+                    t=Mathf.Repeat(t-cameraPos.y*depth/height,1);
+                }
+                var p=d.left?new Vector2(1-t,across):new Vector2(across,t);
+                d.sprite.transform.position=area.min+Vector3.Scale(area.size,p);
+                float size=(air ? .115f : .215f)*(1+i%4*.32f);
+                d.sprite.transform.localScale=d.left?new Vector3(size*3.1f,.08f,1):Vector3.one*size;
+                Color tint=d.color;
+                tint.a=Mathf.Sin(t*Mathf.PI)*(air ? .44f : .86f);
+                d.sprite.color=tint;
+            }
+        }
+
+        void OnDestroy()
+        {
+            foreach(var sprite in pieces.Values) Destroy(sprite);
+            foreach(var palette in palettes) Destroy(palette);
+        }
+    }
+}
