@@ -13022,7 +13022,7 @@ MonoBehaviour:
   targetCamera: {fileID: 0}
   cameraMin: {x: -4.5, y: 2}
   cameraMax: {x: 112, y: 21}
-  coverHeight: 2.2
+  coverHeight: 1.4
   minCoverWidth: 1.05
 --- !u!212 &407507272
 SpriteRenderer:
