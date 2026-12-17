@@ -16,4 +16,4 @@ Internal preview based on 98db13b, Unity 2022.3.62f1, uGUI. All layout changes a
 
 The ending uses illustrated plates, scripted light and seed motion, and crossfades in the existing ChapterEnd view. It does not change Level03 or introduce a new gameplay scene. The coda is an illustration, not a fourth chapter. No music tracks were supplied. Independent music and effects mixing requires the audio assets and routing from E.
 
-Bud.png was generated with OpenAI ImageGen for this interface on 2026-12-16. The code and design are AI-assisted. See docs/17-a-storybook.md for existing art and font credits. This is a development preview. Check the course restrictions before using any generated material for assessment.
+The 2026-12-16 preview used an ImageGen image named Bud.png. That image has been removed. The current Bud.jpg is a painting by Martin Johnson Heade. See [the current art credits](Story-Art-Credits.md). The code and design are AI-assisted. See docs/17-a-storybook.md for existing art and font credits. This is a development preview. Check the course restrictions before using any generated material for assessment.

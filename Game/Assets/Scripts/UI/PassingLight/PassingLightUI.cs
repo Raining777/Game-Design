@@ -561,13 +561,16 @@ namespace PassingLight
         }
 
         // Called by PassingLightGame when a notice appears / expires.
+        Coroutine noticeFade;
+
         public void ToastShow()
         {
+            if(noticeFade!=null) StopCoroutine(noticeFade);
             toast.SetActive(true);
             CanvasGroup cg = toast.GetComponent<CanvasGroup>();
             if (cg == null) cg = toast.AddComponent<CanvasGroup>();
             cg.alpha = 0f;
-            StartCoroutine(Tween.Fade(cg, 1f, 0.2f));
+            noticeFade=StartCoroutine(Tween.Fade(cg, 1f, 0.2f));
             RectTransform rect = toast.GetComponent<RectTransform>();
             StartCoroutine(Tween.Scale(rect, 1f, 0.2f, 0f, 0.96f));
         }
@@ -577,7 +580,8 @@ namespace PassingLight
             if (toast == null || !toast.activeSelf) return;
             CanvasGroup cg = toast.GetComponent<CanvasGroup>();
             if (cg == null) cg = toast.AddComponent<CanvasGroup>();
-            StartCoroutine(HideToastSoon(cg));
+            if(noticeFade!=null) StopCoroutine(noticeFade);
+            noticeFade=StartCoroutine(HideToastSoon(cg));
         }
 
         IEnumerator HideToastSoon(CanvasGroup cg)
@@ -627,11 +631,19 @@ namespace PassingLight
             float t = Time.unscaledTime;
 
             MeterUpdate();
+            if(noticeBar && toast.activeSelf)
+                noticeBar.anchoredPosition=new Vector2(0, context && context.activeSelf ? 168 : 66);
             // Ken Burns on the menu backdrop
             if (menuBackdrop != null && menu.activeSelf)
             {
                 float s = Mathf.Lerp(1f, 1.04f, 0.5f + 0.5f * Mathf.Sin(t * 0.24f));
                 menuBackdrop.rectTransform.localScale = new Vector3(s, s, 1f);
+            }
+
+            if(lastEmber && lastEmber.isActiveAndEnabled)
+            {
+                lastEmber.rectTransform.anchoredPosition=new Vector2(70+22*Mathf.Sin(t*.58f),33+14*Mathf.Sin(t*1.31f));
+                lastEmber.rectTransform.localScale=Vector3.one*(1+.12f*Mathf.Cos(t*2.3f));
             }
 
             // Menu fireflies

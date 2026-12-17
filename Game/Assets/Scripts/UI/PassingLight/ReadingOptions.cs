@@ -23,8 +23,7 @@ namespace PassingLight
         {
             options=Root("Settings");
             options.SetActive(false);
-            if(inMenu)Painting(options,"Cover");
-            Dim(options,.91f);
+            QuietPage(options,inMenu ? "Crossing" : ChapterArt);
             var f=Frame(options);
             Type(f,"Settings",640,131,850,95,63,Ivory);
             Filigree(f,640,202,170);

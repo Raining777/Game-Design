@@ -26,8 +26,16 @@ namespace PassingLight
             var curtain=root.AddComponent<LanternCurtain>();
             curtain.veil=root.GetComponent<CanvasGroup>();
             curtain.veil.alpha=0;
+
+            var raw=new GameObject("Moonlit crossing",typeof(RectTransform),typeof(RawImage)).GetComponent<RawImage>();
+            raw.transform.SetParent(root.transform,false);
+            raw.texture=Resources.Load<Texture2D>("Lantern/Crossing");
+            raw.raycastTarget=false;
+            var painting=raw.gameObject.AddComponent<AspectRatioFitter>();
+            painting.aspectRatio=(float)raw.texture.width/raw.texture.height;
+            painting.aspectMode=AspectRatioFitter.AspectMode.EnvelopeParent;
             var sky=curtain.Draw("Midnight",0,0);
-            sky.color=new Color32(4,32,36,255);
+            sky.color=new Color32(4,25,33,202);
             sky.rectTransform.anchorMin=Vector2.zero;
             sky.rectTransform.anchorMax=Vector2.one;
             var icon=curtain.Draw("Seed",37,51);

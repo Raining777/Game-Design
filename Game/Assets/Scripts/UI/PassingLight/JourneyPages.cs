@@ -8,6 +8,7 @@ namespace PassingLight
         Texture2D feather;
         GameObject promptKey;
         Image lamp;
+        RectTransform noticeBar;
 
         // Soft edges keep bright sky readable without boxing in the player.
         RawImage InkWash(Transform parent,float x,float y,float width,float height)
@@ -82,7 +83,8 @@ namespace PassingLight
             ClearPanel(toast);
             var notice=Middle(toast.transform,"Notice",0,0,950,66);
             notice.anchorMin=notice.anchorMax=new Vector2(.5f,0);
-            notice.anchoredPosition=new Vector2(0,168);
+            noticeBar=notice;
+            notice.anchoredPosition=new Vector2(0,66);
             InkWash(notice,-65,-23,1080,112);
             toastText=Type(notice,"",475,33,830,60,21,Ivory);
             toastText.resizeTextForBestFit=true;
@@ -102,7 +104,7 @@ namespace PassingLight
         void RestPage()
         {
             ClearPanel(pause);
-            Dim(pause,.89f);
+            QuietPage(pause,ChapterArt);
             var f=Frame(pause);
             pauseCard=f.gameObject.AddComponent<CanvasGroup>();
             Type(f,titleChapter.text+"    /    "+titleName.text,640,110,1020,40,21,Honey);
@@ -119,8 +121,7 @@ namespace PassingLight
         void ChapterReward(int chapter)
         {
             ClearPanel(complete);
-            Painting(complete,chapter==1?"Cover":"Page2");
-            Dim(complete,.86f);
+            QuietPage(complete,chapter==1?"Cover":"Crossing");
             var f=Frame(complete);
             completeCard=f.gameObject.AddComponent<CanvasGroup>();
             Type(f,titleChapter.text+"    /    COMPLETE",640,103,780,48,21,Honey);

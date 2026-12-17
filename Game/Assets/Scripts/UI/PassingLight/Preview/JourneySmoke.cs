@@ -41,12 +41,21 @@ namespace PassingLight
             Physics2D.SyncTransforms();
             yield return new WaitForSecondsRealtime(.12f);
         }
+        void CheckPainting(GameObject panel, string asset)
+        {
+            var layers=panel.GetComponentsInChildren<UnityEngine.UI.RawImage>(true);
+            Check(layers.Any(i=>i.texture && i.texture.name==asset && i.texture.width>=900),
+                panel.name+" illustration "+asset);
+        }
         IEnumerator Start()
         {
             DontDestroyOnLoad(gameObject);
             deadline=Time.realtimeSinceStartup+90;
             yield return null;
             yield return AwaitView("MainMenu",View.Menu);
+            CheckPainting(Flow.ui.menu,"Cover");
+            CheckPainting(Flow.ui.controls,"Valley");
+            CheckPainting(Flow.ui.options,"Crossing");
             Flow.ui.menuOptions.onClick.Invoke();
             yield return AwaitView("MainMenu",View.Options);
             Check(Flow.ui.volume.gameObject.activeInHierarchy,"volume control visible");
@@ -74,6 +83,11 @@ namespace PassingLight
                 string scene="Level0"+chapter;
                 yield return AwaitView(scene,View.Title);
                 Check(Flow.ui.titleChapter.text==new[]{"","CHAPTER ONE","CHAPTER TWO","CHAPTER THREE"}[chapter],scene+" chapter label");
+                string plate=new[]{"","Valley","Coast","Redwood"}[chapter];
+                CheckPainting(Flow.ui.title,plate);
+                CheckPainting(Flow.ui.pause,plate);
+                CheckPainting(Flow.ui.confirm,plate);
+                CheckPainting(Flow.ui.options,plate);
                 Flow.ui.titleEnter.onClick.Invoke();
                 yield return AwaitView(scene,View.Playing);
                 if(chapter>1)
@@ -181,6 +195,7 @@ namespace PassingLight
                     yield return MoveTo(player,gate.transform.position);
                     yield return AwaitView(scene,View.Complete);
                     Check(PassingLightGame.JourneySeeds==chapter*3,scene+" running total");
+                    CheckPainting(Flow.ui.complete,chapter==1?"Cover":"Crossing");
                     Flow.ui.completeNext.onClick.Invoke();
                 }
                 else
@@ -189,6 +204,7 @@ namespace PassingLight
                     Check(heart.CanReceiveLight,"heart accepts light");
                     heart.Wake();
                     yield return AwaitView(scene,View.ChapterEnd);
+                    foreach(var art in new[]{"Redwood","Coast","dawn","Bud"}) CheckPainting(Flow.ui.demoEnd,art);
                     Check(PassingLightGame.JourneySeeds==9,"all nine seeds");
                     Check(Flow.ui.EndingPlaying && Flow.ui.EndFocus.gameObject.activeInHierarchy,"ending controls");
                     yield return new WaitForSecondsRealtime(.5f);

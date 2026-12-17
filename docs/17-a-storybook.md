@@ -4,8 +4,8 @@ A-role integration on Unity 2022.3.62f1. Play from MainMenu. The scene and prefa
 
 ## Art and type
 
-- Game/Assets/Resources/Lantern/Cover.png depicts the valley. Page0 through Page3 show the light feeding the forest and sea, the dark tree, the sleeping reef and the last firefly.
-- All five illustrations were generated with OpenAI ImageGen on 2026-12-16. Cover and Page3 reference the team firefly sheet in ArtPreviews/FireflyPreview/FireflyWalk-v2.png. The code and interface design were AI-assisted. Keep this attribution in the team's asset and AI-use records.
+- The current menu, four story plates, chapter screens and finale use historical paintings. See [Story art credits](Story-Art-Credits.md) for authors, links, exact filenames, source checksums and public-domain markings.
+- The ImageGen illustrations used in the 2026-12-16 preview were retired. Retain that historical disclosure. The UI code and design remain AI-assisted.
 - Marcellus Regular by Brian J. Bonislawsky DBA Astigmatic, distributed under the SIL Open Font License 1.1. The font and OFL.txt are from https://github.com/google/fonts/tree/main/ofl/marcellus.
 - The loading animation uses the existing PassingLight seed sprite. It runs in unscaled time and stays visible until scene activation.
 

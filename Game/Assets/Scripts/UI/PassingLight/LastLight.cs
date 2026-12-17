@@ -61,9 +61,9 @@ namespace PassingLight
             ClearPanel(demoEnd);
             // Painting inserts behind existing layers. The final plate is on top.
             bud=Painting(demoEnd,"Bud");
-            dawn=Painting(demoEnd,"Page0");
-            reef=Painting(demoEnd,"Page2");
-            night=Painting(demoEnd,"Page1");
+            dawn=Painting(demoEnd,"dawn");
+            reef=Painting(demoEnd,"Coast");
+            night=Painting(demoEnd,"Redwood");
             shadow=Img(demoEnd.transform,"Nightfall",Vector2.zero,Vector2.one,new Color(.01f,.07f,.09f,.4f));
             Stretch(shadow.rectTransform);
             stage=Frame(demoEnd);
@@ -76,11 +76,12 @@ namespace PassingLight
             orbit=new Image[9];
             for(int i=0;i<9;i++)orbit[i]=Token(stage,"seed",25,34);
             var subtitle=Rect(stage,"Last words",0,0,1280,720);
-            InkWash(subtitle,-125,498,1530,310);
+            ReadingShade.Add(subtitle.gameObject,ReadingShade.Layout.Foot,.98f);
             caption=Type(subtitle,"",640,608,1190,90,32,Ivory);
             skipEnding=Choice(subtitle,"Skip",1165,663,20,154);
             skipEnding.onClick.AddListener(FinishEnding);
             var f=Frame(demoEnd);
+            ReadingShade.Add(f.gameObject,ReadingShade.Layout.Left,.98f);
             endCopy=f.gameObject.AddComponent<CanvasGroup>();
             Type(f,"JOURNEY COMPLETE",335,132,580,44,20,Honey);
             Type(f,"The light\nlives on",335,256,610,205,77,Ivory);
@@ -122,7 +123,7 @@ namespace PassingLight
                 Opacity(dawn,morning*(1-deep));
                 Opacity(bud,bloom*(1-deep));
                 Opacity(shadow,.37f*(1-sea)+.87f*deep);
-                gleam.rectTransform.anchoredPosition=Vector2.Lerp(new Vector2(-10,-24),new Vector2(284,17),bloom);
+                gleam.rectTransform.anchoredPosition=Vector2.Lerp(new Vector2(-10,-24),new Vector2(382,-56),bloom);
                 gleam.rectTransform.localScale=Vector3.one*(.5f+join*2.1f-2.05f*sea+.08f*Mathf.Sin(time*4));
                 Opacity(gleam,(1-sea)*Ramp(time,0,3)*.92f+bloom*(1-deep)*.53f);
                 for(int i=0;i<orbit.Length;i++){

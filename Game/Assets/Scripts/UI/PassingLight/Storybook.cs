@@ -12,7 +12,16 @@ namespace PassingLight
         RawImage page, previous;
         Image[] marks;
         Coroutine turn;
-        Texture2D dusk;
+        int bookChapter;
+        Image lastEmber;
+        string ChapterArt => bookChapter==1 ? "Valley" : bookChapter==2 ? "Coast" : "Redwood";
+
+        void QuietPage(GameObject root, string asset)
+        {
+            Painting(root,asset);
+            Dim(root,.44f);
+            ReadingShade.Add(root,ReadingShade.Layout.Center,.84f);
+        }
 
         // Existing scenes have baked UI. Keep their root references, order and HUD intact.
         void ClearPanel(GameObject target)
@@ -28,7 +37,7 @@ namespace PassingLight
             var r=Middle(root.transform,"Illustration",0,0,1280,720);
             var img=r.gameObject.AddComponent<RawImage>();
             img.raycastTarget=false;
-            if(asset!=null) img.texture=Resources.Load<Texture2D>("Lantern/"+asset);
+            if(asset!=null) img.texture=Resources.Load<Texture2D>((asset=="dawn" ? "PassingLight/" : "Lantern/")+asset);
             var fit=r.gameObject.AddComponent<AspectRatioFitter>();
             fit.aspectRatio=img.texture ? (float)img.texture.width/img.texture.height : 16f/9;
             fit.aspectMode=AspectRatioFitter.AspectMode.EnvelopeParent;
@@ -47,7 +56,7 @@ namespace PassingLight
             label.verticalOverflow=VerticalWrapMode.Overflow;
             var shadow=label.gameObject.AddComponent<Shadow>();
             shadow.effectDistance=new Vector2(0,-2);
-            shadow.effectColor=new Color(0,.04f,.05f,.72f);
+            shadow.effectColor=new Color(0,.032f,.046f,.82f);
             return label;
         }
 
@@ -111,6 +120,7 @@ namespace PassingLight
 
         public void OpenBook(bool menuScene,int chapter)
         {
+            bookChapter=chapter;
             font=Resources.Load<Font>("Lantern/Marcellus-Regular");
             if(!font)font=Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             canvas.GetComponent<CanvasScaler>().screenMatchMode=CanvasScaler.ScreenMatchMode.Expand;
@@ -134,6 +144,7 @@ namespace PassingLight
         {
             ClearPanel(menu);
             Painting(menu,"Cover");
+            ReadingShade.Add(menu,ReadingShade.Layout.Left,.84f);
             menuBackdrop=null;
             var f=Frame(menu);
             menuColumn=f.gameObject.AddComponent<CanvasGroup>();
@@ -148,13 +159,12 @@ namespace PassingLight
             for(int i=0;i<menuOrbs.Length;i++)
                 menuOrbs[i]=Img(f,"Ember",Vector2.zero,Vector2.one*(10+i%4*4),Honey,Art("orb"));
             ClearPanel(controls);
-            Painting(controls,"Cover");
-            Dim(controls,.88f);
+            QuietPage(controls,"Valley");
             var c=Frame(controls);
             Type(c,"How to Play",640,116,640,86,56,Ivory);
             Filigree(c,640,181,202);
             string[] keys={"A / D","Space","E","R","Esc"};
-            string[] actions={"Move left or right","Jump","Give or take back the light","Return to a checkpoint","Pause or resume"};
+            string[] actions={"Move left or right","Jump / double jump","Give or take back the light","Return to a checkpoint","Pause or resume"};
             for(int i=0;i<keys.Length;i++) {
                 Type(c,keys[i],433,236+i*49,150,48,25,Honey);
                 Type(c,actions[i],752,236+i*49,440,48,24,Ivory).alignment=TextAnchor.MiddleLeft;
@@ -166,8 +176,7 @@ namespace PassingLight
         void ExitPage()
         {
             ClearPanel(confirm);
-            if(page)Painting(confirm,"Cover");
-            Dim(confirm,.9f);
+            QuietPage(confirm,page ? "Cover" : ChapterArt);
             var f=Frame(confirm);
             confirmCard=f.gameObject.AddComponent<CanvasGroup>();
             confirmTitle=Type(f,"Quit the journey?",640,233,1080,85,54,Ivory);
@@ -183,15 +192,11 @@ namespace PassingLight
             previous=Painting(prologue,null);
             page=Painting(prologue,null);
             previous.enabled=false;
-            dusk=new Texture2D(1,128,TextureFormat.RGBA32,false);
-            dusk.wrapMode=TextureWrapMode.Clamp;
-            for(int i=0;i<128;i++)
-                dusk.SetPixel(0,i,new Color(.012f,.065f,.083f,.98f*(1-Mathf.SmoothStep(0,1,i/59f))));
-            dusk.Apply();
-            var wash=Rect(prologue.transform,"Dusk",0,0,1,1).gameObject.AddComponent<RawImage>();
-            Stretch(wash.rectTransform);
-            wash.texture=dusk;
-            wash.raycastTarget=false;
+            ReadingShade.Add(prologue,ReadingShade.Layout.Foot,.99f);
+            lastEmber=Img(prologue.transform,"Last light",Vector2.zero,Vector2.one,Honey,Art("orb"));
+            Center(lastEmber.rectTransform,new Vector2(70,33),new Vector2(28,28));
+            lastEmber.raycastTarget=false;
+            lastEmber.enabled=false;
             var f=Frame(prologue);
             storyText=Type(f,"",640,553,1200,92,33,Ivory);
             storyNumber=Type(f,"",640,666,116,32,16,Honey);
@@ -206,6 +211,9 @@ namespace PassingLight
             if(!page)return;
             if(turn!=null)StopCoroutine(turn);
             previous.texture=page.texture;
+            previous.color=page.color;
+            page.color=index==3 ? new Color(.31f,.48f,.54f) : index==1 ? new Color(.59f,.74f,.82f) : Color.white;
+            lastEmber.enabled=index==3;
             previous.enabled=previous.texture!=null;
             page.texture=Resources.Load<Texture2D>("Lantern/Page"+index);
             page.GetComponent<AspectRatioFitter>().aspectRatio=(float)page.texture.width/page.texture.height;
@@ -221,13 +229,15 @@ namespace PassingLight
         IEnumerator TurnPage()
         {
             for(float t=0;t<1;t+=Time.unscaledDeltaTime*2.2f) {
-                previous.color=new Color(1,1,1,1-Mathf.SmoothStep(0,1,t));
+                Opacity(previous,1-Mathf.SmoothStep(0,1,t));
+                if(lastEmber.enabled) Opacity(lastEmber,t);
                 storyText.color=new Color(Ivory.r,Ivory.g,Ivory.b,t);
                 yield return null;
             }
             previous.enabled=false;
             previous.texture=null;
             storyText.color=Ivory;
+            Opacity(lastEmber,1);
         }
 
         void Chapter(int chapter)
@@ -235,8 +245,7 @@ namespace PassingLight
             string name=titleName.text,subtitle=titleSubtitle.text,heading=titleChapter.text;
             string enter=new[]{"","Enter the Valley","Enter the Sea","Climb the Tree"}[chapter];
             ClearPanel(title);
-            Painting(title,chapter==1?"Cover":chapter==2?"Page2":"Page1");
-            Dim(title,.78f);
+            QuietPage(title,ChapterArt);
             title.transform.Find("World dim").GetComponent<Image>().raycastTarget=false;
             var f=Frame(title);
             titleLayout=f.gameObject.AddComponent<CanvasGroup>();
@@ -281,6 +290,6 @@ namespace PassingLight
             yield return Tween.Fade(title.GetComponent<CanvasGroup>(),0f,.38f);
         }
 
-        void OnDestroy() { if(dusk)Destroy(dusk); if(feather)Destroy(feather); if(halo)Destroy(halo); }
+        void OnDestroy() { if(feather)Destroy(feather); if(halo)Destroy(halo); }
     }
 }
