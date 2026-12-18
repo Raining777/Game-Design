@@ -18,6 +18,12 @@ namespace PassingLight
         readonly List<Transform> leafStreams = new List<Transform>();
         Sprite glow, ring;
         float elapsed;
+        // Level 1: E's ground art that sits over the cave/tunnel/shaft. Seen from outside the
+        // underground reads as solid ground; it fades away while the player is inside a DarkCave.
+        readonly List<SpriteRenderer> caveFill = new List<SpriteRenderer>();
+        readonly List<BoxCollider2D> caveZones = new List<BoxCollider2D>();
+        Collider2D hero;
+        float caveFillAlpha = 1;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Register()
@@ -101,6 +107,15 @@ namespace PassingLight
                 var shade = Tint("071221","486778");
                 foreach (var key in new[]{"Cave Back","Cave Far","Cave Mid","Cave Front"})
                     distanceLayers.Add(Place(Art(key), Vector2.zero, 1, 1, -2, shade));
+                // Centres/sizes match where these pixels sat in Terrain_Level01_04/05 (PPU 87.5).
+                var fill04 = Resources.Load<Sprite>("WorldArt/Level01_CaveFill_04");
+                var fill05 = Resources.Load<Sprite>("WorldArt/Level01_CaveFill_05");
+                if (fill04) caveFill.Add(Place(fill04, new Vector2(74.5257f,-5.6286f), 18.0571f, 6.6629f, 5));
+                if (fill05) caveFill.Add(Place(fill05, new Vector2(93.76f,-2.7943f), 20.4571f, 16.4f, 5));
+                foreach (var cave in FindObjectsOfType<DarkCave>())
+                    if (cave.TryGetComponent<BoxCollider2D>(out var zone)) caveZones.Add(zone);
+                var player = GameObject.FindWithTag("Player");
+                if (player) hero = player.GetComponent<Collider2D>();
             }
             if (chapter == 3)
                 distanceLayers.Add(Place(Art("forest-background"),Vector2.zero,1,1,-20,Tint("11172f","577e82")));
@@ -260,6 +275,18 @@ namespace PassingLight
         void LateUpdate()
         {
             if (!lens) return;
+            if (caveFill.Count > 0 && hero)
+            {
+                Vector3 p = hero.bounds.center;
+                bool inside = false;
+                foreach (var zone in caveZones)
+                {
+                    var b = zone.bounds; p.z = b.center.z;
+                    if (b.Contains(p)) { inside = true; break; }
+                }
+                caveFillAlpha = Mathf.MoveTowards(caveFillAlpha, inside ? 0 : 1, 3 * Time.deltaTime);
+                foreach (var s in caveFill) s.color = new Color(1, 1, 1, caveFillAlpha);
+            }
             foreach (var stream in leafStreams)
             {
                 if(!stream) continue;
