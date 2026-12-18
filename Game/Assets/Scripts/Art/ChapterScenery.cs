@@ -277,7 +277,9 @@ namespace PassingLight
             {
                 var s=distanceLayers[i];
                 bool cave=chapter==1;
-                float alpha=cave?Mathf.SmoothStep(0,1,Mathf.InverseLerp(-1,-6,cameraPos.y)*Mathf.InverseLerp(59,69,cameraPos.x)):1;
+                // Level 1: cave fully opaque once the camera is inside it (camera sits +3,+1.5 from the player).
+                // The short x ramp 67.5..69 keeps pit 2 (sealed at x 65) on the forest side, so no forest shows through the cave.
+                float alpha=cave?Mathf.SmoothStep(0,1,Mathf.InverseLerp(-.5f,-3,cameraPos.y)*Mathf.InverseLerp(67.5f,69,cameraPos.x)):1;
                 s.color=new Color(1,1,1,alpha);
                 float panX=cave?Mathf.InverseLerp(63,110,cameraPos.x):Mathf.InverseLerp(-52,7,cameraPos.x);
                 float panY=cave?Mathf.InverseLerp(-17,0,cameraPos.y):Mathf.InverseLerp(0,29,cameraPos.y);
