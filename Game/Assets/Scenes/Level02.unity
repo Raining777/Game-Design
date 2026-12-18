@@ -11427,6 +11427,10 @@ PrefabInstance:
       propertyPath: escapePresses
       value: 2
       objectReference: {fileID: 0}
+    - target: {fileID: 2396073330274998101, guid: 6e673487397ddf742878e82361bfeb6d, type: 3}
+      propertyPath: onlyLightFrees
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 2723501640627394953, guid: 6e673487397ddf742878e82361bfeb6d, type: 3}
       propertyPath: m_LocalPosition.x
       value: 57
