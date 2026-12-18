@@ -7,7 +7,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `Backgrounds/Level01/BG_Level01_Forest.png` | 第一关远景 | E | Leonardo.ai（Lucid Origin）生成森林，ChatGPT 向右扩图；拼接、裁成 3:1、调色 | 待核对平台条款 | 待核对 | 待核对 | E |
 | `Terrain/Level01/Terrain_Level01_01~06.png` | 第一关地形 | E | ChatGPT 生成一张草坡过渡样图；抠图后按关卡坐标切块重拼（平地、两级下坡、坑底、上坡、土包、悬崖、屋顶） | 待核对平台条款 | 待核对 | 待核对 | E |
-| `Trees/Level01/Tree_Level01_A_Seed2.png`、`Tree_Level01_B_Seed3.png` | 第一关中景树 / 高台 | E | Seedream 5.0 Flash 按 E 画的构图参考生成；抠图、放大树干树冠、枝条调色与倾斜、简化细节 | 待核对平台条款 | 待核对 | 待核对 | E |
+| `Trees/Level01/Tree_Level01_A_Seed2.png`、`Tree_Level01_B_Seed3.png` | 第一关中景树 / 高台 | E | 以原有 Seedream 5.0 Flash 树木为参考，用 ChatGPT 重绘，在 Unity 中分离白底、清理边缘并对齐跳台 | 待核对平台条款 | 待核对 | 待核对 | E |
 | `Plants/`、`Underwater/` 下的图片与音效 | 互动物体外观 | E | 待填写生成工具与处理方式 | 待核对 | 待核对 | 待核对 | E |
 | `ArtPreviews/` | 展示与报告用 | E | 同上，为动画预览与过程图 | 待核对 | 待核对 | 待核对 | E |
 
