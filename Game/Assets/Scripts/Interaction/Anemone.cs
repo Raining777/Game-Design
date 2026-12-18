@@ -33,6 +33,9 @@ public class Anemone : LightReceiver
 
     public int EscapePressesNeeded => escapePresses;
     public int EscapePressesSoFar => escapeCount;
+    public Rigidbody2D HeldPlayer => grabbed;
+    public bool IsCalmed => Calm;
+    public float Reach => tentacleVisual == null ? 0f : Mathf.InverseLerp(.2f * fullTentacleScale.y, fullTentacleScale.y, tentacleVisual.localScale.y);
 
     private readonly List<Collider2D> hits = new List<Collider2D>();
     private ContactFilter2D everything;
@@ -61,9 +64,10 @@ public class Anemone : LightReceiver
             // The original four-unit box extended far past the tips on both sides.
             if (tentacleZone is BoxCollider2D box && tentacleSprites.Length > 1)
             {
+                bool painted = GetComponentInChildren<AnemoneMotion>() != null;
                 var bounds = tentacleSprites[1].bounds;
                 foreach (var tip in tentacleSprites)
-                    if (tip.transform != tentacleVisual && tip.enabled) bounds.Encapsulate(tip.bounds);
+                    if (tip.transform != tentacleVisual && (tip.enabled || painted)) bounds.Encapsulate(tip.bounds);
                 Vector2 lo = box.transform.InverseTransformPoint(bounds.min);
                 Vector2 hi = box.transform.InverseTransformPoint(bounds.max);
                 box.offset = (lo+hi)*.5f;
