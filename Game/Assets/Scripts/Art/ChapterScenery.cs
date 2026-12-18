@@ -18,6 +18,12 @@ namespace PassingLight
         readonly List<Transform> leafStreams = new List<Transform>();
         Sprite glow, ring;
         float elapsed;
+        // Level 1: E's ground art that sits over the cave/tunnel/shaft. Seen from outside the
+        // underground reads as solid ground; it fades away while the player is inside a DarkCave.
+        readonly List<SpriteRenderer> caveFill = new List<SpriteRenderer>();
+        readonly List<BoxCollider2D> caveZones = new List<BoxCollider2D>();
+        Collider2D hero;
+        float caveFillAlpha = 1;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Register()
@@ -101,6 +107,15 @@ namespace PassingLight
                 var shade = Tint("071221","486778");
                 foreach (var key in new[]{"Cave Back","Cave Far","Cave Mid","Cave Front"})
                     distanceLayers.Add(Place(Art(key), Vector2.zero, 1, 1, -2, shade));
+                // Centres/sizes match where these pixels sat in Terrain_Level01_04/05 (PPU 87.5).
+                var fill04 = Resources.Load<Sprite>("WorldArt/Level01_CaveFill_04");
+                var fill05 = Resources.Load<Sprite>("WorldArt/Level01_CaveFill_05");
+                if (fill04) caveFill.Add(Place(fill04, new Vector2(74.5257f,-5.6286f), 18.0571f, 6.6629f, 5));
+                if (fill05) caveFill.Add(Place(fill05, new Vector2(93.76f,-2.7943f), 20.4571f, 16.4f, 5));
+                foreach (var cave in FindObjectsOfType<DarkCave>())
+                    if (cave.TryGetComponent<BoxCollider2D>(out var zone)) caveZones.Add(zone);
+                var player = GameObject.FindWithTag("Player");
+                if (player) hero = player.GetComponent<Collider2D>();
             }
             if (chapter == 3)
                 distanceLayers.Add(Place(Art("forest-background"),Vector2.zero,1,1,-20,Tint("11172f","577e82")));
@@ -125,24 +140,7 @@ namespace PassingLight
                 }
                 if(s.sprite.name!="Square") continue;
                 string n = s.name.Split(' ')[0];
-                if (chapter==1 && n=="Rope")
-                {
-                    var chime=s.GetComponentInParent<WindChime>();
-                    if(chime && chime.name=="Willow")
-                    {
-                        // Leaves share the existing sway and stretch of the willow.
-                        for(int k=0;k<8;k++)
-                        {
-                            var foliage=Place(Art("Branch2_Grad_1"),Vector2.zero,1,1,1);
-                            foliage.transform.SetParent(s.transform,false);
-                            foliage.transform.localPosition=new Vector3((k%2==0?1:-1)*.86f,.46f-k*.125f,0);
-                            foliage.transform.localScale=new Vector3(3.7f,.18f,1);
-                            foliage.flipY=true;
-                            foliage.flipX=k%2!=0;
-                            foliage.color=Ink(k%2==0?"a5d954":"c5ec78");
-                        }
-                    }
-                }
+                // Level 1 willow now shows as a long wind chime (bells on, no leaves): see Level01.unity.
                 if (n == "Spawn" || n == "Seed" || n.StartsWith("TunnelBackground") || n == "Cave_Backdrop")
                     { s.forceRenderingOff = true; continue; }
                 if (chapter == 1 && (n.StartsWith("Cave_") || n.StartsWith("Shaft_Ledge") ||
@@ -277,6 +275,18 @@ namespace PassingLight
         void LateUpdate()
         {
             if (!lens) return;
+            if (caveFill.Count > 0 && hero)
+            {
+                Vector3 p = hero.bounds.center;
+                bool inside = false;
+                foreach (var zone in caveZones)
+                {
+                    var b = zone.bounds; p.z = b.center.z;
+                    if (b.Contains(p)) { inside = true; break; }
+                }
+                caveFillAlpha = Mathf.MoveTowards(caveFillAlpha, inside ? 0 : 1, 3 * Time.deltaTime);
+                foreach (var s in caveFill) s.color = new Color(1, 1, 1, caveFillAlpha);
+            }
             foreach (var stream in leafStreams)
             {
                 if(!stream) continue;
@@ -294,7 +304,9 @@ namespace PassingLight
             {
                 var s=distanceLayers[i];
                 bool cave=chapter==1;
-                float alpha=cave?Mathf.SmoothStep(0,1,Mathf.InverseLerp(-1,-6,cameraPos.y)*Mathf.InverseLerp(59,69,cameraPos.x)):1;
+                // Level 1: cave fully opaque once the camera is inside it (camera sits +3,+1.5 from the player).
+                // The short x ramp 67.5..69 keeps pit 2 (sealed at x 65) on the forest side, so no forest shows through the cave.
+                float alpha=cave?Mathf.SmoothStep(0,1,Mathf.InverseLerp(-.5f,-3,cameraPos.y)*Mathf.InverseLerp(67.5f,69,cameraPos.x)):1;
                 s.color=new Color(1,1,1,alpha);
                 float panX=cave?Mathf.InverseLerp(63,110,cameraPos.x):Mathf.InverseLerp(-52,7,cameraPos.x);
                 float panY=cave?Mathf.InverseLerp(-17,0,cameraPos.y):Mathf.InverseLerp(0,29,cameraPos.y);
