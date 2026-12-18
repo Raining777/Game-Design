@@ -51,7 +51,7 @@ public class DryLeaf : LightReceiver
     private void OnCollisionStay2D(Collision2D collision)
     {
         if (state != State.Resting || IsAwake || !collision.collider.CompareTag("Player")) return;
-        bool onTop = collision.collider.bounds.min.y >= leafCollider.bounds.max.y - 0.1f;
+        bool onTop = LandingContact.FromAbove(collision);
         if (!onTop) return;
         state = State.Trembling;
         timer = crumbleDelay;

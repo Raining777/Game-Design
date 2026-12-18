@@ -55,7 +55,21 @@ public class Anemone : LightReceiver
             fullTentacleScale = tentacleVisual.localScale;
             tentacleSprites = tentacleVisual.GetComponentsInChildren<SpriteRenderer>(true); // Every tentacle under Tentacles
         }
-        if (tentacleZone != null) tentacleZone.isTrigger = true;
+        if (tentacleZone != null)
+        {
+            tentacleZone.isTrigger = true;
+            // The original four-unit box extended far past the tips on both sides.
+            if (tentacleZone is BoxCollider2D box && tentacleSprites.Length > 1)
+            {
+                var bounds = tentacleSprites[1].bounds;
+                foreach (var tip in tentacleSprites)
+                    if (tip.transform != tentacleVisual && tip.enabled) bounds.Encapsulate(tip.bounds);
+                Vector2 lo = box.transform.InverseTransformPoint(bounds.min);
+                Vector2 hi = box.transform.InverseTransformPoint(bounds.max);
+                box.offset = (lo+hi)*.5f;
+                box.size = new Vector2(Mathf.Abs(hi.x-lo.x), Mathf.Abs(hi.y-lo.y));
+            }
+        }
         cycleTimer = outTime;
         base.Awake();
     }

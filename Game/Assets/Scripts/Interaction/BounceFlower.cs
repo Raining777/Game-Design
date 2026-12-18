@@ -26,16 +26,42 @@ public class BounceFlower : LightReceiver
     private Collider2D flowerCollider;
     private Transform player;  // Remembered from the last touch
     private float sleepTimer;
+    private Transform petals;
 
     protected override void Awake()
     {
         flowerCollider = GetComponent<Collider2D>();
+        // The soft outer skirt is decorative. Match the load-bearing part of the cap.
+        if (this is Jellyfish) LandingContact.Width(flowerCollider, 2.12f);
+        else
+        {
+            var art = transform.Find("BounceFlowerVisual");
+            if (art)
+            {
+                LandingContact.Width(flowerCollider, 1.32f);
+                // The six authored frames pivot at the stem, with the open cup right of centre.
+                petals = new GameObject("Petal alignment").transform;
+                petals.SetParent(art.parent, false);
+                petals.localPosition = art.localPosition;
+                art.SetParent(petals, false);
+                art.localPosition = Vector3.zero;
+                petals.localScale = new Vector3(.84f, .67f, 1f);
+                petals.position += Vector3.left * .19f;
+            }
+        }
         base.Awake(); // Must call the base Awake so the starting state is set
     }
 
     protected override void Update()
     {
         base.Update(); // Colour fade and pop animation from LightReceiver
+
+        if (petals)
+        {
+            var scale = petals.localScale;
+            scale.y = Mathf.MoveTowards(scale.y, IsAwake ? .47f : .67f, Time.deltaTime);
+            petals.localScale = scale;
+        }
 
         if (!wakeOnTouch || AlwaysAwake || !IsAwake || player == null) return;
 
@@ -54,7 +80,14 @@ public class BounceFlower : LightReceiver
         }
     }
 
-    private void OnCollisionEnter2D(Collision2D collision)
+    private Rigidbody2D launched;
+
+    protected void OnCollisionExit2D(Collision2D collision)
+    {
+        if (collision.rigidbody == launched) launched = null;
+    }
+
+    protected void OnCollisionEnter2D(Collision2D collision)
     {
         if (!collision.collider.CompareTag("Player")) return; // Only the player
 
@@ -65,15 +98,25 @@ public class BounceFlower : LightReceiver
             WakeWithoutLight(); // Lights up the moment the player touches it
         }
 
-        if (!IsAwake) return; // Light-mode flower that is asleep
+        TryBounce(collision);
+    }
+
+    // A glancing side contact can become a landing without a second Enter callback.
+    protected void OnCollisionStay2D(Collision2D collision)
+    {
+        if (collision.collider.CompareTag("Player")) TryBounce(collision);
+    }
+
+    private void TryBounce(Collision2D collision)
+    {
+        if (!IsAwake || !LandingContact.FromAbove(collision)) return;
 
         Rigidbody2D playerBody = collision.rigidbody;
-        if (playerBody == null) return;
-
-        // Only counts as landing from above if the player's feet are near the top of the flower
-        bool fromAbove = collision.collider.bounds.min.y >= flowerCollider.bounds.max.y - 0.1f;
-        if (!fromAbove) return;
-
+        if (!playerBody) return;
+        // MovePosition can leave an upward velocity on the rider after the solver runs.
+        // Fire once per landing, including when a side contact slides onto the cap.
+        if (launched == playerBody) return;
+        launched = playerBody;
         playerBody.velocity = new Vector2(playerBody.velocity.x, bounceVelocity);
         PunchVisual(bounceSquash, squashDuration);
         SetAnimatorTrigger(AnimatorParams.Bounce);
@@ -92,6 +135,7 @@ public class BounceFlower : LightReceiver
     // Return to checkpoint: forget any contact
     protected override void OnReset()
     {
+        launched = null;
         player = null;
         sleepTimer = 0f;
     }

@@ -25,6 +25,7 @@ public class Crab : LightReceiver
 
         crabCollider = GetComponent<Collider2D>();
         // No friction, so the only sideways push on riders is the one this script applies
+        LandingContact.Width(crabCollider, 2.12f);
         crabCollider.sharedMaterial = new PhysicsMaterial2D("CrabNoFriction") { friction = 0f };
 
         startPoint = transform.position;
@@ -55,12 +56,15 @@ public class Crab : LightReceiver
     }
 
     // Keep track of what is standing on top of the crab
-    private void OnCollisionStay2D(Collision2D collision)
+    private void OnCollisionEnter2D(Collision2D collision) => TrackRider(collision);
+    private void OnCollisionStay2D(Collision2D collision) => TrackRider(collision);
+
+    private void TrackRider(Collision2D collision)
     {
         Rigidbody2D other = collision.rigidbody;
         if (other == null || other.bodyType != RigidbodyType2D.Dynamic) return;
 
-        bool onTop = collision.collider.bounds.min.y >= crabCollider.bounds.max.y - 0.1f;
+        bool onTop = LandingContact.FromAbove(collision);
         if (onTop) riders.Add(other);
         else riders.Remove(other);
     }

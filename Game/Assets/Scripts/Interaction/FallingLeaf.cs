@@ -83,17 +83,16 @@ public class FallingLeaf : MonoBehaviour
         if (left <= 0f) Destroy(gameObject);
     }
 
-    private void OnCollisionStay2D(Collision2D collision)
+    private void OnCollisionEnter2D(Collision2D collision) => TrackRider(collision);
+    private void OnCollisionStay2D(Collision2D collision) => TrackRider(collision);
+
+    private void TrackRider(Collision2D collision)
     {
         Rigidbody2D other = collision.rigidbody;
         if (other == null || !collision.collider.CompareTag("Player")) return;
 
         // Only counts as standing if the player is on top of the leaf
-        bool onTop = false;
-        for (int i = 0; i < collision.contactCount; i++)
-        {
-            if (collision.GetContact(i).normal.y < -0.5f) { onTop = true; break; }
-        }
+        bool onTop = LandingContact.FromAbove(collision);
         if (onTop) riders.Add(other);
         else riders.Remove(other);
     }

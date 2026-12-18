@@ -7,7 +7,7 @@ namespace PassingLight
     /// Optional receiver: the glow is bright gold while that object is awake
     /// and dims to a faint sleep colour when it sleeps, so "awake" reads at a
     /// glance even with placeholder art. Without a receiver it just breathes.
-    /// Replaces the renderer's material with an additive one at runtime.
+    /// Uses the shared feathered orb sprite, including on moving receivers.
     /// </summary>
     [RequireComponent(typeof(SpriteRenderer))]
     public sealed class SoftGlowPulse : MonoBehaviour
@@ -30,11 +30,8 @@ namespace PassingLight
             sprite = GetComponent<SpriteRenderer>();
             color = sprite.color;
 
-            // Additive blending makes it read as light, not paint.
-            if (sprite.sharedMaterial == null || sprite.sharedMaterial.name == "Sprites-Default")
-            {
-                sprite.sharedMaterial = new Material(Shader.Find("Legacy Shaders/Particles/Additive"));
-            }
+            if (sprite.sprite && sprite.sprite.name == "SoftCircle")
+                sprite.sprite = LightOrb.GetSoftSprite();
 
             timeOffset = Random.value * 10f;
             if (receiver != null)
@@ -72,6 +69,12 @@ namespace PassingLight
             }
         }
 
+        private void LateUpdate()
+        {
+            if (followReceiver && receiver)
+                transform.position = WorldFeedback.Anchor(receiver) + Vector3.forward * .1f;
+        }
+
         private void Update()
         {
             if (sprite == null) return;
@@ -90,7 +93,7 @@ namespace PassingLight
 
             float targetAlpha = awake ? awakeAlpha : sleepAlpha;
             float pulse = 1f + Mathf.Sin((Time.time + timeOffset) * pulseSpeed) * pulseAmount;
-            sprite.color = new Color(color.r, color.g, color.b, targetAlpha * pulse);
+            sprite.color = new Color(color.r, color.g, color.b, Mathf.Min(.32f, targetAlpha * pulse));
         }
     }
 }

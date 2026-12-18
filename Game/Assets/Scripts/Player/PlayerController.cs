@@ -29,7 +29,29 @@ public class PlayerController : MonoBehaviour
     float stunTimer;
 
     public bool IsStunned => stunTimer > 0f;
-    void Awake() { rb = GetComponent<Rigidbody2D>(); }
+    readonly ContactPoint2D[] footContacts = new ContactPoint2D[16];
+
+    void Awake()
+    {
+        rb = GetComponent<Rigidbody2D>();
+        rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
+        // Exclude the wing tips, leaving the feet and the authored jump height unchanged.
+        if (TryGetComponent<BoxCollider2D>(out var box) && Mathf.Approximately(box.size.x, 1f))
+            box.size = new Vector2(.82f, box.size.y);
+    }
+
+    public bool HasSupport()
+    {
+        int count = rb.GetContacts(footContacts);
+        for (int i=0; i<count; i++)
+        {
+            var c=footContacts[i];
+            if (c.enabled && c.normal.y > .55f && c.point.y < rb.position.y &&
+                c.collider && (groundLayer.value & (1 << c.collider.gameObject.layer)) != 0)
+                return true;
+        }
+        return false;
+    }
 
     void OnEnable()  { HazardEvents.PlayerStunned += OnStunned; }
     void OnDisable() { HazardEvents.PlayerStunned -= OnStunned; }
@@ -60,7 +82,7 @@ public class PlayerController : MonoBehaviour
             s.x = Mathf.Abs(s.x) * Mathf.Sign(moveInput);
             transform.localScale = s;   // turn left then go left, turn right then go right
         }
-        isGrounded = Physics2D.OverlapCircle(groundCheck.position, groundRadius, groundLayer);
+        isGrounded = HasSupport();
 
         //reset the jump time after fall (not reset when up, aviod jump one more time when start jump)
         if (isGrounded && rb.velocity.y <= 0.1f)

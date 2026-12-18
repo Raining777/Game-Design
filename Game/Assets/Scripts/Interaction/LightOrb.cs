@@ -150,7 +150,7 @@ public class LightOrb : MonoBehaviour
     }
 
     // White dot that fades smoothly to nothing at the edge (no hard outline)
-    private static Sprite GetSoftSprite()
+    internal static Sprite GetSoftSprite()
     {
         if (softSprite != null) return softSprite;
 

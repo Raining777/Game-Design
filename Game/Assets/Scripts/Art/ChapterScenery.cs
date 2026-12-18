@@ -108,6 +108,9 @@ namespace PassingLight
             foreach (var s in originals)
             {
                 if (!s.enabled || !s.sprite || s.gameObject.scene != gameObject.scene) continue;
+                // Legacy glow textures have non-zero edge alpha. Only soften decorative lights,
+                // never the darkness mask or the eel's gameplay warning.
+                if (s.sprite == glow || s.GetComponent<SeedBeamFx>()) s.sharedMaterial = haze;
                 if (sea && s.name=="Body" && s.sprite.name=="Capsule" && s.GetComponentInParent<Eel>())
                 {
                     s.forceRenderingOff = true;
@@ -263,7 +266,7 @@ namespace PassingLight
             if (zone.TryGetComponent<SpriteRenderer>(out var s) && s.sprite && s.sprite.name=="Square")
                 s.forceRenderingOff=true;
             Bounds b=zone.GetComponent<Collider2D>().bounds;
-            Place(glow,b.center,b.size.x*1.3f,b.size.y*1.35f,-1).color=Ink("70ffff59");
+            Place(glow,b.center,b.size.x*1.08f,b.size.y*1.08f,-1).color=Ink("70ffff46");
             for(int i=0;i<28;i++)
             {
                 Sprite particle=left ? glow : chapter==3 ? Art("leaf_texture") : ring;
@@ -319,9 +322,9 @@ namespace PassingLight
                 var p=d.left?new Vector2(1-t,across):new Vector2(across,t);
                 d.sprite.transform.position=area.min+Vector3.Scale(area.size,p);
                 float size=(air ? .115f : .215f)*(1+i%4*.32f);
-                d.sprite.transform.localScale=d.left?new Vector3(size*3.1f,.08f,1):Vector3.one*size;
+                d.sprite.transform.localScale=d.left?new Vector3(size*2.25f,.065f,1):Vector3.one*size;
                 Color tint=d.color;
-                tint.a=Mathf.Sin(t*Mathf.PI)*(air ? .44f : .86f);
+                tint.a=Mathf.Sin(t*Mathf.PI)*(air ? .31f : .73f);
                 d.sprite.color=tint;
             }
         }
