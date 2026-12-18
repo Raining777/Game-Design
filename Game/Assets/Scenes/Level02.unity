@@ -23447,7 +23447,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 789136700849106660, guid: e1e831e51436c084d89a3b8b811fad07, type: 3}
       propertyPath: strength
-      value: 1.2
+      value: 0.5
       objectReference: {fileID: 0}
     - target: {fileID: 4513883288845565699, guid: e1e831e51436c084d89a3b8b811fad07, type: 3}
       propertyPath: m_Name
@@ -26744,7 +26744,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 319462551425847864, guid: a025f28b8b7e13e488e99891cfc04b9e, type: 3}
       propertyPath: m_Name
-      value: Eel_Reef (over reef 2, swims left/right; wait for the shock)
+      value: Eel_Reef (over reef 2, 89.5..93.5, swims left/right; wait for the shock)
       objectReference: {fileID: 0}
     - target: {fileID: 5759785760332483202, guid: a025f28b8b7e13e488e99891cfc04b9e, type: 3}
       propertyPath: speed
@@ -26768,7 +26768,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6277718561541469864, guid: a025f28b8b7e13e488e99891cfc04b9e, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 90.5
+      value: 89.5
       objectReference: {fileID: 0}
     - target: {fileID: 6277718561541469864, guid: a025f28b8b7e13e488e99891cfc04b9e, type: 3}
       propertyPath: m_LocalPosition.y
