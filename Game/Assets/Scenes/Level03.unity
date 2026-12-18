@@ -16251,7 +16251,7 @@ GameObject:
   - component: {fileID: 1662233540}
   - component: {fileID: 1662233539}
   m_Layer: 3
-  m_Name: Trunk_WallLeft (y 3..9.6; hole at y 0..3 = root hall, opening y 9.6..12.8 = high branch)
+  m_Name: Trunk_WallLeft (y -3..9.6, sealed; only way in is the bark door at the high branch)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -16266,8 +16266,8 @@ Transform:
   m_GameObject: {fileID: 1662233537}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -8.5, y: 6.3, z: 0}
-  m_LocalScale: {x: 1, y: 6.6, z: 1}
+  m_LocalPosition: {x: -8.5, y: 3.3, z: 0}
+  m_LocalScale: {x: 1, y: 12.6, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 650485013}
