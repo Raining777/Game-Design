@@ -40741,6 +40741,18 @@ PrefabInstance:
       propertyPath: m_Name
       value: Willow
       objectReference: {fileID: 0}
+    - target: {fileID: 8369621523892951268, guid: 9e5aa866cc2a3304894aaafe18a3ea60, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 121061511769787002, guid: 9e5aa866cc2a3304894aaafe18a3ea60, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -3.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 4620599962233080736, guid: 9e5aa866cc2a3304894aaafe18a3ea60, type: 3}
+      propertyPath: m_Enabled
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 6922689882878537564, guid: 9e5aa866cc2a3304894aaafe18a3ea60, type: 3}
       propertyPath: m_LocalPosition.x
       value: 60.8

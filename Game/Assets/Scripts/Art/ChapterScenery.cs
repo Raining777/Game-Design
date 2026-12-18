@@ -125,24 +125,7 @@ namespace PassingLight
                 }
                 if(s.sprite.name!="Square") continue;
                 string n = s.name.Split(' ')[0];
-                if (chapter==1 && n=="Rope")
-                {
-                    var chime=s.GetComponentInParent<WindChime>();
-                    if(chime && chime.name=="Willow")
-                    {
-                        // Leaves share the existing sway and stretch of the willow.
-                        for(int k=0;k<8;k++)
-                        {
-                            var foliage=Place(Art("Branch2_Grad_1"),Vector2.zero,1,1,1);
-                            foliage.transform.SetParent(s.transform,false);
-                            foliage.transform.localPosition=new Vector3((k%2==0?1:-1)*.86f,.46f-k*.125f,0);
-                            foliage.transform.localScale=new Vector3(3.7f,.18f,1);
-                            foliage.flipY=true;
-                            foliage.flipX=k%2!=0;
-                            foliage.color=Ink(k%2==0?"a5d954":"c5ec78");
-                        }
-                    }
-                }
+                // Level 1 willow now shows as a long wind chime (bells on, no leaves): see Level01.unity.
                 if (n == "Spawn" || n == "Seed" || n.StartsWith("TunnelBackground") || n == "Cave_Backdrop")
                     { s.forceRenderingOff = true; continue; }
                 if (chapter == 1 && (n.StartsWith("Cave_") || n.StartsWith("Shaft_Ledge") ||
