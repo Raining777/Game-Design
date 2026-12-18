@@ -23447,7 +23447,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 789136700849106660, guid: e1e831e51436c084d89a3b8b811fad07, type: 3}
       propertyPath: strength
-      value: 0.5
+      value: 0.3
       objectReference: {fileID: 0}
     - target: {fileID: 4513883288845565699, guid: e1e831e51436c084d89a3b8b811fad07, type: 3}
       propertyPath: m_Name
@@ -23455,7 +23455,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5130716472435086470, guid: e1e831e51436c084d89a3b8b811fad07, type: 3}
       propertyPath: m_LocalScale.x
-      value: 5
+      value: 2.5
       objectReference: {fileID: 0}
     - target: {fileID: 5130716472435086470, guid: e1e831e51436c084d89a3b8b811fad07, type: 3}
       propertyPath: m_LocalScale.y
@@ -23463,7 +23463,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5130716472435086470, guid: e1e831e51436c084d89a3b8b811fad07, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 97.5
+      value: 96.25
       objectReference: {fileID: 0}
     - target: {fileID: 5130716472435086470, guid: e1e831e51436c084d89a3b8b811fad07, type: 3}
       propertyPath: m_LocalPosition.y
@@ -23523,7 +23523,7 @@ GameObject:
   - component: {fileID: 1294086785}
   - component: {fileID: 1294086784}
   m_Layer: 3
-  m_Name: ClamReef (top 16.5, pearl clam on top)
+  m_Name: ClamReef (97.5..113, top 16.5, pearl clam on top)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -23538,8 +23538,8 @@ Transform:
   m_GameObject: {fileID: 1294086782}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 106.5, y: 0, z: 0}
-  m_LocalScale: {x: 13, y: 33, z: 1}
+  m_LocalPosition: {x: 105.25, y: 0, z: 0}
+  m_LocalScale: {x: 15.5, y: 33, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 840870397}
