@@ -24253,7 +24253,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7516188163061518139, guid: ba0c7ab368951f84297b2f2e53fc18ce, type: 3}
       propertyPath: m_Name
-      value: BendingBranch_P8 (stand still to bend it, jump to launch up to P9)
+      value: BendingBranch_P8 (stand still on the outer half until it bends, then jump; launchBoost 12 so it clears P9)
       objectReference: {fileID: 0}
     - target: {fileID: 9138319069297487857, guid: ba0c7ab368951f84297b2f2e53fc18ce, type: 3}
       propertyPath: m_LocalPosition.x
@@ -24262,6 +24262,10 @@ PrefabInstance:
     - target: {fileID: 9138319069297487857, guid: ba0c7ab368951f84297b2f2e53fc18ce, type: 3}
       propertyPath: m_LocalPosition.y
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4843718474173969020, guid: ba0c7ab368951f84297b2f2e53fc18ce, type: 3}
+      propertyPath: launchBoost
+      value: 12
       objectReference: {fileID: 0}
     m_RemovedComponents:
     - {fileID: 4843718474173969020, guid: ba0c7ab368951f84297b2f2e53fc18ce, type: 3}
