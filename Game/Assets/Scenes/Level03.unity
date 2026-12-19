@@ -23704,7 +23704,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1604232068325111586, guid: 1f49bc33191ff5e4ca2dd8d1a7a4bc67, type: 3}
       propertyPath: m_Name
-      value: DryLeaf_Stair_1 (crumbles; P5 -> P7)
+      value: DryLeaf_Stair_1 (crumbles after 1 s; P5 -> P7, zigzag right of P7)
       objectReference: {fileID: 0}
     - target: {fileID: 6105222097740730740, guid: 1f49bc33191ff5e4ca2dd8d1a7a4bc67, type: 3}
       propertyPath: m_Size.x
@@ -23716,7 +23716,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7811319076423253873, guid: 1f49bc33191ff5e4ca2dd8d1a7a4bc67, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 1.5
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 7811319076423253873, guid: 1f49bc33191ff5e4ca2dd8d1a7a4bc67, type: 3}
       propertyPath: m_LocalPosition.y
@@ -23754,6 +23754,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 9045770754571807588, guid: 1f49bc33191ff5e4ca2dd8d1a7a4bc67, type: 3}
+      propertyPath: crumbleDelay
+      value: 1
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -23769,7 +23773,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1604232068325111586, guid: 1f49bc33191ff5e4ca2dd8d1a7a4bc67, type: 3}
       propertyPath: m_Name
-      value: DryLeaf_Stair_2 (crumbles; P5 -> P7)
+      value: DryLeaf_Stair_2 (crumbles after 1 s; P5 -> P7, zigzag right of P7)
       objectReference: {fileID: 0}
     - target: {fileID: 6105222097740730740, guid: 1f49bc33191ff5e4ca2dd8d1a7a4bc67, type: 3}
       propertyPath: m_Size.x
@@ -23781,7 +23785,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7811319076423253873, guid: 1f49bc33191ff5e4ca2dd8d1a7a4bc67, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -3.0
+      value: 6
       objectReference: {fileID: 0}
     - target: {fileID: 7811319076423253873, guid: 1f49bc33191ff5e4ca2dd8d1a7a4bc67, type: 3}
       propertyPath: m_LocalPosition.y
@@ -23819,6 +23823,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 9045770754571807588, guid: 1f49bc33191ff5e4ca2dd8d1a7a4bc67, type: 3}
+      propertyPath: crumbleDelay
+      value: 1
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -23834,7 +23842,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1604232068325111586, guid: 1f49bc33191ff5e4ca2dd8d1a7a4bc67, type: 3}
       propertyPath: m_Name
-      value: DryLeaf_Stair_3 (crumbles; P5 -> P7)
+      value: DryLeaf_Stair_3 (crumbles after 1 s; P5 -> P7, zigzag right of P7)
       objectReference: {fileID: 0}
     - target: {fileID: 6105222097740730740, guid: 1f49bc33191ff5e4ca2dd8d1a7a4bc67, type: 3}
       propertyPath: m_Size.x
@@ -23846,7 +23854,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7811319076423253873, guid: 1f49bc33191ff5e4ca2dd8d1a7a4bc67, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -7.0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7811319076423253873, guid: 1f49bc33191ff5e4ca2dd8d1a7a4bc67, type: 3}
       propertyPath: m_LocalPosition.y
@@ -23883,6 +23891,10 @@ PrefabInstance:
     - target: {fileID: 7811319076423253873, guid: 1f49bc33191ff5e4ca2dd8d1a7a4bc67, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9045770754571807588, guid: 1f49bc33191ff5e4ca2dd8d1a7a4bc67, type: 3}
+      propertyPath: crumbleDelay
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
