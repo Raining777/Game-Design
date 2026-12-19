@@ -53522,4 +53522,8 @@ MonoBehaviour:
   bendTime: 1.2
   stiffness: 60
   damping: 5
-  launchBoost: 12
+  launchBoost: 8
+  launchSpeed: 19
+  minLaunchBend: 0.4
+  reachForFullBend: 0.4
+  standGrace: 0.15
