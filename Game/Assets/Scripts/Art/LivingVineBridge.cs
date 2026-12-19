@@ -92,11 +92,10 @@ public sealed class LivingVineBridge : MonoBehaviour
         float p = progress;
         float open = Ease(0, .23f, p);
         float front = p * (span + RightOverlap);
-        float pulse = Mathf.Sin(Mathf.PI * open);
-        bud.transform.localPosition = basePosition + new Vector3(.26f * open, -.14f * open, 0);
-        bud.transform.localRotation = Quaternion.Euler(0, 0, -42 * open);
-        bud.transform.localScale = Vector3.one * (1 + .12f * pulse - .56f * open);
-        bud.color = Color.Lerp(new Color(.78f,.86f,.71f), Color.white, Ease(0,.09f,p));
+        // Keep the root planted while the deck grows under the resting shoot.
+        bud.transform.localRotation = Quaternion.Euler(0, 0, -10f * open);
+        bud.transform.localScale = Vector3.one * (1f - .16f * open);
+        bud.color = new Color(1f, 1f, 1f, 1f - Ease(.07f, .21f, p));
 
         // Keep the trigger at full range. Never let the player stand on empty air ahead of the shoot.
         float cover = p == 0 ? 1 : Mathf.Clamp(front / span, .001f, 1);
