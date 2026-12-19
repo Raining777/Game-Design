@@ -52,7 +52,7 @@ public class FireflyMotion : MonoBehaviour
         }
         else
         {
-            bool grounded = Physics2D.OverlapCircle(player.groundCheck.position, player.groundRadius, player.groundLayer);
+            bool grounded = player.HasSupport();
             if (hanging || vy > .4f || (!grounded && vy < -.1f))
             {
                 if (vy > 0 && lastVy <= 0) pose = null;

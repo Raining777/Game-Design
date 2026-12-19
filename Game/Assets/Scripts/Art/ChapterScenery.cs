@@ -11,19 +11,22 @@ namespace PassingLight
         readonly Dictionary<string, Sprite> pieces = new Dictionary<string, Sprite>();
         readonly List<Material> palettes = new List<Material>();
         readonly List<SpriteRenderer> distanceLayers = new List<SpriteRenderer>();
+        readonly List<SpriteRenderer> shoal = new List<SpriteRenderer>();
         readonly List<Drift> drifts = new List<Drift>();
         Camera lens;
         int chapter;
-        Material stone, moss, wood, haze;
+        Material stone, moss, wood, haze, turf, grotto;
         readonly List<Transform> leafStreams = new List<Transform>();
         Sprite glow, ring;
         float elapsed;
         // Level 1: E's ground art that sits over the cave/tunnel/shaft. Seen from outside the
-        // underground reads as solid ground; it fades away while the player is inside a DarkCave.
+        // underground reads as solid ground; swap the entire background when the hero enters either cave volume.
         readonly List<SpriteRenderer> caveFill = new List<SpriteRenderer>();
         readonly List<BoxCollider2D> caveZones = new List<BoxCollider2D>();
         Collider2D hero;
-        float caveFillAlpha = 1;
+        bool underground;
+        readonly List<SpriteRenderer> forest = new List<SpriteRenderer>();
+        readonly List<SpriteRenderer> caveWalls = new List<SpriteRenderer>();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Register()
@@ -104,25 +107,112 @@ namespace PassingLight
             var originals = FindObjectsOfType<SpriteRenderer>();
             if (chapter == 1)
             {
+                turf = Ground("1a322b", "b1cb56");
+                grotto = Ground("101928", "669198");
                 var shade = Tint("071221","486778");
+                var back = Tint("071221","486778");
+                back.SetFloat("_Opaque", 1);
                 foreach (var key in new[]{"Cave Back","Cave Far","Cave Mid","Cave Front"})
-                    distanceLayers.Add(Place(Art(key), Vector2.zero, 1, 1, -2, shade));
+                    distanceLayers.Add(Place(Art(key), Vector2.zero, 1, 1, -2, key == "Cave Back" ? back : shade));
                 // Centres/sizes match where these pixels sat in Terrain_Level01_04/05 (PPU 87.5).
                 var fill04 = Resources.Load<Sprite>("WorldArt/Level01_CaveFill_04");
                 var fill05 = Resources.Load<Sprite>("WorldArt/Level01_CaveFill_05");
                 if (fill04) caveFill.Add(Place(fill04, new Vector2(74.5257f,-5.6286f), 18.0571f, 6.6629f, 5));
                 if (fill05) caveFill.Add(Place(fill05, new Vector2(93.76f,-2.7943f), 20.4571f, 16.4f, 5));
+                foreach (var patch in caveFill) patch.sharedMaterial = turf;
+                // The old tree sprites include the ledge itself. Replace both pieces together.
+                foreach (var ledge in FindObjectsOfType<BoxCollider2D>())
+                {
+                    if (!ledge.name.StartsWith("HighLedge_Seed")) continue;
+                    var b = ledge.bounds;
+                    var tree = Place(Art(ledge.name.StartsWith("HighLedge_Seed2") ? "Object_16" : "Object_18"),
+                        new Vector2(b.center.x + 1.4f, 6.7f), 14, 16, -2, Tint("192e30","9eb962"));
+                    forest.Add(tree);
+                    var old = ledge.GetComponent<SpriteRenderer>();
+                    if (old) old.forceRenderingOff = true;
+                    int first = transform.childCount;
+                    Surface(b, false, false);
+                    for (int i=first;i<transform.childCount;i++) forest.Add(transform.GetChild(i).GetComponent<SpriteRenderer>());
+                }
                 foreach (var cave in FindObjectsOfType<DarkCave>())
                     if (cave.TryGetComponent<BoxCollider2D>(out var zone)) caveZones.Add(zone);
                 var player = GameObject.FindWithTag("Player");
                 if (player) hero = player.GetComponent<Collider2D>();
             }
             if (chapter == 3)
-                distanceLayers.Add(Place(Art("forest-background"),Vector2.zero,1,1,-20,Tint("11172f","577e82")));
+                distanceLayers.Add(Place(Art("Sequoia"),Vector2.zero,1,1,-20,Wash("101a2e","756a57",.12f)));
 
+            Material reef = null;
+            if (sea)
+            {
+                reef = Ground("09304c","76c4bd");
+                var shore = Resources.Load<Texture2D>("Grove/Shore");
+                reef.SetTexture("_Ground", shore);
+                // Preserve the authored ramp function and platform coordinates.
+                foreach (var floor in FindObjectsOfType<MeshRenderer>())
+                {
+                    if (!floor.sharedMaterial || floor.sharedMaterial.shader.name != "Passing Light/Seabed Pebbles") continue;
+                    var props = new MaterialPropertyBlock();
+                    floor.GetPropertyBlock(props);
+                    props.SetTexture("_MainTex", shore);
+                    props.SetColor("_Tint", new Color(.76f, 1.64f, 2.06f, 1f));
+                    floor.SetPropertyBlock(props);
+                }
+            }
+            Material silk = null;
+            if (chapter == 3)
+            {
+                silk = Tint("a9bcca","ffffff");
+                silk.SetFloat("_Silk",1);
+            }
             foreach (var s in originals)
             {
                 if (!s.enabled || !s.sprite || s.gameObject.scene != gameObject.scene) continue;
+                if (chapter == 1)
+                {
+                    if (s.name == "BG_Level01_Forest")
+                    {
+                        s.sprite = Art("Glade");
+                        s.sharedMaterial = Wash("17363b", "b1d9a0", .42f);
+                        forest.Add(s);
+                    }
+                    if (s.name.StartsWith("Tree_Level01_")) s.forceRenderingOff = true;
+                    if (s.name.StartsWith("Terrain_Level01_"))
+                    {
+                        s.sharedMaterial = turf;
+                        caveWalls.Add(s);
+                    }
+                }
+                if (sea && s.name.StartsWith("BG_Level02_CoralWash"))
+                {
+                    s.sprite = Art("Reef");
+                    s.sharedMaterial = Wash("113952","3199a9",.14f);
+                }
+                if (sea && s.sprite.name == "CrabReef_Moss_v1") s.sharedMaterial = reef;
+                if (sea && s.name == "CoralWash Art" && s.sortingOrder == -4 &&
+                    s.GetComponentInParent<Jellyfish>() == null && s.sprite.name.StartsWith("Jelly_"))
+                {
+                    // Only non-interactive background silhouettes. Real bounce caps stay unmistakable.
+                    var b = s.bounds;
+                    var fish = Place(Art("fish_blue"), b.center, b.size.x*.62f, b.size.x*.56f, -4, moss);
+                    fish.color = Ink("b8f5ff95");
+                    fish.flipX = b.center.x % 5 > 2;
+                    var pivot = new GameObject("Reef shoal").transform;
+                    pivot.SetParent(transform, false);
+                    pivot.position = b.center;
+                    fish.transform.SetParent(pivot, true);
+                    shoal.Add(fish);
+                    s.forceRenderingOff = true;
+                }
+                if (sea && s.name=="SeaweedDecorAnimated")
+                {
+                    // Leave the interactive Seaweed and its animator alone.
+                    var b = s.bounds;
+                    var plant = Place(Art(s.transform.position.x % 2 < 1 ? "background_seaweed_b" : "background_seaweed_e"),
+                        b.center, b.size.x, b.size.y, s.sortingOrder, moss);
+                    plant.flipX = s.flipX;
+                    s.forceRenderingOff = true;
+                }
                 // Legacy glow textures have non-zero edge alpha. Only soften decorative lights,
                 // never the darkness mask or the eel's gameplay warning.
                 if (s.sprite == glow || s.GetComponent<SeedBeamFx>()) s.sharedMaterial = haze;
@@ -150,9 +240,12 @@ namespace PassingLight
                     Terrain(s);
                 if (chapter == 3)
                 {
+                    // Preserve the original white / gold puzzle cues and exact strand extents.
+                    if (n.StartsWith("Silk_Row") || n.StartsWith("BreakableSilk_") || n.StartsWith("WebSilk_"))
+                        s.sharedMaterial = silk;
                     if (n.StartsWith("Forest_") || n.StartsWith("Trunk_") || n.StartsWith("RootHall_") ||
                         n == "FallenLog" || n == "HighBranch" || n == "SapPit_Floor" ||
-                        (n.Length == 2 && n[0] == 'P' && char.IsDigit(n[1]))) Terrain(s);
+                        (n.Length >= 2 && n[0] == 'P' && char.IsDigit(n[1]) && (n.Length == 2 || n[2] == ' '))) Terrain(s);
                     if (n == "Branch" || n == "Stem" || (n == "Platform" && s.GetComponentInParent<GrowingRoot>()))
                     {
                         s.sprite = Art("bark_willow");
@@ -195,11 +288,26 @@ namespace PassingLight
                     new Bounds(), i, false, sea ? Ink("bbffff") : Ink("ffe998")));
         }
 
+        Material Wash(string dark, string light, float saturation)
+        {
+            var material = Tint(dark, light);
+            material.SetFloat("_Wash", saturation);
+            return material;
+        }
+
+        Material Ground(string dark, string light)
+        {
+            var material = Tint(dark, light);
+            material.SetTexture("_Ground", Art("GrassPath").texture);
+            material.SetFloat("_UseGround", 1);
+            return material;
+        }
+
         void Terrain(SpriteRenderer source)
         {
             Bounds b = source.bounds;
             bool sea = chapter == 2, tree = chapter == 3;
-            float w=b.size.x, h=b.size.y, y=b.max.y;
+            float w=b.size.x, h=b.size.y;
             source.forceRenderingOff = true;
             bool wall = source.name.Contains("Wall") || source.name.Contains("Ceiling");
             if (h > 1.1f || wall)
@@ -222,6 +330,12 @@ namespace PassingLight
                     }
                 return;
             }
+            Surface(b, sea, tree);
+        }
+
+        void Surface(Bounds b, bool sea, bool tree)
+        {
+            float w=b.size.x, h=b.size.y, y=b.max.y;
             float depth = Mathf.Min(1.06f,h+.06f);
             float tip = Mathf.Min(.85f,w*.46f);
             float mid = w-2*tip;
@@ -275,17 +389,28 @@ namespace PassingLight
         void LateUpdate()
         {
             if (!lens) return;
-            if (caveFill.Count > 0 && hero)
+            if (hero)
             {
-                Vector3 p = hero.bounds.center;
+                // The camera trails the hero and looks ahead. Never use it as the entry trigger.
+                var bounds = hero.bounds;
                 bool inside = false;
                 foreach (var zone in caveZones)
                 {
-                    var b = zone.bounds; p.z = b.center.z;
-                    if (b.Contains(p)) { inside = true; break; }
+                    var b = zone.bounds;
+                    if (bounds.center.x >= b.min.x && bounds.center.x <= b.max.x &&
+                        bounds.min.y < b.max.y && bounds.max.y > b.min.y)
+                    {
+                        inside = true;
+                        break;
+                    }
                 }
-                caveFillAlpha = Mathf.MoveTowards(caveFillAlpha, inside ? 0 : 1, 3 * Time.deltaTime);
-                foreach (var s in caveFill) s.color = new Color(1, 1, 1, caveFillAlpha);
+                if (underground != inside)
+                {
+                    underground = inside;
+                    foreach (var fill in caveFill) fill.forceRenderingOff = inside;
+                    foreach (var tree in forest) tree.forceRenderingOff = inside;
+                    foreach (var wall in caveWalls) wall.sharedMaterial = inside ? grotto : turf;
+                }
             }
             foreach (var stream in leafStreams)
             {
@@ -304,16 +429,31 @@ namespace PassingLight
             {
                 var s=distanceLayers[i];
                 bool cave=chapter==1;
-                // Level 1: cave fully opaque once the camera is inside it (camera sits +3,+1.5 from the player).
-                // The short x ramp 67.5..69 keeps pit 2 (sealed at x 65) on the forest side, so no forest shows through the cave.
-                float alpha=cave?Mathf.SmoothStep(0,1,Mathf.InverseLerp(-.5f,-3,cameraPos.y)*Mathf.InverseLerp(67.5f,69,cameraPos.x)):1;
-                s.color=new Color(1,1,1,alpha);
+                s.enabled = !cave || underground;
+                if (!s.enabled) continue;
                 float panX=cave?Mathf.InverseLerp(63,110,cameraPos.x):Mathf.InverseLerp(-52,7,cameraPos.x);
-                float panY=cave?Mathf.InverseLerp(-17,0,cameraPos.y):Mathf.InverseLerp(0,29,cameraPos.y);
+                float panY=cave?Mathf.InverseLerp(-17,0,cameraPos.y):Mathf.InverseLerp(0,62,cameraPos.y);
                 float overscan=.18f+i*.05f;
+                if (!cave)
+                {
+                    // Climb from the roots toward the sunlit canopy without stretching the painting.
+                    float scale = Mathf.Max(width * 1.16f, height * 1.05f / s.sprite.bounds.size.y);
+                    s.transform.localScale = new Vector3(scale, scale, 1);
+                    s.transform.position = new Vector3(cameraPos.x + (.5f-panX)*(scale-width)*.8f,
+                        cameraPos.y + (.5f-panY)*(scale*s.sprite.bounds.size.y-height)*.92f, 4);
+                    continue;
+                }
                 s.transform.position=cameraPos+new Vector2((.5f-panX)*width*overscan,(.5f-panY)*height*overscan);
                 s.transform.localScale=new Vector3(width*(1.03f+overscan),height*(1.03f+overscan)/s.sprite.bounds.size.y,1);
                 s.transform.position+=Vector3.forward*(4-i*.1f);
+            }
+            for (int i = 0; i < shoal.Count; i++)
+            {
+                var fish = shoal[i];
+                float t = elapsed * .37f + i * 1.7f;
+                float dx = Mathf.Sin(t);
+                fish.transform.localPosition = new Vector3(dx * 1.25f, .17f * Mathf.Sin(t * 2), 0);
+                fish.flipX = Mathf.Cos(t) < 0;
             }
             foreach(var d in drifts)
             {
@@ -336,7 +476,10 @@ namespace PassingLight
                 float size=(air ? .115f : .215f)*(1+i%4*.32f);
                 d.sprite.transform.localScale=d.left?new Vector3(size*2.25f,.065f,1):Vector3.one*size;
                 Color tint=d.color;
-                tint.a=Mathf.Sin(t*Mathf.PI)*(air ? .31f : .73f);
+                if (air && underground) tint = Ink("92dce6");
+                float edge = Mathf.SmoothStep(0,1,Mathf.Min(across,1-across)*12);
+                float intensity = air ? (underground ? .17f : .31f) : .73f;
+                tint.a = Mathf.Sin(t * Mathf.PI) * edge * intensity;
                 d.sprite.color=tint;
             }
         }

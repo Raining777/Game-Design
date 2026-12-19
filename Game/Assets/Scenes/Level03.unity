@@ -24270,7 +24270,7 @@ PrefabInstance:
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 7516188163061518139, guid: ba0c7ab368951f84297b2f2e53fc18ce, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 12279613}
+      addedObject: {fileID: 1940000042}
   m_SourcePrefab: {fileID: 100100000, guid: ba0c7ab368951f84297b2f2e53fc18ce, type: 3}
 --- !u!1 &1940000040 stripped
 GameObject:
@@ -24282,6 +24282,24 @@ BoxCollider2D:
   m_CorrespondingSourceObject: {fileID: 6551066546815296731, guid: ba0c7ab368951f84297b2f2e53fc18ce, type: 3}
   m_PrefabInstance: {fileID: 1940000039}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1940000042
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1940000040}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5a6dfbf09a6a06140847045e97cdf3b5, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  branchCollider: {fileID: 1940000041}
+  maxBend: 25
+  bendTime: 1.2
+  stiffness: 60
+  damping: 5
+  launchBoost: 8
 --- !u!1 &1940000044
 GameObject:
   m_ObjectHideFlags: 0

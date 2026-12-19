@@ -63,7 +63,13 @@ public sealed class AnemoneMotion : MonoBehaviour
         float dt = Time.deltaTime;
         time += dt;
         bool caught = animal.HeldPlayer && !animal.IsCalmed;
-        if (caught) target = transform.InverseTransformPoint(animal.HeldPlayer.transform.position);
+        if (caught)
+        {
+            // A checkpoint warp can precede the next physics tick. Keep the painted tips local.
+            Vector2 local = transform.InverseTransformPoint(animal.HeldPlayer.transform.position);
+            if (local.sqrMagnitude <= 2.6f * 2.6f) target = local;
+            else caught = false;
+        }
         grip = Mathf.MoveTowards(grip, caught ? 1f : 0f, dt * 5.5f);
         calm = Mathf.MoveTowards(calm, animal.IsCalmed ? 1f : 0f, dt * 3f);
         spring = Mathf.MoveTowards(spring, 0f, dt * 2.6f);
