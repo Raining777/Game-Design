@@ -26,12 +26,15 @@ public class Anemone : LightReceiver
     [Header("Breaking free")]
     [SerializeField] private int escapePresses = 4;      // Jump presses needed to break free early
     [SerializeField] private float escapeHop = 6f;       // Small upward push when breaking free
+    [Tooltip("If ticked, jumping and waiting do not free the player: only giving it light does. " +
+             "If the player has no light left to give, it still lets go after Hold Time so nobody gets stuck.")]
+    [SerializeField] private bool onlyLightFrees = false;
 
     // A's HUD can show "press jump to break free" while grabbed
     public event Action<Anemone> PlayerGrabbed;
     public event Action<Anemone, bool> PlayerReleased; // bool: true if the player broke free
 
-    public int EscapePressesNeeded => escapePresses;
+    public int EscapePressesNeeded => onlyLightFrees ? 0 : escapePresses;
     public int EscapePressesSoFar => escapeCount;
     public Rigidbody2D HeldPlayer => grabbed;
     public bool IsCalmed => Calm;
@@ -84,7 +87,7 @@ public class Anemone : LightReceiver
     protected override void Update()
     {
         base.Update(); // Colour fade and pop animation from LightReceiver
-        if (grabbed == null || escapePresses <= 0 || Time.timeScale == 0f) return;
+        if (grabbed == null || escapePresses <= 0 || onlyLightFrees || Time.timeScale == 0f) return;
 
         if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.W))
         {
@@ -150,7 +153,17 @@ public class Anemone : LightReceiver
         grabbed.position = Vector2.MoveTowards(grabbed.position, holdPoint, pullSpeed * dt);
 
         holdTimer -= dt;
-        if (holdTimer <= 0f || Calm) Release(false);
+        bool timedOut = holdTimer <= 0f && (!onlyLightFrees || !PlayerCanGiveLight());
+        if (timedOut || Calm) Release(false);
+    }
+
+    // No-light fallback for onlyLightFrees: the player has no light, and none is on its way back.
+    private bool PlayerCanGiveLight()
+    {
+        if (grabbed == null) return false;
+        PlayerLight light = grabbed.GetComponentInParent<PlayerLight>();
+        if (light == null) light = grabbed.GetComponentInChildren<PlayerLight>();
+        return light != null && (light.LightCount > 0 || light.IsLightTravelling);
     }
 
     private void Release(bool escaped)

@@ -178,7 +178,7 @@ namespace PassingLight
             if (chapter == 3)
             {
                 // Branch silhouettes behind the trunk, anchored to the walls.
-                for(int i=0;i<14;i++)
+                for(int i=0;i<28;i++) // the trunk now climbs to y 62
                 {
                     float side=i%2==0 ? 1 : -1;
                     var branch=Place(Art(i%3==0?"Branch2_Grad_1":"Branch3_Grad_1"),
