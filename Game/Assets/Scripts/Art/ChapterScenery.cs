@@ -10,7 +10,7 @@ namespace PassingLight
     {
         readonly Dictionary<string, Sprite> pieces = new Dictionary<string, Sprite>();
         readonly List<Material> palettes = new List<Material>();
-        readonly List<SpriteRenderer> distanceLayers = new List<SpriteRenderer>();
+        SpriteRenderer caveBackdrop, treeBackdrop;
         readonly List<Drift> drifts = new List<Drift>();
         Camera lens;
         int chapter;
@@ -104,9 +104,11 @@ namespace PassingLight
             var originals = FindObjectsOfType<SpriteRenderer>();
             if (chapter == 1)
             {
-                var shade = Tint("071221","486778");
-                foreach (var key in new[]{"Cave Back","Cave Far","Cave Mid","Cave Front"})
-                    distanceLayers.Add(Place(Art(key), Vector2.zero, 1, 1, -2, shade));
+                var caveArt = Resources.Load<Sprite>("Grove/Level01Cave");
+                caveBackdrop = Place(caveArt, Vector2.zero, 1, 1, -2);
+                var transition = new Material(Resources.Load<Shader>("Grove/CaveTransition"));
+                palettes.Add(transition);
+                caveBackdrop.sharedMaterial = transition;
                 // Centres/sizes match where these pixels sat in Terrain_Level01_04/05 (PPU 87.5).
                 var fill04 = Resources.Load<Sprite>("WorldArt/Level01_CaveFill_04");
                 var fill05 = Resources.Load<Sprite>("WorldArt/Level01_CaveFill_05");
@@ -118,7 +120,7 @@ namespace PassingLight
                 if (player) hero = player.GetComponent<Collider2D>();
             }
             if (chapter == 3)
-                distanceLayers.Add(Place(Art("forest-background"),Vector2.zero,1,1,-20,Tint("11172f","577e82")));
+                treeBackdrop = Place(Art("forest-background"),Vector2.zero,1,1,-20,Tint("11172f","577e82"));
 
             foreach (var s in originals)
             {
@@ -300,20 +302,34 @@ namespace PassingLight
             elapsed+=Time.deltaTime;
             Vector2 cameraPos=lens.transform.position;
             float height=lens.orthographicSize*2, width=height*lens.aspect;
-            for(int i=0;i<distanceLayers.Count;i++)
+            if (caveBackdrop)
             {
-                var s=distanceLayers[i];
-                bool cave=chapter==1;
-                // Level 1: cave fully opaque once the camera is inside it (camera sits +3,+1.5 from the player).
-                // The short x ramp 67.5..69 keeps pit 2 (sealed at x 65) on the forest side, so no forest shows through the cave.
-                float alpha=cave?Mathf.SmoothStep(0,1,Mathf.InverseLerp(-.5f,-3,cameraPos.y)*Mathf.InverseLerp(67.5f,69,cameraPos.x)):1;
-                s.color=new Color(1,1,1,alpha);
-                float panX=cave?Mathf.InverseLerp(63,110,cameraPos.x):Mathf.InverseLerp(-52,7,cameraPos.x);
-                float panY=cave?Mathf.InverseLerp(-17,0,cameraPos.y):Mathf.InverseLerp(0,29,cameraPos.y);
-                float overscan=.18f+i*.05f;
-                s.transform.position=cameraPos+new Vector2((.5f-panX)*width*overscan,(.5f-panY)*height*overscan);
-                s.transform.localScale=new Vector3(width*(1.03f+overscan),height*(1.03f+overscan)/s.sprite.bounds.size.y,1);
-                s.transform.position+=Vector3.forward*(4-i*.1f);
+                // Both the switchback and the upper shaft use the same darkness volumes.
+                // Fade opposite the surface fill, including when returning from the shaft.
+                float opacity = 1f - caveFillAlpha;
+                caveBackdrop.enabled = opacity > 0f || (cameraPos.x + width * .5f > 65f && cameraPos.y < height * .5f);
+                if (caveBackdrop.enabled)
+                {
+                    caveBackdrop.sharedMaterial.SetFloat("_Inside", opacity);
+                    Vector2 size = caveBackdrop.sprite.bounds.size;
+                    float scale = 1.25f * Mathf.Max(width / size.x, height / size.y);
+                    Vector2 slack = size * scale - new Vector2(width, height);
+                    float panX = Mathf.InverseLerp(68f, 107f, cameraPos.x);
+                    float panY = Mathf.InverseLerp(-15f, 7f, cameraPos.y);
+                    caveBackdrop.transform.localScale = new Vector3(scale, scale, 1);
+                    caveBackdrop.transform.position = new Vector3(
+                        cameraPos.x + (.5f - panX) * slack.x,
+                        cameraPos.y + (.5f - panY) * slack.y, -.1f);
+                }
+            }
+            if (treeBackdrop)
+            {
+                float panX = Mathf.InverseLerp(-52, 7, cameraPos.x);
+                float panY = Mathf.InverseLerp(0, 29, cameraPos.y);
+                treeBackdrop.transform.position = new Vector3(cameraPos.x + (.5f - panX) * width * .18f,
+                    cameraPos.y + (.5f - panY) * height * .18f, 4);
+                treeBackdrop.transform.localScale = new Vector3(width * 1.21f,
+                    height * 1.21f / treeBackdrop.sprite.bounds.size.y, 1);
             }
             foreach(var d in drifts)
             {
