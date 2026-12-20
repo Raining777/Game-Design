@@ -14,6 +14,14 @@ public class BendingBranch : MonoBehaviour
     [Header("Spring jump")]
     [Tooltip("Extra upward speed at full bend when jumping off (tiles per second). Scales with how bent it is.")]
     [SerializeField] private float launchBoost = 8f;
+    [Tooltip("If above 0: jumping off a branch bent at least Min Launch Bend sets the upward speed to at least this (tiles per second). 0 = off, only Launch Boost is added.")]
+    [SerializeField] private float launchSpeed = 0f;
+    [Tooltip("Share of the full bend needed for Launch Speed to kick in.")]
+    [Range(0f, 1f)] [SerializeField] private float minLaunchBend = 0.4f;
+    [Tooltip("Share of the branch length (from the base) where the bend is already full. 1 = only at the tip, as before.")]
+    [Range(0.1f, 1f)] [SerializeField] private float reachForFullBend = 1f;
+    [Tooltip("Seconds the branch keeps its bend if contact flickers off while the player stands on it. 0 = as before.")]
+    [SerializeField] private float standGrace = 0f;
 
     private Rigidbody2D player;
     private Collider2D playerCollider;
@@ -23,6 +31,8 @@ public class BendingBranch : MonoBehaviour
     private float standTime;
     private bool standing;
     private float length;
+    private float offTime;
+    private float lastReach;
 
     private void Awake()
     {
@@ -47,18 +57,26 @@ public class BendingBranch : MonoBehaviour
         bool wasStanding = standing;
         standing = PlayerStandingOn(out float reach);
 
-        if (standing) standTime += dt;
-        else standTime = 0f;
+        if (standing) { standTime += dt; offTime = 0f; lastReach = reach; }
+        else
+        {
+            offTime += dt;
+            if (offTime > standGrace) standTime = 0f;
+            else reach = lastReach; // Brief loss of contact: keep the bend
+        }
+        bool holding = standing || (standTime > 0f && offTime <= standGrace);
 
         // Jumped off while bent: the branch flings the player upwards
         if (wasStanding && !standing && player != null && player.velocity.y > 0.5f)
         {
             float bentPart = Mathf.Clamp01(bend / Mathf.Max(1f, maxBend));
             player.velocity += Vector2.up * (launchBoost * bentPart);
+            if (launchSpeed > 0f && bentPart >= minLaunchBend && player.velocity.y < launchSpeed)
+                player.velocity = new Vector2(player.velocity.x, launchSpeed);
         }
 
         // Target bend: further out and longer standing = lower
-        float target = standing ? maxBend * reach * Mathf.Clamp01(standTime / Mathf.Max(0.01f, bendTime)) : 0f;
+        float target = holding ? maxBend * reach * Mathf.Clamp01(standTime / Mathf.Max(0.01f, bendTime)) : 0f;
         float accel = (target - bend) * stiffness - bendVelocity * damping;
         bendVelocity += accel * dt;
         bend += bendVelocity * dt;
@@ -90,7 +108,7 @@ public class BendingBranch : MonoBehaviour
         if (feet.y < onBranch.y - 0.15f) return false; // Touching from the side or below
 
         float along = Vector2.Dot(onBranch - (Vector2)transform.position, transform.right);
-        reach = Mathf.Clamp01(along / Mathf.Max(0.1f, length));
+        reach = Mathf.Clamp01(along / Mathf.Max(0.1f, length * reachForFullBend));
         return true;
     }
 
