@@ -6,6 +6,11 @@ using UnityEngine.Serialization;
 [RequireComponent(typeof(ExitFlower))]
 public class ExitClam : MonoBehaviour
 {
+    [SerializeField] private Sprite painting;
+    [SerializeField] private Texture2D closedPainting;
+    [SerializeField] private Shader paintingShader;
+    private Material paintedMaterial;
+
     [Header("Parts")]
     [SerializeField] private Transform topHinge;
     [SerializeField] private Collider2D blocker;
@@ -101,6 +106,21 @@ public class ExitClam : MonoBehaviour
 
     private void Awake()
     {
+        if (painting && paintingShader)
+        {
+            topShell.enabled = bottomShell.enabled = mouth.enabled = false;
+            var shell = new GameObject("Painted Clam").AddComponent<SpriteRenderer>();
+            shell.transform.SetParent(transform, false);
+            // Base at local -0.75, pearl 260 source pixels above the base.
+            shell.transform.localPosition = Vector3.up * 0.27f;
+            shell.sprite = painting;
+            paintedMaterial = new Material(paintingShader);
+            paintedMaterial.SetTexture("_ClosedTex", closedPainting);
+            shell.sharedMaterial = paintedMaterial;
+            pearls[0].enabled = false;
+            pearls[0].transform.localPosition = Vector3.up * -0.19f;
+            pearls[0].sortingOrder = 2;
+        }
         if (topHinge != null) { hingeBase = topHinge.localPosition; hingeScale = topHinge.localScale; }
         if (mouth != null)
         {
@@ -118,7 +138,7 @@ public class ExitClam : MonoBehaviour
             GameObject shade = new GameObject("MouthShade");
             shade.transform.SetParent(mouth.transform, false);
             mouthShade = shade.AddComponent<SpriteRenderer>();
-            mouthShade.sprite = mouth.sprite;
+            mouthShade.sprite = paintedMaterial ? MouthSprite(Color.white, Color.white) : mouth.sprite;
             mouthShade.color = new Color(mouthColor.r, mouthColor.g, mouthColor.b, 0f);
         }
 
@@ -184,6 +204,7 @@ public class ExitClam : MonoBehaviour
 
     private void OnDestroy()
     {
+        if (paintedMaterial) Destroy(paintedMaterial);
         if (progress != null) progress.SeedCountChanged -= OnSeedCountChanged;
     }
 
@@ -379,6 +400,13 @@ public class ExitClam : MonoBehaviour
     private void Apply()
     {
         float eased = Mathf.SmoothStep(0f, 1f, openAmount);
+
+        if (paintedMaterial)
+        {
+            paintedMaterial.SetFloat("_Open", eased);
+            paintedMaterial.SetFloat("_Light", PearlLevel(0));
+            paintedMaterial.SetFloat("_Pulse", Mathf.Sin(Mathf.PI * Mathf.Clamp01(pearlPopTimers[0] / 0.35f)));
+        }
 
         // Opens towards the camera: the top shell rises and tilts back
         if (topHinge != null)

@@ -10,6 +10,10 @@ public class Eel : MonoBehaviour
 {
     private enum State { Swimming, Warning, Discharging }
 
+    [SerializeField] private Sprite painting;
+    [SerializeField] private Shader paintingShader;
+    private Material paintedMaterial;
+
     [Header("Swimming")]
     [SerializeField] private Vector2 swimDirection = Vector2.right;
     [SerializeField] private float travelDistance = 5f;
@@ -75,6 +79,17 @@ public class Eel : MonoBehaviour
 
     private void Awake()
     {
+        if (painting && paintingShader && bodyCollider)
+        {
+            bodyCollider.GetComponent<SpriteRenderer>().enabled = false;
+            var fish = new GameObject("Painted Eel").AddComponent<SpriteRenderer>();
+            fish.transform.SetParent(transform, false);
+            fish.transform.rotation = Quaternion.identity;
+            fish.transform.position = bodyCollider.bounds.center;
+            fish.sprite = painting;
+            paintedMaterial = new Material(paintingShader);
+            fish.sharedMaterial = paintedMaterial;
+        }
         rb = GetComponent<Rigidbody2D>();
         rb.isKinematic = true;
         startPoint = rb.position;
@@ -102,6 +117,11 @@ public class Eel : MonoBehaviour
     private void Update()
     {
         UpdateVisuals();
+    }
+
+    private void OnDestroy()
+    {
+        if (paintedMaterial) Destroy(paintedMaterial);
     }
 
     private void FixedUpdate()
@@ -174,6 +194,14 @@ public class Eel : MonoBehaviour
 
     private void UpdateVisuals()
     {
+        if (paintedMaterial)
+        {
+            // Both capsules stay horizontal, even on the vertical patrol.
+            paintedMaterial.SetFloat("_Right", (goingToEnd ? swimDirection.x : -swimDirection.x) > 0f ? 1f : 0f);
+            float charge = state == State.Discharging ? 1f : state == State.Warning
+                ? 0.35f + 0.25f * Mathf.Sin(Time.time * warningPulseSpeed) : 0f;
+            paintedMaterial.SetFloat("_Charge", charge);
+        }
         Color inner = Color.clear;
         Color outer = Color.clear;
 

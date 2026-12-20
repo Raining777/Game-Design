@@ -313,12 +313,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3e246eb9463e52a47a627057a23f09b5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  painting: {fileID: 21300000, guid: 9c33c12e9bfe4d17b8a6c20ccef6033b, type: 3}
+  closedPainting: {fileID: 2800000, guid: aacdff064e864fb6812d5784549b673d, type: 3}
+  paintingShader: {fileID: 4800000, guid: 16256b868e2c4c4cbc2d05cf496893a3, type: 3}
   topHinge: {fileID: 1386115188913059165}
   blocker: {fileID: 4446313395087886041}
   mouth: {fileID: 8881793580603223010}
   pearls:
   - {fileID: 3825600702675142393}
-  buildPlaceholderShells: 1
+  buildPlaceholderShells: 0
   topShell: {fileID: 5996858266364051686}
   bottomShell: {fileID: 76209906600018882}
   sparkPrefab: {fileID: 6717316222806065501, guid: 351ab86790fc25248ad15c233da050b9, type: 3}

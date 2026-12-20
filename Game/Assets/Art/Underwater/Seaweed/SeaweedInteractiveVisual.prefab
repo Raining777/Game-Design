@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 4717022394500355569}
   - component: {fileID: 6055842187749461060}
   - component: {fileID: 31553278712965736}
+  - component: {fileID: 7345746211241234}
   m_Layer: 0
   m_Name: SeaweedInteractiveVisual
   m_TagString: Untagged
@@ -74,7 +75,7 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
-  m_Sprite: {fileID: -7984184103036430444, guid: 76a537f3b06714eb9a61be42a329add6, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 67bde8f812c4487c934fb90a81a9b7f4, type: 3}
   m_Color: {r: 0.63, g: 0.74, b: 0.69, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -93,7 +94,7 @@ Animator:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5802647013709821186}
-  m_Enabled: 1
+  m_Enabled: 0
   m_Avatar: {fileID: 0}
   m_Controller: {fileID: 9100000, guid: 813fa4e4b56c14752af31bcb4f8e4931, type: 2}
   m_CullingMode: 0
@@ -106,3 +107,15 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &7345746211241234
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5802647013709821186}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: db0c009ab8bc4a80bf7a8dadf48800a4, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:

@@ -159,6 +159,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0fd0bd014998eb040812f8bdd4ae050a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  painting: {fileID: 21300000, guid: 8b218b6e55d3421e916335aec67e6be6, type: 3}
+  paintingShader: {fileID: 4800000, guid: d55a99fb51324e46aebd8c2ca7b3a6da, type: 3}
   swimDirection: {x: 1, y: 0}
   travelDistance: 5
   speed: 2.5
