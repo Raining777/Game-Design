@@ -27,6 +27,7 @@ public class BounceFlower : LightReceiver
     private Transform player;  // Remembered from the last touch
     private float sleepTimer;
     private Transform petals;
+    private SpriteRenderer bloom;
 
     protected override void Awake()
     {
@@ -43,6 +44,7 @@ public class BounceFlower : LightReceiver
                 petals = new GameObject("Petal alignment").transform;
                 petals.SetParent(art.parent, false);
                 petals.localPosition = art.localPosition;
+                bloom = art.GetComponent<SpriteRenderer>();
                 art.SetParent(petals, false);
                 art.localPosition = Vector3.zero;
                 petals.localScale = new Vector3(.84f, .67f, 1f);
@@ -56,7 +58,7 @@ public class BounceFlower : LightReceiver
     {
         base.Update(); // Colour fade and pop animation from LightReceiver
 
-        if (petals)
+        if (petals && (!bloom || !bloom.sprite || bloom.sprite.border.w <= 0))
         {
             var scale = petals.localScale;
             scale.y = Mathf.MoveTowards(scale.y, IsAwake ? .47f : .67f, Time.deltaTime);
@@ -77,6 +79,26 @@ public class BounceFlower : LightReceiver
         {
             player = null;
             Sleep();
+        }
+    }
+
+    // Compress the stem only. Keep the cup rounded while the animator
+    // still drives the bounce and the landing surface stays at the same height.
+    private void LateUpdate()
+    {
+        if (!bloom || !bloom.sprite) return;
+        if (bloom.sprite.border.w > 0)
+        {
+            if (bloom.drawMode == SpriteDrawMode.Sliced) return;
+            bloom.drawMode = SpriteDrawMode.Sliced;
+            float height = bloom.sprite.rect.height / bloom.sprite.pixelsPerUnit;
+            bloom.size = new Vector2(bloom.sprite.rect.width / bloom.sprite.pixelsPerUnit, height * .64f);
+            petals.localScale = new Vector3(.84f, .82f, 1);
+        }
+        else if (bloom.drawMode != SpriteDrawMode.Simple)
+        {
+            bloom.drawMode = SpriteDrawMode.Simple;
+            petals.localScale = new Vector3(.84f, .47f, 1);
         }
     }
 
