@@ -7,6 +7,8 @@ public class Crab : LightReceiver
 {
     [SerializeField] private float travelDistance = 4f; // Tiles from the start point; negative walks left.
     [SerializeField] private float speed = 2f;          // Tiles per second.
+    [Tooltip("Collider width in world units, set when the game starts. 0 = keep the collider as drawn in the editor.")]
+    [SerializeField] private float colliderWidth = 2.12f;
 
     private Rigidbody2D body;
     private Collider2D crabCollider;
@@ -25,7 +27,7 @@ public class Crab : LightReceiver
 
         crabCollider = GetComponent<Collider2D>();
         // No friction, so the only sideways push on riders is the one this script applies
-        LandingContact.Width(crabCollider, 2.12f);
+        if (colliderWidth > 0f) LandingContact.Width(crabCollider, colliderWidth);
         crabCollider.sharedMaterial = new PhysicsMaterial2D("CrabNoFriction") { friction = 0f };
 
         startPoint = transform.position;
