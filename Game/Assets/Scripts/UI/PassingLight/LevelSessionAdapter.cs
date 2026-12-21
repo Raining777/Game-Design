@@ -242,24 +242,25 @@ namespace PassingLight
         {
             UpdateLightOwner(current);
             Publish();
-
-            // First give: teach the take-back half of the loop immediately.
-            if (chapter==1 && current == 0 && onceHints.Add("first-give"))
-            {
-                Notice?.Invoke("It wakes. Press E again to take your light back.");
-            }
         }
 
         private void OnReceiverWoke(LightReceiver receiver)
         {
+            // Touch-lit flowers and jellyfish never borrow the player's light.
+            if (!receiver.UsesPlayerLight) return;
             awakeReceiver = receiver;
             lightOwner = FriendlyName(receiver);
             Publish();
+            // Wait for arrival so we know which object the player actually lit.
+            if (chapter == 1 && !(receiver is WindChime) && receiver.CanTakeBack &&
+                playerLight && playerLight.LightCount == 0 && onceHints.Add("first-give"))
+                Notice?.Invoke("It wakes. Press E again to take your light back.");
         }
 
         private void OnReceiverSlept(LightReceiver receiver)
         {
-            if (awakeReceiver == receiver) awakeReceiver = null;
+            if (awakeReceiver != receiver) return;
+            awakeReceiver = null;
             lightOwner = (playerLight != null && playerLight.LightCount > 0) ? "Player" : "flying";
             Publish();
         }
@@ -426,6 +427,9 @@ namespace PassingLight
         {
             int light = playerLight != null ? playerLight.LightCount : 0;
 
+            if (receiver is WindChime && receiver.IsAwake) return "";
+            if (receiver is Anemone anemone && anemone.HeldPlayer)
+                return light > 0 ? "E — Offer light to loosen the tentacles." : "Hold on — the tentacles will release you.";
             if(receiver is TreeHeart)
                 return !receiver.CanReceiveLight ? "Find all three seeds first." :
                     light>0 ? "E — Give your light to the tree heart." : "Bring your light back to the heart.";

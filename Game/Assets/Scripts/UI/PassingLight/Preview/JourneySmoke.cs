@@ -111,13 +111,21 @@ namespace PassingLight
                 yield return new WaitForSeconds(.07f);
                 Check(motion.GetCurrentAnimatorStateInfo(0).IsName("FireflyJump"),scene+" jump animation");
                 yield return new WaitForSeconds(.65f);
+                var renderers=FindObjectsOfType<SpriteRenderer>();
+                string backdrop=chapter==1 ? "Glade" : chapter==2 ? "Reef" : "Level03NightGrove";
+                Check(renderers.Any(r=>r.sprite && r.sprite.name==backdrop && r.enabled && !r.forceRenderingOff),scene+" visible "+backdrop);
                 if(chapter==1)
                 {
-                    Check(FindObjectsOfType<WindChime>().Any(w=>w.name=="Willow"),"Willow");
+                    Check(FindObjectsOfType<WindChime>().Count(w=>w.UsesPlayerLight)==3,"three active light chimes");
                     Check(FindObjectOfType<ExitFlower>().GetComponentInChildren<Animator>(),"gate animation");
                 }
                 if(chapter==2)
                 {
+                    Check(renderers.Any(r=>r.sprite && r.sprite.name=="fish_blue"),"decorative shoal");
+                    var path=FindObjectsOfType<MeshRenderer>().First(r=>r.sharedMaterial && r.sharedMaterial.shader.name=="Passing Light/Seabed Pebbles");
+                    var props=new MaterialPropertyBlock();
+                    path.GetPropertyBlock(props);
+                    Check(props.GetTexture("_MainTex")==Resources.Load<Texture2D>("Grove/Shore"),"shore texture");
                     Check(FindObjectsOfType<Jellyfish>().Count(j=>j.GetComponentInChildren<Animator>())==4,"jellyfish controllers");
                     Check(FindObjectOfType<BackgroundParallax>() && FindObjectOfType<CrabVisualFacing>(),"coral and crab");
                     var crab=FindObjectOfType<Crab>();
@@ -130,16 +138,14 @@ namespace PassingLight
                 {
                     Check(FindObjectsOfType<FallingLeaf>().Length>0,"falling leaf stream");
                     Check(FindObjectOfType<BendingBranch>() && FindObjectOfType<DryLeaf>() && FindObjectOfType<BreakableSilk>(),"branch, dry leaf and silk");
-                    var bridge=FindObjectsOfType<VineBridge>().First(v=>v.IsWithered);
-                    bridge.Wake();
-                    Check(bridge.GetComponentInChildren<Animator>().GetBool("Awake"),"timed vine animation");
-                    bridge.Sleep();
+                    Check(FindObjectsOfType<DryLeaf>().Count(l=>l.name.StartsWith("DryLeaf_Stair_"))==3,"leaf stairs");
+                    Check(FindObjectsOfType<BendingBranch>().Length==2,"both bending branches");
                 }
                 var progress=LevelProgress.Current;
                 Check(progress && progress.SeedCount==0 && Flow.Session!=null,scene+" fresh progress");
                 Check(FindObjectsOfType<CameraFollow>().Single().target==player,scene+" camera");
                 Check(FindObjectsOfType<PlayerVisualGlow>().Single().characterSprite!=null,scene+" firefly");
-                Check(FindObjectsOfType<CheckpointNotifier>().Length==(chapter==2?4:chapter==3?3:2),scene+" checkpoints");
+                Check(FindObjectsOfType<CheckpointNotifier>().Length==(chapter==2?4:chapter==3?6:2),scene+" checkpoints");
                 Check(!FindObjectsOfType<Transform>(true).Any(t=>t.GetComponents<MonoBehaviour>().Any(m=>m==null)),scene+" no missing scripts");
                 Flow.Pause();
                 Check(Time.timeScale==0 && !player.GetComponent<PlayerController>().enabled,scene+" pause");
@@ -176,6 +182,12 @@ namespace PassingLight
                                   Mathf.Abs(player.GetComponent<Collider2D>().bounds.min.y-4.2f)<.1f &&
                                   Physics2D.OverlapCircle(controller.groundCheck.position,controller.groundRadius,controller.groundLayer)
                                 : Vector2.Distance(player.position,cp.transform.position)<1;
+                            // The maze checkpoint drops the player onto the inclined white thread below it.
+                            if (chapter == 3 && cp.name == "Checkpoint_5")
+                            {
+                                var spoke = FindObjectsOfType<BoxCollider2D>().Single(c => c.name.StartsWith("Thread_Spoke3_08"));
+                                settled = controller.HasSupport() && player.GetComponent<Collider2D>().IsTouching(spoke);
+                            }
                             Check(progress.SeedCount==1 && settled,scene+" recovery "+cp.name+" at "+player.position);
                         }
                     }

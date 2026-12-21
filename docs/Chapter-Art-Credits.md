@@ -1,10 +1,12 @@
 # Passing Light · 三关精修素材来源
 
+> 新版实际使用清单与回退范围见 [三关场景替换记录](Scene-Replacements.md)。以下为原精修版的来源记录。
+
 本轮新增的 21 张贴图位于 Game/Assets/Resources/Grove。原始图片直接来自下列公开发布的附件，未用生成图替代。Unity 运行时按场景裁切、缩放、分层和调色。每张贴图的 SHA-256 见下表，可与原始文件比对。
 
 | 作品与原始下载 | 作者 | 文件和用途 | 授权及处理 |
 | --- | --- | --- | --- |
-| [Seamless Parallax Cave Background](https://opengameart.org/content/seamless-parallax-cave-background) · [ZIP](https://opengameart.org/sites/default/files/Seamless%20Parallax%20Cave%20Background.zip) | JonathanPalmerGD，基于 PWL 的 [Seamless Cave Background](https://opengameart.org/content/seamless-cave-background) | Cave Back / Far / Mid / Front.png，第一关地底洞穴 | CC0，四层视差、冷色调和随深度淡入 |
+| [Seamless Parallax Cave Background](https://opengameart.org/content/seamless-parallax-cave-background) · [ZIP](https://opengameart.org/sites/default/files/Seamless%20Parallax%20Cave%20Background.zip) | JonathanPalmerGD，基于 PWL 的 [Seamless Cave Background](https://opengameart.org/content/seamless-cave-background) | Cave Back / Far / Mid / Front.png，第一关地底洞穴 | CC0，四层视差、冷色调和入洞即显示 |
 | [Large forest background](https://opengameart.org/content/large-forest-background) · [PNG](https://opengameart.org/sites/default/files/forest-background.png) | © 2012-2013 Julien Jorge <julien.jorge@stuff-o-matic.com> | forest-background.png，第三关林间与树心背景 | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)，保留署名。该背景的调色和视差改编同样以 CC BY-SA 3.0 发布 |
 | [Handpainted Platform Tileset](https://opengameart.org/content/handpainted-platform-tileset) · [ZIP](https://opengameart.org/sites/default/files/free_flat_tileset.zip) | Franco Giachetti / LudicArts | Tile_10/11/12.png 为三关平台边缘。Object_2/6/8/13/14.png 为石块、草丛和灌木 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，裁去空白，分段拼接，按章节调色 |
 | [Foliage Branches and Leafs (Toon)](https://opengameart.org/content/foliage-branches-and-leafs-toon) · [ZIP](https://opengameart.org/sites/default/files/JungleLeafs.zip) | Scraphead | Branch3_Grad_1.png、Branch2_Grad_1.png，三关平台垂叶、第一关柳藤和第三关树枝剪影 | CC0，翻转与调色 |

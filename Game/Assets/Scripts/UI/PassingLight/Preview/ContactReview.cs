@@ -68,6 +68,19 @@ namespace PassingLight
                 body=player.GetComponent<Rigidbody2D>();
                 feet=player.GetComponent<Collider2D>();
                 Check(player.HasSupport(),"spawn "+chapter);
+                var character=FindObjectOfType<FireflyMotion>();
+                var start=body.position;
+                foreach(int dir in new[]{-1,1})
+                {
+                    var scale=player.transform.localScale;
+                    scale.x=Mathf.Abs(scale.x)*dir;
+                    player.transform.localScale=scale;
+                    body.velocity=Vector2.right*dir*player.moveSpeed;
+                    yield return null;
+                    yield return null;
+                    Check(character.transform.lossyScale.x*dir>0,"facing "+chapter+" "+dir);
+                }
+                Place(start);
                 foreach(var flower in FindObjectsOfType<BounceFlower>())
                 {
                     flower.Wake();
@@ -90,6 +103,8 @@ namespace PassingLight
                 {
                     var hit=bridge.transform.Find("Platform").GetComponent<Collider2D>();
                     bridge.Wake();
+                    var growing = bridge.GetComponentInChildren<LivingVineBridge>();
+                    if (growing) yield return new WaitForSeconds(growing.growSeconds);
                     yield return step;
                     yield return Stand(hit);
                     bridge.Sleep();
@@ -106,7 +121,52 @@ namespace PassingLight
                     yield return step;
                     yield return step;
                     Check(!bounced,"flower side stays quiet");
-                    foreach(var chime in FindObjectsOfType<WindChime>())
+                    var session=FindObjectOfType<LevelSessionAdapter>();
+                    var lantern=player.GetComponent<PlayerLight>();
+                    var chimes=FindObjectsOfType<WindChime>();
+                    var scenery=FindObjectOfType<ChapterScenery>();
+                    var rock=scenery.transform.Find("Level01Cave").GetComponent<SpriteRenderer>();
+                    var forest=FindObjectsOfType<SpriteRenderer>().First(s=>s.name=="BG_Level01_Forest");
+                    var oldType=body.bodyType;
+                    body.bodyType=RigidbodyType2D.Kinematic;
+                    foreach(var point in new[]{new Vector2(68,-2.35f),new Vector2(86,-5),new Vector2(100,4.8f),new Vector2(-5,.51f)})
+                    {
+                        Place(point);
+                        yield return null;
+                        yield return null;
+                        yield return new WaitForSeconds(.4f);
+                        bool inside=point.x>0;
+                        Check(rock.enabled==inside && forest.forceRenderingOff==inside,"background "+point);
+                    }
+                    bool badTip=false;
+                    session.Notice+=note=>badTip|=note.ToLowerInvariant().Contains("take your light back");
+                    foreach(var bell in chimes.Where(c=>c.UsesPlayerLight && c.CanTakeBack))
+                    {
+                        var point=bell.GetComponentsInChildren<Transform>().First(x=>x.name=="Bell").position;
+                        Place(point);
+                        yield return new WaitForSeconds(.2f);
+                        Check(session.Snapshot.interaction.Contains("E"),bell.name+" give hint");
+                        lantern.SendMessage("TryInteract");
+                        yield return new WaitForSeconds(.8f);
+                        Check(bell.IsAwake && lantern.LightCount==0 && !badTip &&
+                              string.IsNullOrEmpty(session.Snapshot.interaction),bell.name+" no reclaim hint");
+                        lantern.SendMessage("TryInteract");
+                        yield return new WaitForSeconds(.8f);
+                        Check(!bell.IsAwake && lantern.LightCount==1,bell.name+" manual reclaim");
+                        lantern.ResetAllLight();
+                        Place(point);
+                        lantern.SendMessage("TryInteract");
+                        yield return new WaitForSeconds(.8f);
+                        Check(bell.IsAwake && lantern.LightCount==0,bell.name+" lend again");
+                        Place(new Vector2(-5,.51f));
+                        yield return new WaitForSeconds(1f);
+                        Check(!bell.IsAwake && lantern.LightCount==1,bell.name+" automatic return");
+                        lantern.ResetAllLight();
+                        body.bodyType=RigidbodyType2D.Kinematic;
+                    }
+                    body.bodyType=oldType;
+                    Place(new Vector2(-5,.51f));
+                    foreach(var chime in chimes)
                     {
                         chime.Wake();
                         var bell=chime.GetComponentsInChildren<Transform>().First(x=>x.name=="Bell");
@@ -160,16 +220,36 @@ namespace PassingLight
                         root.Wake();
                         for(int i=0;i<250 && !root.IsFullyGrown;i++)yield return step;
                         yield return Stand(root.transform.Find("Platform").GetComponent<Collider2D>());
-                        root.Sleep();
+                        // A retracting root crosses the trunk vent. Isolate each lift test.
+                        root.ResetToSleep();
+                        Check(!root.transform.Find("Platform").GetComponent<Collider2D>().enabled,root.name+" reset");
                     }
-                    yield return Stand(FindObjectOfType<DryLeaf>().GetComponent<Collider2D>());
-                    var wind=FindObjectOfType<WindColumn>().GetComponent<Collider2D>();
-                    Place(wind.bounds.center);
-                    for(int k=0;k<6;k++)yield return step;
-                    Check(body.velocity.y>0,"wind lift");
-                    yield return Stand(FindObjectOfType<BendingBranch>().GetComponentInChildren<Collider2D>());
+                    foreach(var leaf in FindObjectsOfType<DryLeaf>())
+                        yield return Stand(leaf.GetComponent<Collider2D>());
+                    var winds=FindObjectsOfType<WindColumn>();
+                    Check(winds.Length==2,"both wind columns present");
+                    foreach(var column in winds)
+                    {
+                        var center=column.GetComponent<Collider2D>().bounds.center;
+                        Place(center);
+                        for(int k=0;k<6;k++)yield return step;
+                        Check(body.velocity.y>0 && body.position.y>center.y,column.name+" lift");
+                    }
+                    var branches=FindObjectsOfType<BendingBranch>();
+                    Check(branches.Length==2,"two branch controllers");
+                    foreach(var branch in branches)
+                    {
+                        var deck=branch.GetComponentInChildren<Collider2D>();
+                        yield return Stand(deck,.65f);
+                        for(int t=0;t<58;t++) yield return step;
+                        Check(feet.IsTouching(deck) && Mathf.Abs(Mathf.DeltaAngle(0,branch.transform.eulerAngles.z))>3f,
+                              branch.name+" bent under rider");
+                        body.velocity=Vector2.up*player.jumpForce;
+                        for(int t=0;t<3;t++) yield return step;
+                        Check(body.velocity.y>player.jumpForce,branch.name+" spring");
+                    }
                     foreach(var surface in FindObjectsOfType<BoxCollider2D>())
-                        if(surface.name.StartsWith("WebSilk_W") && surface.bounds.size.x>1)
+                        if((surface.name.StartsWith("WebSilk_W") || surface.name.StartsWith("Silk_Row0_")) && surface.bounds.size.x>1)
                             yield return Stand(surface);
                 }
             }
