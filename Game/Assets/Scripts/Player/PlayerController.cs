@@ -40,6 +40,7 @@ public class PlayerController : MonoBehaviour
     int waterCount;                   // How many water zones the player is in (overlapping zones are handled)
 
     public bool IsStunned => stunTimer > 0f;
+    public bool Walking => isGrounded && !InWater && !IsStunned && moveInput * rb.velocity.x > .3f && Mathf.Abs(rb.velocity.y) < .65f;
     public bool InWater => waterCount > 0;
 
     float CurrentSpeed     => moveSpeed * (InWater ? waterMoveMultiplier : 1f);

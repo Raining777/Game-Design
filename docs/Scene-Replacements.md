@@ -21,8 +21,20 @@
 
 - 三关进关页共用各关实时镜头。森林和海底分别为上表的 Glade 和 Reef，第三关沿用团队提交 60e50cb 的 Level03NightGrove。标题淡出时保留玩家和环境，不增加过场图。
 - 手绘树木来自 Franco Giachetti（[LudicArts](https://ludicarts.com)）2015 年的套件。作品页标签为 CC BY 3.0，作者在正文及回复中另行给出 CC BY 4.0 和署名要求，本项目按作者说明署名。两份使用中的树图已与压缩包 PNG 目录逐字节核对。
-- 仅调整游戏已有的 GoldenSeedPickup.wav、Stamp.ogg 和 Win.ogg 的播放音量。第一项来自团队的 Art/Plants/GoldenSeed，后两项来自项目已有的 Hoa 音轨片段。没有下载新音乐或新音效。音乐授权独立于美术许可。
+- 保留上次调整过的 GoldenSeedPickup.wav、Stamp.ogg 和 Win.ogg 的播放音量。第一项来自团队的 Art/Plants/GoldenSeed，后两项来自项目已有的 Hoa 音轨片段。背景音乐的音轨和音量没有改动。音乐授权独立于美术许可。
 - 本次新增图片均直接取自上表的发布包或官方仓库。原装饰动画 JellyMotion 的制作记录涉及 ImageGen，已隐藏该层。四个交互水母、风铃和其他原有角色动画仍沿用团队文件。本表不对全库既有素材作非 AI 声明。
+
+## 第一关树枝和移动音效
+
+三处风铃和两处种子平台沿用原交互位置。枝干使用 [Poly Haven · Bark Willow](https://polyhaven.com/a/bark_willow)（摄影 Dimitrios Savva，处理 Dario Barresi，CC0），按树干与风铃挂点弯曲、渐细、调色。细叶沿用 Scraphead 的 [Foliage Branches and Leafs](https://opengameart.org/content/foliage-branches-and-leafs-toon)（CC0），来源文件见 [关卡署名表](Chapter-Art-Credits.md)。
+
+三段声音来自 swuing 的 [footstep-grass.wav](https://freesound.org/people/swuing/sounds/38874/)，由 congusbongus 整理为 [Footsteps on different surfaces](https://opengameart.org/content/footsteps-on-different-surfaces)（2021 年，[原始压缩包](https://opengameart.org/sites/default/files/footsteps_0.zip) 中的 footsteps/grass 文件夹）。按 [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) 署名使用。处理后的单声道 WAV 在 Game/Assets/Resources/Foley 下。
+
+| 源录音 | 用途与处理 | 原始 OGG 的 SHA-256 |
+| --- | --- | --- |
+| 2.ogg | Grass2.wav，脚步，削低频和尖锐高频，淡入淡出 | 9d76063b662aca8e9f3d85fecc2656383f15529c905d5b892d4023a72219cb8d |
+| 6.ogg | Grass6.wav，交替脚步，同上 | 9da54b6d9b43dd002e045d3ef9fc158f13e9bc750fc7d3cc2a48eca64cc2c902 |
+| 8.ogg | Grass8.wav，起跳，反向播放并放慢，滤波、淡入淡出 | 2af2e2c6af4a068081756110292049588a57e980ae43c552b45a14563cfbae4f |
 
 ## 保留范围与回退
 

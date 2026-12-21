@@ -4,7 +4,11 @@ namespace PassingLight
 {
     public sealed class JourneySound : MonoBehaviour
     {
-        AudioSource score, fx;
+        AudioSource score, fx, movement;
+        PlayerController player;
+        AudioClip jump, grassA, grassB;
+        float stride, quietUntil;
+        bool alternate;
         float fade;
         bool ending;
         string nextTrack;
@@ -29,7 +33,42 @@ namespace PassingLight
             if(score.clip)score.Play();
             else Debug.LogWarning("No local soundtrack for "+track);
         }
-        // Movement, collisions and repeated UI navigation stay silent.
+        void Start(){
+            if(flow.isMenu) return;
+            player=FindObjectOfType<PlayerController>();
+            if(!player) return;
+            movement=Voice();
+            jump=Resources.Load<AudioClip>("Foley/Grass8");
+            grassA=Resources.Load<AudioClip>("Foley/Grass2");
+            grassB=Resources.Load<AudioClip>("Foley/Grass6");
+            player.Jumped+=Lift;
+        }
+        void OnDestroy(){
+            if(player) player.Jumped-=Lift;
+        }
+        void Lift(){
+            if(!isActiveAndEnabled || flow.Current!=PassingLightGame.View.Playing || Time.timeScale==0) return;
+            stride=0;
+            if(Time.time<quietUntil) return;
+            quietUntil=Time.time+.24f;
+            if(!fx.isPlaying && jump) movement.PlayOneShot(jump,player.InWater?.54f:.92f);
+        }
+        void LateUpdate(){
+            if(!player || !movement) return;
+            if(flow.Current!=PassingLightGame.View.Playing || !player.isActiveAndEnabled || !player.Walking ||
+               Time.timeScale==0 || Time.time<quietUntil){
+                stride=0;
+                return;
+            }
+            stride+=Time.deltaTime;
+            if(stride<.19f) return;
+            stride-=.37f;
+            if(movement.isPlaying || fx.isPlaying) return;
+            alternate=!alternate;
+            var clip=alternate?grassA:grassB;
+            if(clip) movement.PlayOneShot(clip,.23f);
+        }
+        // Landing, collisions and repeated UI navigation stay silent.
         // Keep the score on a separate source so cues never change its gain.
         void OnEnable() => CheckpointNotifier.Activated+=Stamp;
         void OnDisable() => CheckpointNotifier.Activated-=Stamp;

@@ -125,6 +125,8 @@ namespace PassingLight
                 yield return new WaitForSeconds(.65f);
                 music=Flow.GetComponent<JourneySound>();
                 Check(music.CurrentTrack==new[]{"","Valley","Reef","Tree"}[chapter] && music.AudibleSource,scene+" score");
+                Check(new[]{"Grass2","Grass6","Grass8"}.All(key=>Resources.Load<AudioClip>("Foley/"+key)),
+                    scene+" movement recordings loaded");
                 var movement = player.GetComponent<PlayerController>();
                 Check(movement.InWater == (chapter == 2), scene+" water state");
                 if (chapter == 2)
@@ -134,6 +136,9 @@ namespace PassingLight
                 Check(renderers.Any(r=>r.sprite && r.sprite.name==backdrop && r.enabled && !r.forceRenderingOff),scene+" visible "+backdrop);
                 if(chapter==1)
                 {
+                    Check(FindObjectsOfType<MeshRenderer>().Count(r=>r.name=="Willow limb" && r.enabled && !r.forceRenderingOff)==16,
+                        "three chime boughs and two forked seed branches");
+                    Check(!renderers.Any(r=>r.name.StartsWith("BellBranch_") && !r.forceRenderingOff),"no detached branch art");
                     foreach(var ledge in FindObjectsOfType<BoxCollider2D>().Where(c=>c.name.StartsWith("HighLedge_Seed")))
                         Check(renderers.Any(r=>r.sprite && (r.sprite.name=="Object_16" || r.sprite.name=="Object_19") &&
                             r.bounds.min.y<0 && r.bounds.Contains(ledge.bounds.center) && !r.forceRenderingOff),ledge.name+" grounded tree");

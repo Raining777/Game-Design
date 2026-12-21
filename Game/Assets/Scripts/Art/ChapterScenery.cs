@@ -31,7 +31,9 @@ namespace PassingLight
         readonly List<BoxCollider2D> caveZones = new List<BoxCollider2D>();
         Collider2D hero;
         bool underground;
-        readonly List<SpriteRenderer> forest = new List<SpriteRenderer>();
+        readonly List<Renderer> forest = new List<Renderer>();
+        readonly List<Mesh> limbs = new List<Mesh>();
+        Material willow;
         readonly List<SpriteRenderer> caveWalls = new List<SpriteRenderer>();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -126,6 +128,8 @@ namespace PassingLight
                 if (fill04) caveFill.Add(Place(fill04, new Vector2(74.5257f,-5.6286f), 18.0571f, 6.6629f, 5));
                 if (fill05) caveFill.Add(Place(fill05, new Vector2(93.76f,-2.7943f), 20.4571f, 16.4f, 5));
                 foreach (var patch in caveFill) patch.sharedMaterial = turf;
+                willow = Tint("35442e","abb162");
+                willow.mainTexture = Art("bark_willow").texture;
                 // The old tree sprites include the ledge itself. Replace both pieces together.
                 foreach (var ledge in FindObjectsOfType<BoxCollider2D>())
                 {
@@ -140,15 +144,35 @@ namespace PassingLight
                     forest.Add(tree);
                     var old = ledge.GetComponent<SpriteRenderer>();
                     if (old) old.forceRenderingOff = true;
-                    int first = transform.childCount;
-                    Surface(b, false, false, true);
-                    for (int i=first;i<transform.childCount;i++) forest.Add(transform.GetChild(i).GetComponent<SpriteRenderer>());
+                    // Each half forks out of the trunk. Keep the top flush with the physical ledge.
+                    foreach (int side in new[]{-1,1})
+                    {
+                        float x=b.center.x, y=b.max.y;
+                        Limb(new Vector2(x,y-1.89f), new Vector2(x+side*.11f,y-.44f),
+                            new Vector2(x+side*1.52f,y-.22f), new Vector2(x+side*b.extents.x,y-.04f),.36f,.045f,.35f);
+                    }
+                    var leaves=Place(Art("Branch3_Grad_1"),new Vector2(b.center.x+(valley?-.95f:1.02f),b.max.y-.55f),
+                        1.42f,1.06f,-1,moss);
+                    leaves.flipY=true;
+                    leaves.flipX=valley;
+                    forest.Add(leaves);
+                    for(int k=0;k<3;k++){
+                        float width=b.size.x/3;
+                        forest.Add(Place(Art("Tile_"+(10+k)),new Vector2(b.min.x+(k+.5f)*width,b.max.y-.08f),
+                            width+.01f,.22f,1,moss));
+                    }
                 }
-                // The two high branches originate on the far bank. Keep the trunks behind
-                // the chimes and below the camera so they cannot read as landing surfaces.
+                // The two high branches originate on the far bank behind the chimes.
                 var farLeaves = Tint("1c3937","819e65");
                 forest.Add(Place(Art("Object_19"),new Vector2(38.4f,10.6f),11.4f,30,-3,farLeaves));
                 forest.Add(Place(Art("Object_16"),new Vector2(64.9f,6.4f),13.8f,23,-3,farLeaves));
+                foreach(var chime in FindObjectsOfType<WindChime>())
+                {
+                    var anchor=(Vector2)chime.transform.position + Vector2.up*.38f;
+                    if(chime.name.StartsWith("WindChime_1")) Bough(new Vector2(28.12f,2.75f),anchor);
+                    if(chime.name.StartsWith("WindChime_Mid")) Bough(new Vector2(38.32f,2.45f),anchor);
+                    if(chime.name.StartsWith("WindChime_3")) Bough(new Vector2(65.45f,2.5f),anchor);
+                }
                 foreach (var cave in FindObjectsOfType<DarkCave>())
                     if (cave.TryGetComponent<BoxCollider2D>(out var zone)) caveZones.Add(zone);
                 var player = GameObject.FindWithTag("Player");
@@ -214,7 +238,7 @@ namespace PassingLight
                         s.sharedMaterial = Wash("17363b", "b1d9a0", .42f);
                         forest.Add(s);
                     }
-                    if (s.name.StartsWith("Tree_Level01_")) s.forceRenderingOff = true;
+                    if (s.name.StartsWith("Tree_Level01_") || s.name.StartsWith("BellBranch_")) s.forceRenderingOff = true;
                     if (s.name.StartsWith("Terrain_Level01_"))
                     {
                         s.sharedMaterial = turf;
@@ -336,6 +360,67 @@ namespace PassingLight
             return material;
         }
 
+        void Bough(Vector2 root, Vector2 hook)
+        {
+            float span=hook.x-root.x;
+            float dir=Mathf.Sign(span);
+            var shoulder=new Vector2(root.x+span*(dir<0?.31f:.38f),hook.y+(dir<0?.68f:.3f));
+            Limb(root,root+new Vector2(span*.015f,(hook.y-root.y)*.64f),shoulder+Vector2.left*span*.22f,shoulder,.52f,.19f,.38f);
+            Limb(shoulder,shoulder+Vector2.right*span*.23f+Vector2.up*.19f,hook-Vector2.right*span*.19f-Vector2.up*.19f,hook,.19f,.09f);
+            float length=Mathf.Abs(span);
+            var tip=hook+new Vector2(dir*(1.14f+.068f*length),dir<0?.86f:.49f);
+            Limb(hook,hook+Vector2.right*dir*.8f,tip-Vector2.up*.34f,tip,.105f,.015f);
+            var twig=shoulder+new Vector2(dir*(length>8?.68f:1.24f),dir<0?.84f:1.13f);
+            Limb(shoulder,shoulder+Vector2.up*.55f,twig-Vector2.right*dir*.64f,twig,.105f,.025f);
+            foreach(var end in new[]{twig,tip})
+            {
+                var leaf=Place(Art(end==tip?"Branch2_Grad_1":"Branch3_Grad_1"),
+                    end+new Vector2(dir*.24f,.35f),1.24f,1.08f,-1,moss);
+                leaf.color=Ink("b9cb88");
+                leaf.flipX=dir<0;
+                forest.Add(leaf);
+            }
+        }
+
+        // Bend the willow photograph along a tapered cubic strip with a shaded underside.
+        void Limb(Vector2 a,Vector2 b,Vector2 c,Vector2 d,float start,float end,float blend=0)
+        {
+            const int steps=24;
+            var v=new Vector3[(steps+1)*3];
+            var uv=new Vector2[v.Length];
+            var colors=new Color[v.Length];
+            var tris=new int[steps*12];
+            for(int i=0;i<=steps;i++)
+            {
+                float t=i/(float)steps,u=1-t;
+                Vector2 center=u*u*u*a+3*u*u*t*b+3*u*t*t*c+t*t*t*d;
+                Vector2 tangent=(u*u*(b-a)+2*u*t*(c-b)+t*t*(d-c)).normalized;
+                Vector2 normal=new Vector2(-tangent.y,tangent.x)*Mathf.Sign(d.x-a.x);
+                float radius=Mathf.Lerp(start,end,t);
+                for(int k=0;k<3;k++)
+                {
+                    int n=i*3+k;
+                    v[n]=center+normal*((k-1)*radius);
+                    uv[n]=new Vector2(.22f+k*.13f,t);
+                    float light=k==0?.65f:k==1?.94f:1.12f;
+                    colors[n]=new Color(light,light,light,blend>0 ? Mathf.SmoothStep(0,1,t/blend) : 1);
+                    if(i==steps || k==2) continue;
+                    int f=i*12+k*6;
+                    tris[f]=n; tris[f+1]=n+1; tris[f+2]=n+3;
+                    tris[f+3]=n+1; tris[f+4]=n+4; tris[f+5]=n+3;
+                }
+            }
+            var mesh=new Mesh {name="Willow limb",vertices=v,uv=uv,colors=colors,triangles=tris};
+            limbs.Add(mesh);
+            var limb=new GameObject(mesh.name);
+            limb.transform.SetParent(transform,false);
+            limb.AddComponent<MeshFilter>().sharedMesh=mesh;
+            var renderer=limb.AddComponent<MeshRenderer>();
+            renderer.sharedMaterial=willow;
+            renderer.sortingOrder=-2;
+            forest.Add(renderer);
+        }
+
         void Terrain(SpriteRenderer source)
         {
             Bounds b = source.bounds;
@@ -366,10 +451,10 @@ namespace PassingLight
             Surface(b, sea, tree);
         }
 
-        void Surface(Bounds b, bool sea, bool tree, bool bough = false)
+        void Surface(Bounds b, bool sea, bool tree)
         {
             float w=b.size.x, h=b.size.y, y=b.max.y;
-            float depth = bough ? .58f : Mathf.Min(1.06f,h+.06f);
+            float depth = Mathf.Min(1.06f,h+.06f);
             float tip = Mathf.Min(.85f,w*.46f);
             float mid = w-2*tip;
             float top = y+.06f-depth/2;
@@ -383,7 +468,7 @@ namespace PassingLight
                 float x=b.min.x+Mathf.Min(w-.25f, .38f+i*2.1f);
                 var tuft = Place(Art(sea?"Object_8":"Object_6"), new Vector2(x,y+.12f),.49f,.32f,1);
                 tuft.color = tree ? Ink("fadb88") : Ink("b7eddb");
-                if (bough || w<3 || i%3!=0) continue;
+                if (w<3 || i%3!=0) continue;
                 Place(Art(i%2==0 ? (tree?"Object_13":"Object_14") : "Object_2"),
                     new Vector2(x+.35f,y+.2f),1.45f,.56f,-1).color = Ink("b5c9be");
                 var vine=Place(Art(i%2==0?"Branch3_Grad_1":"Branch2_Grad_1"),
@@ -596,6 +681,7 @@ namespace PassingLight
         void OnDestroy()
         {
             moonlitTerrain?.Release();
+            foreach(var mesh in limbs) Destroy(mesh);
             foreach(var sprite in pieces.Values) Destroy(sprite);
             foreach(var palette in palettes) Destroy(palette);
         }
