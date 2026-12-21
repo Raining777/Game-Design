@@ -13,9 +13,9 @@ SWE305 Assignment 2 五人团队协作入口。计划制作参考《花之灵》
 ## 当前状态
 
 - 已建立 `Game/` 基础工程，使用 **Unity 2022.3.62f1 / 2D Built-In**。老师要求 f1，五人统一完整版本号。
-- 工程包含主菜单、三关及五人测试用的空白场景；游戏内容尚待团队制作。
+- 《Passing Light》已接入主菜单和三关。切换到 main 并 Pull 后，在 Unity Hub 打开 Game，打开 Assets/Scenes/MainMenu.unity 并点击 Play。
+- 当前版本包含自动存档、已解锁章节选择、左上角提示和轻量音效。Hoa 原声的 Intro、Hoa、Underwater、Rescue、Lullaby 及两段提示音已随工程提供，无需另外导入。
 - [A 的启动与交接清单](docs/11-a-startup.md) 记录本机准备、打开方法、验证结果和下一步。
-- 游戏名称、最终机制、其余成员角色对应及主要发布平台仍待确认。
 - 作业文件写明提交截止为 **2026 年 12 月 18 日 23:59**。演示日期另以 Moodle 公告为准。
 - 当前发起人已确认担任 A；其余 A–E 账号对应请在 [成员分工表](docs/02-team-roles.md) 中补齐。
 

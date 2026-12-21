@@ -42,5 +42,20 @@ Desktop.ini
 # Local scratch
 /work/
 
-# Local soundtrack supplied by the player, never publish the recordings.
+# Only include the seven approved soundtrack files used in the quiet mix.
 /Game/Assets/Resources/Sound/*.ogg
+/Game/Assets/Resources/Sound/*.ogg.meta
+!/Game/Assets/Resources/Sound/Cover.ogg
+!/Game/Assets/Resources/Sound/Cover.ogg.meta
+!/Game/Assets/Resources/Sound/Valley.ogg
+!/Game/Assets/Resources/Sound/Valley.ogg.meta
+!/Game/Assets/Resources/Sound/Reef.ogg
+!/Game/Assets/Resources/Sound/Reef.ogg.meta
+!/Game/Assets/Resources/Sound/Tree.ogg
+!/Game/Assets/Resources/Sound/Tree.ogg.meta
+!/Game/Assets/Resources/Sound/End.ogg
+!/Game/Assets/Resources/Sound/End.ogg.meta
+!/Game/Assets/Resources/Sound/Stamp.ogg
+!/Game/Assets/Resources/Sound/Stamp.ogg.meta
+!/Game/Assets/Resources/Sound/Win.ogg
+!/Game/Assets/Resources/Sound/Win.ogg.meta
