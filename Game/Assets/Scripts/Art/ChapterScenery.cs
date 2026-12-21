@@ -10,7 +10,12 @@ namespace PassingLight
     {
         readonly Dictionary<string, Sprite> pieces = new Dictionary<string, Sprite>();
         readonly List<Material> palettes = new List<Material>();
-        SpriteRenderer caveBackdrop, treeBackdrop;
+        SpriteRenderer caveBackdrop, nightGrove, heartwood, trunkShadow;
+        MoonlitTerrain moonlitTerrain;
+        const float DoorX = -8.5f;
+        Vector2 heartAnchor;
+        bool insideTree, sideReady;
+        readonly List<(Renderer art, bool interior)> treeLayers = new List<(Renderer, bool)>();
         readonly List<Drift> drifts = new List<Drift>();
         Camera lens;
         int chapter;
@@ -120,11 +125,34 @@ namespace PassingLight
                 if (player) hero = player.GetComponent<Collider2D>();
             }
             if (chapter == 3)
-                treeBackdrop = Place(Art("forest-background"),Vector2.zero,1,1,-20,Tint("11172f","577e82"));
+            {
+                nightGrove = Place(Art("Level03NightGrove"), Vector2.zero, 1, 1, -21);
+                heartwood = Place(Art("Level03Heartwood"), Vector2.zero, 1, 1, -20);
+                var player = GameObject.FindWithTag("Player");
+                if (player) hero = player.GetComponent<Collider2D>();
+                moonlitTerrain = new MoonlitTerrain(transform, nightGrove.sharedMaterial, originals);
+                var heart = FindObjectOfType<TreeHeart>();
+                heartAnchor = heart ? (Vector2)heart.transform.position : new Vector2(0, moonlitTerrain.WebTop + 1.75f);
+
+                // Share the full-rect painting geometry, including camera overscan.
+                // The shader positions both edges in world space, independent of parallax.
+                var shade = new Material(Resources.Load<Shader>("Grove/TrunkShadow"));
+                moonlitTerrain.SetShadowBounds(shade);
+                palettes.Add(shade);
+                trunkShadow = new GameObject("Trunk silhouette").AddComponent<SpriteRenderer>();
+                trunkShadow.transform.SetParent(heartwood.transform, false);
+                trunkShadow.sprite = heartwood.sprite;
+                trunkShadow.sharedMaterial = shade;
+                trunkShadow.sortingOrder = 1000;
+            }
 
             foreach (var s in originals)
             {
-                if (!s.enabled || !s.sprite || s.gameObject.scene != gameObject.scene) continue;
+                if (!s.sprite || s.gameObject.scene != gameObject.scene) continue;
+                // CheckpointNotifier enables its glow only after the player walks in.
+                if (chapter == 3 && s.sprite == glow && s.GetComponentInParent<CheckpointNotifier>())
+                    s.sharedMaterial = haze;
+                if (!s.enabled) continue;
                 // Legacy glow textures have non-zero edge alpha. Only soften decorative lights,
                 // never the darkness mask or the eel's gameplay warning.
                 if (s.sprite == glow || s.GetComponent<SeedBeamFx>()) s.sharedMaterial = haze;
@@ -140,8 +168,16 @@ namespace PassingLight
                         half.color=Ink("ffdf58");
                     }
                 }
-                if(s.sprite.name!="Square") continue;
                 string n = s.name.Split(' ')[0];
+                if (moonlitTerrain != null && moonlitTerrain.Replaces(s, n)) continue;
+                if (chapter == 3 && n == "Knot" && s.GetComponentInParent<GrowingRoot>() &&
+                    s.transform.parent.name.StartsWith("GrowingRoot_1"))
+                {
+                    // Keep LightReceiver's tint and pulse on the bud at the end of P2.
+                    s.sprite = Art("leaf_texture");
+                    s.sortingOrder = 1;
+                }
+                if(s.sprite.name!="Square") continue;
                 // Level 1 willow now shows as a long wind chime (bells on, no leaves): see Level01.unity.
                 if (n == "Spawn" || n == "Seed" || n.StartsWith("TunnelBackground") || n == "Cave_Backdrop")
                     { s.forceRenderingOff = true; continue; }
@@ -177,21 +213,10 @@ namespace PassingLight
                     }
                 }
             }
-            if (chapter == 3)
-            {
-                // Branch silhouettes behind the trunk, anchored to the walls.
-                for(int i=0;i<28;i++) // the trunk now climbs to y 62
-                {
-                    float side=i%2==0 ? 1 : -1;
-                    var branch=Place(Art(i%3==0?"Branch2_Grad_1":"Branch3_Grad_1"),
-                        new Vector2(6.8f*side,3.5f+i*2.1f),3.9f+Mathf.Cos(i),5.2f,-5);
-                    branch.flipX=side>0;
-                    branch.color=Ink("122939b0");
-                }
-            }
             foreach (var c in FindObjectsOfType<WaterCurrent>()) Stream(c, true);
             foreach (var c in FindObjectsOfType<UnderwaterVent>()) Stream(c, false);
             foreach (var c in FindObjectsOfType<WindColumn>()) Stream(c, false);
+            if (heartwood) RegisterTreeLayers();
             for (int i=0; i<32; i++)
                 drifts.Add(new Drift(Place(sea ? ring : glow, Vector2.zero, 1, 1, 2),
                     new Bounds(), i, false, sea ? Ink("bbffff") : Ink("ffe998")));
@@ -289,16 +314,6 @@ namespace PassingLight
                 caveFillAlpha = Mathf.MoveTowards(caveFillAlpha, inside ? 0 : 1, 3 * Time.deltaTime);
                 foreach (var s in caveFill) s.color = new Color(1, 1, 1, caveFillAlpha);
             }
-            foreach (var stream in leafStreams)
-            {
-                if(!stream) continue;
-                for(int j=0;j<stream.childCount;j++)
-                {
-                    var child=stream.GetChild(j);
-                    if(child.TryGetComponent<SpriteRenderer>(out var leaf) && leaf.sprite && leaf.sprite.name=="Square")
-                        leaf.sprite=Art("leaf_texture");
-                }
-            }
             elapsed+=Time.deltaTime;
             Vector2 cameraPos=lens.transform.position;
             float height=lens.orthographicSize*2, width=height*lens.aspect;
@@ -322,19 +337,23 @@ namespace PassingLight
                         cameraPos.y + (.5f - panY) * slack.y, -.1f);
                 }
             }
-            if (treeBackdrop)
+            if (heartwood)
+                FrameAncientTree(cameraPos, new Vector2(width, height));
+            foreach (var stream in leafStreams)
             {
-                float panX = Mathf.InverseLerp(-52, 7, cameraPos.x);
-                float panY = Mathf.InverseLerp(0, 29, cameraPos.y);
-                treeBackdrop.transform.position = new Vector3(cameraPos.x + (.5f - panX) * width * .18f,
-                    cameraPos.y + (.5f - panY) * height * .18f, 4);
-                treeBackdrop.transform.localScale = new Vector3(width * 1.21f,
-                    height * 1.21f / treeBackdrop.sprite.bounds.size.y, 1);
+                if (!stream) continue;
+                bool hidden = heartwood && InTrunk(stream.position) != insideTree;
+                foreach (Transform child in stream)
+                {
+                    if (!child.TryGetComponent<SpriteRenderer>(out var leaf)) continue;
+                    if (leaf.sprite && leaf.sprite.name == "Square") leaf.sprite = Art("leaf_texture");
+                    if (heartwood) leaf.forceRenderingOff = hidden;
+                }
             }
             foreach(var d in drifts)
             {
                 bool air=d.area.size.x==0;
-                if (!air && Mathf.Abs(cameraPos.x-d.area.center.x)>width*.6f+d.area.extents.x)
+                if (!air && ((heartwood && InTrunk(d.area.center) != insideTree) || Mathf.Abs(cameraPos.x-d.area.center.x)>width*.6f+d.area.extents.x))
                 { d.sprite.enabled=false; continue; }
                 d.sprite.enabled=true;
                 int i=d.index;
@@ -357,8 +376,83 @@ namespace PassingLight
             }
         }
 
+        // Only mask artwork. The door, player, shared ground and game logic stay live.
+        void RegisterTreeLayers()
+        {
+            // Moving leaves are scoped by their source instead of their spawn position.
+            var moving = new HashSet<Renderer>();
+            foreach (var drift in drifts) moving.Add(drift.sprite);
+            foreach (var r in FindObjectsOfType<Renderer>(true))
+            {
+                if (r.gameObject.scene != gameObject.scene || r.forceRenderingOff ||
+                    r == heartwood || r == trunkShadow || r == nightGrove || moving.Contains(r) ||
+                    r.name.StartsWith("BarkDoorArt") || (hero && r.transform.IsChildOf(hero.transform)) ||
+                    r.GetComponentInParent<LightOrb>() || r.GetComponentInParent<FallingLeafStream>() ||
+                    r.GetComponentInParent<Canvas>() || (lens && r.transform.IsChildOf(lens.transform))) continue;
+                if (!(r is SpriteRenderer)) continue;
+                if (r.TryGetComponent<SoftGlowPulse>(out var pulse) && pulse.receiver &&
+                    pulse.receiver.name.StartsWith("BarkDoor_HighBranch")) continue;
+                treeLayers.Add((r, InTrunk(r.transform.position)));
+            }
+        }
+
+        // The left half of the web (including checkpoint 5) extends beyond the
+        // entrance x. Above the lower shoulder there is no exterior forest.
+        bool InTrunk(Vector2 point, float tolerance = 0f) =>
+            point.y >= moonlitTerrain.WebBottom - 1f || point.x > DoorX + tolerance;
+
+        void FrameAncientTree(Vector2 camera, Vector2 view)
+        {
+            var position = hero ? (Vector2)hero.transform.position : camera;
+            bool next = InTrunk(position, !sideReady ? 0f : insideTree ? -.06f : .06f);
+            if (!sideReady || next != insideTree)
+            {
+                insideTree = next;
+                sideReady = true;
+                foreach (var layer in treeLayers)
+                    if (layer.art) layer.art.forceRenderingOff = layer.interior != insideTree;
+                nightGrove.enabled = !insideTree;
+                moonlitTerrain.ShowInterior(insideTree);
+                heartwood.enabled = trunkShadow.enabled = insideTree;
+            }
+            if (nightGrove.enabled)
+            {
+                Vector2 pan = new Vector2(Mathf.InverseLerp(-52, -10, camera.x),
+                                          Mathf.InverseLerp(-2, 17, camera.y));
+                FramePainting(nightGrove, camera, view, 45f, pan);
+            }
+            if (!heartwood.enabled) return;
+
+            // Keep the mossy ridge behind TreeHeart as the player crosses the chamber.
+            // The lower shaft scrolls more slowly to give depth to the foreground web.
+            float width = Mathf.Max(23f, Mathf.Max(view.x, view.y / 3f) * 1.02f);
+            Vector2 size = new Vector2(width, width * 3);
+            Vector2 slack = size - view;
+            Vector2 ridge = new Vector2(.39f, .854f);
+            Vector2 center = heartAnchor - Vector2.Scale(ridge - Vector2.one * .5f, size);
+            float horizontal = Mathf.Clamp01(.5f + (camera.x - center.x) / slack.x);
+            float vertical = Mathf.Clamp01(.5f + (camera.y - center.y) / slack.y);
+            float upper = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(heartAnchor.y - 12f, heartAnchor.y, camera.y));
+            float span = Mathf.Lerp(10f, moonlitTerrain.WebHalfWidth + 1f,
+                Mathf.SmoothStep(0, 1, Mathf.InverseLerp(moonlitTerrain.WebBottom - 6f, moonlitTerrain.WebBottom, camera.y)));
+            Vector2 shaftPan = new Vector2(Mathf.InverseLerp(-span, span, camera.x),
+                                           Mathf.InverseLerp(0, moonlitTerrain.Ceiling + 4f, camera.y));
+            Vector2 panInside = Vector2.Lerp(shaftPan, new Vector2(horizontal, vertical), upper);
+            FramePainting(heartwood, camera, view, width, panInside);
+        }
+
+        static void FramePainting(SpriteRenderer layer, Vector2 camera, Vector2 view, float minWidth, Vector2 pan)
+        {
+            Vector2 size = layer.sprite.bounds.size;
+            float scale = Mathf.Max(minWidth / size.x, Mathf.Max(view.x / size.x, view.y / size.y) * 1.01f);
+            Vector2 offset = Vector2.Scale(Vector2.one * .5f - pan, size * scale - view);
+            layer.transform.localScale = new Vector3(scale, scale, 1);
+            layer.transform.position = new Vector3(camera.x + offset.x, camera.y + offset.y, 4);
+        }
+
         void OnDestroy()
         {
+            moonlitTerrain?.Release();
             foreach(var sprite in pieces.Values) Destroy(sprite);
             foreach(var palette in palettes) Destroy(palette);
         }
