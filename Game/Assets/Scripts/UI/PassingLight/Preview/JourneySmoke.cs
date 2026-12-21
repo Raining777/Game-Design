@@ -111,6 +111,10 @@ namespace PassingLight
                 yield return new WaitForSeconds(.07f);
                 Check(motion.GetCurrentAnimatorStateInfo(0).IsName("FireflyJump"),scene+" jump animation");
                 yield return new WaitForSeconds(.65f);
+                var movement = player.GetComponent<PlayerController>();
+                Check(movement.InWater == (chapter == 2), scene+" water state");
+                if (chapter == 2)
+                    Check(Mathf.Approximately(player.GetComponent<Rigidbody2D>().gravityScale, movement.waterGravityScale), "underwater gravity");
                 var renderers=FindObjectsOfType<SpriteRenderer>();
                 string backdrop=chapter==1 ? "Glade" : chapter==2 ? "Reef" : "Level03NightGrove";
                 Check(renderers.Any(r=>r.sprite && r.sprite.name==backdrop && r.enabled && !r.forceRenderingOff),scene+" visible "+backdrop);
@@ -177,6 +181,8 @@ namespace PassingLight
                             var controller=player.GetComponent<PlayerController>();
                             // Checkpoint_0 is above the root bank. Verify the landing using the player ground sensor.
                             bool onBank = chapter==3 && cp.name=="Checkpoint_0";
+                            if (chapter == 2)
+                                Check(controller.InWater && Mathf.Approximately(player.GetComponent<Rigidbody2D>().gravityScale, controller.waterGravityScale), "water after "+cp.name);
                             bool settled = onBank
                                 ? Mathf.Abs(player.position.x-cp.transform.position.x)<.15f &&
                                   Mathf.Abs(player.GetComponent<Collider2D>().bounds.min.y-4.2f)<.1f &&
