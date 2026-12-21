@@ -3,6 +3,7 @@ Shader "PassingLight/CanopyTint" {
   [PerRendererData] _MainTex ("Art", 2D) = "white" {}
   _Feather ("Feather",Float) = 0
   _Opaque ("Opaque back layer",Float) = 0
+  _Reef ("Reef",Float) = 0
   _Silk ("Silk",Float) = 0
   _Wash ("Original colour",Range(0,1)) = 0
   _UseGround ("Terrain mask",Float) = 0
@@ -21,13 +22,16 @@ Shader "PassingLight/CanopyTint" {
    #include "UnityCG.cginc"
    struct v2f { float4 vertex:SV_POSITION; float2 uv:TEXCOORD0; fixed4 color:COLOR; float2 world:TEXCOORD1; };
    sampler2D _MainTex, _Ground;
-   float _UseGround, _Wash;
+   float _UseGround, _Wash, _Reef;
    float _Feather, _Opaque, _Silk;
    fixed4 _Dark, _Light;
    v2f vert(appdata_full v) {
      v2f o; o.vertex=UnityObjectToClipPos(v.vertex); o.uv=v.texcoord.xy; o.color=v.color; o.world=mul(unity_ObjectToWorld,v.vertex).xy; return o;
    }
    fixed4 frag(v2f i):SV_Target {
+     if (_Reef > .5) {
+       i.uv+=float2(.0011*sin(i.world.y*2.2+_Time.y*1.4),.0016*cos(i.world.x*1.1+_Time.y));
+     }
      fixed4 t=tex2D(_MainTex,i.uv);
      if (_UseGround > .5) {
        // Original terrain only supplies the cutout. Match texture phase across all six pieces.
@@ -46,15 +50,27 @@ Shader "PassingLight/CanopyTint" {
                          + tex2D(_MainTex,i.uv+dy).rgb + tex2D(_MainTex,i.uv-dy).rgb)*.125;
        float value = dot(LinearToGammaSpace(paint),float3(.25,.58,.17));
        float3 toned = lerp(_Dark.rgb,_Light.rgb,smoothstep(.02,.86,value));
-       return fixed4(lerp(toned,paint,_Wash),1)*i.color;
+       float3 water=lerp(toned,paint,_Wash);
+       if (_Reef > .5) {
+         float q=i.world.x*.77-i.world.y*.32+.21*sin(_Time.y*.8+i.world.y*.12);
+         float ray=pow(saturate(.5+.5*sin(q+.22*sin(3*q+_Time.y*.7))),7);
+         water+=float3(.018,.064,.077)*ray*(.55+.45*sin(1.8*q+_Time.y*.36))*smoothstep(.08,.85,i.uv.y);
+       }
+       return fixed4(water,1)*i.color;
      }
      if (_Silk > .5) {
        // A fine specular core and soft rims along the short axis of a strand.
        float2 rate = fwidth(i.uv);
        float d = abs((rate.x > rate.y ? i.uv.x : i.uv.y) - .5) * 2;
-       float rim = 1 - smoothstep(.65,1,d);
+       float along=rate.x>rate.y?i.uv.y:i.uv.x;
+       float gold=step(i.color.b*1.35,i.color.r);
+       float glint=pow(saturate(.5+.5*sin(along*13-_Time.y*2.2+i.world.y*.6)),12);
+       d+=.055*sin(along*35+i.world.x+_Time.y);
+       float rim = 1 - smoothstep(.44,.94,d);
        float shine = 1 - smoothstep(.05,.46,d);
-       return fixed4(i.color.rgb * (.56 + .44 * shine), i.color.a * (.46 + .54 * rim));
+       float3 thread=lerp(float3(.62,.81,.86),float3(1,.82,.32),gold);
+       float bead=gold*(1-smoothstep(.02,.12,abs(along-.5)));
+       return fixed4(thread*(.71+.28*shine+.16*glint+.24*bead), i.color.a*(.16+.84*rim)*(.79+.21*gold));
      }
      t.a = lerp(t.a,1,_Opaque);
      t.a *= lerp(1,1-smoothstep(.05,.5,length(i.uv-.5)),_Feather);

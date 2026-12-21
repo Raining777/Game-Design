@@ -32,6 +32,8 @@ public class PlayerController : MonoBehaviour
     bool isGrounded;
     float moveInput;
     int jumpsLeft;
+    float graceUntil = -1, bufferedUntil = -1;
+    public event System.Action Jumped;
     float stunTimer;
 
     float normalGravityScale;
@@ -68,9 +70,9 @@ public class PlayerController : MonoBehaviour
     }
 
     void OnEnable()  { HazardEvents.PlayerStunned += OnStunned; }
-    void OnDisable() { HazardEvents.PlayerStunned -= OnStunned; }
+    void OnDisable() { bufferedUntil = graceUntil = -1; HazardEvents.PlayerStunned -= OnStunned; }
 
-    public void ResetJumps() { jumpsLeft = maxJumps; }
+    public void ResetJumps() { jumpsLeft = maxJumps; bufferedUntil = graceUntil = -1; }
     public void ClearStun()  { stunTimer = 0f; }
 
     // Called by WaterZone when the player enters or leaves water
@@ -109,18 +111,24 @@ public class PlayerController : MonoBehaviour
 
         //reset the jump time after fall (not reset when up, aviod jump one more time when start jump)
         if (isGrounded && rb.velocity.y <= 0.1f)
+        {
             jumpsLeft = maxJumps;
+            graceUntil = Time.time + .085f;
+        }
         // Going down the platform, counted as one time jump
-        else if (!isGrounded && jumpsLeft == maxJumps)
+        else if (!isGrounded && jumpsLeft == maxJumps && Time.time > graceUntil)
             jumpsLeft = maxJumps - 1;
 
         bool jumpPressed = Input.GetKeyDown(KeyCode.Space)
                 || Input.GetKeyDown(KeyCode.W)
                 || Input.GetKeyDown(KeyCode.UpArrow);
-        if (jumpPressed && jumpsLeft > 0)
+        if (jumpPressed) bufferedUntil = Time.time + .105f;
+        if (Time.time <= bufferedUntil && jumpsLeft > 0)
         {
             rb.velocity = new Vector2(rb.velocity.x, Mathf.Max(rb.velocity.y, CurrentJumpForce));
             jumpsLeft--;
+            graceUntil = bufferedUntil = -1;
+            Jumped?.Invoke();
         }
     }
 

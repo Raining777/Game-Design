@@ -18,10 +18,10 @@ namespace PassingLight
                 feather.wrapMode=TextureWrapMode.Clamp;
                 for(int row=0;row<32;row++)
                 for(int col=0;col<128;col++) {
-                    float edgeX=Mathf.Min(col,127-col)/19f;
-                    float edgeY=Mathf.Min(row,31-row)/9f;
+                    float edgeX=Mathf.Min(col,127-col)/27f;
+                    float edgeY=Mathf.Min(row,31-row)/13f;
                     float opacity=Mathf.SmoothStep(0,1,Mathf.Min(edgeX,edgeY));
-                    feather.SetPixel(col,row,new Color(.01f,.082f,.099f,opacity*.95f));
+                    feather.SetPixel(col,row,new Color(.01f,.082f,.099f,opacity*.80f));
                 }
                 feather.Apply(false,true);
             }

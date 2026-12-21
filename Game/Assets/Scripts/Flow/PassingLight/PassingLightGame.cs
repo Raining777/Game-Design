@@ -7,7 +7,7 @@ using UnityEngine.UI;
 namespace PassingLight
 {
     [DefaultExecutionOrder(-100)]
-    public sealed class PassingLightGame : MonoBehaviour
+    public sealed partial class PassingLightGame : MonoBehaviour
     {
         public enum View { Menu, Controls, Story, Title, Playing, Paused, Confirm, Restoring, Complete, ChapterEnd, Loading, Options }
         public PassingLightUI ui;
@@ -47,11 +47,14 @@ namespace PassingLight
             ui.ConfigureChapter(chapter);
             ui.OpenBook(isMenu, chapter);
             Wire();
+            SetupJourney();
+            gameObject.AddComponent<JourneySound>();
+            if (!isMenu && !previewInPlace) gameObject.AddComponent<TrailEffects>();
         }
         void Start()
         {
             if(Session!=null) {Session.Changed+=OnSnapshot;Session.Notice+=Notify;Session.RecoveryRequested+=OnFall;Session.ExitReached+=OnExit;OnSnapshot(Session.Snapshot);}
-            if(isMenu)SetView(View.Menu);else ShowTitle();
+            if(isMenu)SetView(View.Menu);else {PrepareChapter();ShowTitle();}
         }
         void OnDestroy()
         {
@@ -62,8 +65,11 @@ namespace PassingLight
         {
             Bind(isMenu?ui.menuOptions:ui.pauseOptions,()=>SetView(View.Options));
             Bind(ui.backOptions,CloseOptions);
-            Bind(ui.startButton,BeginJourney);Bind(ui.howButton,()=>SetView(View.Controls));Bind(ui.controlsBack,()=>SetView(View.Menu));
-            Bind(ui.quitButton,()=>Ask("Quit the journey?","This journey is not saved.\nYou can always begin again.","Quit",Quit));
+            Bind(ui.startButton,()=>{
+                if(Saved>0)Ask("Begin a new journey?","Continue will switch to the new journey.\nUnlocked chapters stay available.","Begin",BeginJourney);
+                else BeginJourney();
+            });Bind(ui.howButton,()=>SetView(View.Controls));Bind(ui.controlsBack,()=>SetView(View.Menu));
+            Bind(ui.quitButton,()=>Ask("Quit the journey?","Your last checkpoint is saved.","Quit",Quit));
             Bind(ui.storyNext,NextStory);Bind(ui.storySkip,EnterLevel);Bind(ui.titleEnter,EnterPlay);
             Bind(ui.pauseOpen,Pause);Bind(ui.resumeButton,Resume);
             Bind(ui.checkpointButton,AskCheckpoint);Bind(ui.restartButton,AskRestart);Bind(ui.menuButton,AskMenu);
@@ -78,18 +84,19 @@ namespace PassingLight
             SetView(isMenu?View.Menu:View.Paused);
             ui.Focus(isMenu?ui.menuOptions:ui.pauseOptions);
         }
-        void Bind(Button b,Action a) {b.onClick.RemoveAllListeners();b.onClick.AddListener(()=>a());}
+        void Bind(Button b,Action a) {b.onClick.RemoveAllListeners();b.onClick.AddListener(()=>{JourneySound.Play("Choose");a();});}
         void Update()
         {
             if(Input.GetKeyDown(KeyCode.Escape))
             {
-                if(Current==View.Options)CloseOptions();else if(Current==View.ChapterEnd && ui.EndingPlaying)ui.FinishEnding();else if(Current==View.Playing)Pause();else if(Current==View.Paused)Resume();else if(Current==View.Confirm)Cancel();else if(Current==View.Controls || Current==View.Story)SetView(View.Menu);
+                if(Current==View.Menu && ui.MapOpen)ui.ToggleMap(false);else if(Current==View.Options)CloseOptions();else if(Current==View.ChapterEnd && ui.EndingPlaying)ui.FinishEnding();else if(Current==View.Playing)Pause();else if(Current==View.Paused)Resume();else if(Current==View.Confirm)Cancel();else if(Current==View.Controls || Current==View.Story)SetView(View.Menu);
             }
             if((Current==View.Playing || Current==View.Paused) && Input.GetKeyDown(KeyCode.R))AskCheckpoint();
             if(Current==View.Title && (Input.GetKeyDown(KeyCode.Return)||Input.GetKeyDown(KeyCode.Space)))EnterPlay();
         }
         public void SetView(View v)
         {
+            if (v==View.Paused) SaveTrail();
             Current=v;bool playable=v==View.Playing;
             Time.timeScale=(v==View.Options||v==View.Paused||v==View.Confirm||v==View.Complete||v==View.ChapterEnd)?0:1;
             if(v==View.Paused)ui.PlayPauseEntrance();
@@ -110,7 +117,7 @@ namespace PassingLight
             switch(v)
             {
                 case View.Options:ui.SelectVolume();break;
-                case View.Menu:ui.Focus(ui.startButton);break;case View.Controls:ui.Focus(ui.controlsBack);break;
+                case View.Menu:ui.Focus(ui.MapOpen ? ui.routes[0] : (Saved>0 && ui.continueRun ? ui.continueRun : ui.startButton));break;case View.Controls:ui.Focus(ui.controlsBack);break;
                 case View.Story:ui.Focus(ui.storyNext);break;case View.Title:ui.Focus(ui.titleEnter);break;
                 case View.Paused:ui.Focus(ui.resumeButton);break;case View.Confirm:ui.Focus(ui.cancelButton);break;
                 case View.Complete:ui.Focus(ui.completeNext);break;case View.ChapterEnd:ui.Focus(ui.EndFocus);break;
@@ -187,10 +194,14 @@ namespace PassingLight
         }
         IEnumerator IntroToasts()
         {
-            Notify("A / D to move   |   SPACE to jump   |   E to share your light",4.5f);
+            if (chapter == 1) Notify("A / D to move    ·    Space twice to double jump    ·    E to share light",4.5f);
+            else if (chapter == 2) Notify("Ride the bubbles up. Jump at the top to leave the current.",4.5f);
+            else Notify("Stand on a branch tip. Let it bend, then jump for a boost.",4.5f);
             yield return new WaitForSecondsRealtime(4.9f);
             if(Current!=View.Playing)yield break;
-            Notify("R to return to your checkpoint   |   ESC to pause",3.5f);
+            Notify(chapter==1 ? "R to return to your checkpoint    ·    Esc to pause" :
+                chapter==2 ? "Blue streams push you sideways. Watch the drifting sparks." :
+                "Dry leaves crumble quickly. Keep climbing.",3.5f);
             yield return new WaitForSecondsRealtime(3.9f);
             if(Current!=View.Playing)yield break;
             Notify(chapter==3 ? "Collect three seeds, then give your light to the tree heart." :
@@ -207,7 +218,7 @@ namespace PassingLight
         IEnumerator ResumeAfter(float seconds){yield return new WaitForSecondsRealtime(seconds);SetView(View.Playing);}
         public void AskCheckpoint() {if(Current!=View.Playing&&Current!=View.Paused)return;Ask("Return to the checkpoint?","Your seeds will stay with you.\nThe light returns and the plants fall asleep.","Return",()=>StartCoroutine(Recover()));}
         public void AskRestart() {Ask("Restart this level?","This level's seeds will be cleared.\nYou will return to the chapter entrance.","Restart",Restart);}
-        public void AskMenu() {Ask("Return to the main menu?","This journey's progress will be cleared.\nA new journey starts in the valley.","Main Menu",ReturnToMenu);}
+        public void AskMenu() {Ask("Return to the main menu?","Your seeds and last checkpoint will be saved.","Main Menu",ReturnToMenu);}
         void Ask(string title,string body,string action,Action callback)
         {
             confirmOrigin=Current;confirmAction=callback;ui.confirmTitle.text=title;ui.confirmBody.text=body;
@@ -217,6 +228,7 @@ namespace PassingLight
         public void Accept() {if(Current!=View.Confirm)return;var a=confirmAction;confirmAction=null;a?.Invoke();}
         void Restart()
         {
+            if(!previewInPlace) ClearTrail();
             if(!previewInPlace) completedMask &= ~(1 << (chapter-1));
             Time.timeScale=1;
             if(chapter>1 && !previewInPlace)
@@ -260,12 +272,12 @@ namespace PassingLight
             yield return new WaitForSecondsRealtime(seconds);
             ui.ToastHide();
         }
-        void OnFall() {if(Current==View.Playing)StartCoroutine(Recover());}
-        IEnumerator Recover()
+        void OnFall() {if(Current==View.Playing)StartCoroutine(Recover(false));}
+        IEnumerator Recover(bool manual=true)
         {
             SetView(View.Restoring);Time.timeScale=1;ui.fade.blocksRaycasts=true;
             for(float t=0;t<.24f;t+=Time.unscaledDeltaTime){ui.fade.alpha=t/.24f;yield return null;}
-            ui.fade.alpha=1;Session?.RestoreCheckpoint();yield return new WaitForSecondsRealtime(.14f);
+            ui.fade.alpha=1;if(manual)Session?.RestoreCheckpoint();yield return new WaitForSecondsRealtime(.14f);
             for(float t=0;t<.28f;t+=Time.unscaledDeltaTime){ui.fade.alpha=1-t/.28f;yield return null;}
             ui.fade.alpha=0;ui.fade.blocksRaycasts=false;SetView(View.Playing);
             Notify(firstRecovery?"You wake at your checkpoint. Your seeds stay with you.":"Your seeds are safe. Try again.");
@@ -275,6 +287,7 @@ namespace PassingLight
         {
             if(Current!=View.Playing || Session==null || !Session.Snapshot.canExit) return;
             if(!previewInPlace) completedMask |= 1 << (chapter-1);
+            FinishChapter();
             if(chapter==3)
             {
                 ui.ShowJourneyResult(JourneySeeds);
@@ -290,6 +303,7 @@ namespace PassingLight
         }
         void ReturnToMenu()
         {
+            SaveTrail();
             if(previewInPlace){Session?.RestartLevel();SetView(View.Menu);return;}
             StartCoroutine(Load("MainMenu"));
         }

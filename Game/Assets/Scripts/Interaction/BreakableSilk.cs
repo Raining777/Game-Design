@@ -79,6 +79,14 @@ public class BreakableSilk : MonoBehaviour
         }
     }
 
+    public void RestoreGap()
+    {
+        if (IsBroken) return;
+        state = State.Broken;
+        silk.enabled = false;
+        if (visual) visual.enabled = false;
+    }
+
     private void Snap()
     {
         state = State.Broken;

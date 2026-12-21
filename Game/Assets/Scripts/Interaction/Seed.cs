@@ -63,6 +63,16 @@ public class Seed : MonoBehaviour
         StartCoroutine(CollectAnimation());
     }
 
+    public bool Taken => collected;
+    public void RestoreCollected()
+    {
+        if (collected) return;
+        collected = true;
+        seedCollider.enabled = false;
+        gameObject.SetActive(false);
+        LevelProgress.Current.CollectSeed();
+    }
+
     private IEnumerator CollectAnimation()
     {
         Vector3 from = transform.position;

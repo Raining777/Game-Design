@@ -35,7 +35,9 @@ public class LevelProgress : MonoBehaviour
 
     private void Update()
     {
-        if (Input.GetKeyDown(debugRestartKey)) RestartProgress();
+#if UNITY_EDITOR
+        if (gameObject.scene.name=="Sandbox_C" && Input.GetKeyDown(debugRestartKey)) RestartProgress();
+#endif
     }
 
     public void CollectSeed()

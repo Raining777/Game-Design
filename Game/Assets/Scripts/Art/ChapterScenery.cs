@@ -113,7 +113,7 @@ namespace PassingLight
             var originals = FindObjectsOfType<SpriteRenderer>();
             if (chapter == 1)
             {
-                turf = Ground("1a322b", "b1cb56");
+                turf = Ground("1a362f", "9fb974");
                 grotto = Ground("101928", "669198");
                 var caveArt = Resources.Load<Sprite>("Grove/Level01Cave");
                 caveBackdrop = Place(caveArt, Vector2.zero, 1, 1, -2);
@@ -216,6 +216,7 @@ namespace PassingLight
                 {
                     s.sprite = Art("Reef");
                     s.sharedMaterial = Wash("113952","3199a9",.14f);
+                    s.sharedMaterial.SetFloat("_Reef",1);
                 }
                 if (sea && s.sprite.name == "CrabReef_Moss_v1") s.sharedMaterial = reef;
                 if (sea && s.name == "CoralWash Art" && s.sortingOrder == -4 &&
@@ -502,12 +503,12 @@ namespace PassingLight
                 }
                 var p=d.left?new Vector2(1-t,across):new Vector2(across,t);
                 d.sprite.transform.position=area.min+Vector3.Scale(area.size,p);
-                float size=(air ? .115f : .215f)*(1+i%4*.32f);
+                float size=(air ? .115f : .285f)*(1+i%4*.32f);
                 d.sprite.transform.localScale=d.left?new Vector3(size*2.25f,.065f,1):Vector3.one*size;
                 Color tint=d.color;
                 if (air && underground) tint = Ink("92dce6");
                 float edge = Mathf.SmoothStep(0,1,Mathf.Min(across,1-across)*12);
-                float intensity = air ? (underground ? .17f : .31f) : .73f;
+                float intensity = air ? (underground ? .17f : .31f) : .92f;
                 tint.a = Mathf.Sin(t * Mathf.PI) * edge * intensity;
                 d.sprite.color=tint;
             }

@@ -50,9 +50,16 @@ namespace PassingLight
         IEnumerator Start()
         {
             DontDestroyOnLoad(gameObject);
-            deadline=Time.realtimeSinceStartup+90;
+            deadline=Time.realtimeSinceStartup+150;
             yield return null;
             yield return AwaitView("MainMenu",View.Menu);
+            yield return new WaitForSecondsRealtime(.45f);
+            var music=Flow.GetComponent<JourneySound>();
+            Check(music.CurrentTrack=="Cover" && music.AudibleSource,"cover music");
+            Flow.ui.chapters.onClick.Invoke();
+            Check(Flow.ui.MapOpen && Flow.ui.routes[0].interactable,"chapter index");
+            Flow.ui.mapBack.onClick.Invoke();
+            Check(!Flow.ui.MapOpen,"chapter index back");
             CheckPainting(Flow.ui.menu,"Cover");
             CheckPainting(Flow.ui.controls,"Valley");
             CheckPainting(Flow.ui.options,"Crossing");
@@ -68,6 +75,7 @@ namespace PassingLight
             Flow.ui.cancelButton.onClick.Invoke();
             yield return AwaitView("MainMenu",View.Menu);
             Flow.ui.startButton.onClick.Invoke();
+            if(Flow.Current==View.Confirm)Flow.Accept();
             yield return AwaitView("MainMenu",View.Story);
             for(int i=0;i<4;i++) {
                 if(i>0)Flow.ui.storyNext.onClick.Invoke();
@@ -111,6 +119,8 @@ namespace PassingLight
                 yield return new WaitForSeconds(.07f);
                 Check(motion.GetCurrentAnimatorStateInfo(0).IsName("FireflyJump"),scene+" jump animation");
                 yield return new WaitForSeconds(.65f);
+                music=Flow.GetComponent<JourneySound>();
+                Check(music.CurrentTrack==new[]{"","Valley","Reef","Tree"}[chapter] && music.AudibleSource,scene+" score");
                 var movement = player.GetComponent<PlayerController>();
                 Check(movement.InWater == (chapter == 2), scene+" water state");
                 if (chapter == 2)
@@ -175,9 +185,11 @@ namespace PassingLight
                         {
                             yield return MoveTo(player,cp.transform.position);
                             Check(Vector2.Distance(player.GetComponent<PlayerRespawn>().respawnPoint,cp.transform.position)<.1f,scene+" saved checkpoint");
+                            int before = player.GetComponent<PlayerRespawn>().RecoveryCount;
                             HazardEvents.HitPlayer(gameObject);
                             Check(Vector2.Distance(player.position,cp.transform.position)<.1f,scene+" exact respawn "+cp.name);
                             yield return AwaitView(scene,View.Playing);
+                            Check(player.GetComponent<PlayerRespawn>().RecoveryCount == before + 1, scene+" single recovery");
                             var controller=player.GetComponent<PlayerController>();
                             // Checkpoint_0 is above the root bank. Verify the landing using the player ground sensor.
                             bool onBank = chapter==3 && cp.name=="Checkpoint_0";
@@ -226,6 +238,8 @@ namespace PassingLight
                     Check(PassingLightGame.JourneySeeds==9,"all nine seeds");
                     Check(Flow.ui.EndingPlaying && Flow.ui.EndFocus.gameObject.activeInHierarchy,"ending controls");
                     yield return new WaitForSecondsRealtime(.5f);
+                    yield return new WaitForSecondsRealtime(.65f);
+                    Check(Flow.GetComponent<JourneySound>().CurrentTrack=="End" && Flow.GetComponent<JourneySound>().AudibleSource,"ending score");
                     Flow.ui.EndFocus.onClick.Invoke();
                     Check(!Flow.ui.EndingPlaying && Flow.ui.demoReplay.gameObject.activeInHierarchy,"skip reveals replay");
                     Flow.ui.demoMenu.onClick.Invoke();

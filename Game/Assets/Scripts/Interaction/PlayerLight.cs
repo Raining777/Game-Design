@@ -56,7 +56,9 @@ public class PlayerLight : MonoBehaviour
     private void Update()
     {
         if (Input.GetKeyDown(interactKey)) TryInteract();
-        if (Input.GetKeyDown(debugResetKey)) ResetAllLight();
+#if UNITY_EDITOR
+        if (gameObject.scene.name == "Sandbox_C" && Input.GetKeyDown(debugResetKey)) ResetAllLight();
+#endif
     }
 
     private void TryInteract()
@@ -130,15 +132,16 @@ public class PlayerLight : MonoBehaviour
     }
 
     // Finds the nearest receiver in range.
-    private LightReceiver FindNearestReceiver()
+    readonly List<Collider2D> nearby = new List<Collider2D>(16);
+    public LightReceiver FindNearestReceiver()
     {
         Vector2 origin = transform.position;
-        Collider2D[] hits = Physics2D.OverlapCircleAll(origin, interactRange);
+        Physics2D.OverlapCircle(origin, interactRange, new ContactFilter2D().NoFilter(), nearby);
 
         LightReceiver nearest = null;
         float bestDistance = float.MaxValue;
 
-        foreach (Collider2D hit in hits)
+        foreach (Collider2D hit in nearby)
         {
             LightReceiver receiver = hit.GetComponentInParent<LightReceiver>();
             if (receiver == null || !receiver.UsesPlayerLight) continue; // Touch-activated objects are not E targets

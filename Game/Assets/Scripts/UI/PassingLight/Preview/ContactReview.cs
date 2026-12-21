@@ -55,6 +55,41 @@ namespace PassingLight
             Check(feet.IsTouching(surface) && player.HasSupport(),surface.name+" support "+dx);
         }
 
+        IEnumerator ReviewWeb()
+        {
+            var white=FindObjectsOfType<BoxCollider2D>().Where(c=>c.name.StartsWith("Thread_") && !c.GetComponent<BreakableSilk>()).ToArray();
+            var gold=FindObjectsOfType<BreakableSilk>().Where(w=>w.name.StartsWith("Thread_")).ToArray();
+            Check(white.Length==354 && white.All(c=>c.enabled && !c.isTrigger),"solid white web");
+            Check(gold.Length==46 && gold.Count(w=>w.name.Contains("on the way to the heart"))==21,"21 main and 25 side threads");
+            var checkpoint=GameObject.Find("Checkpoint_5");
+            Place(checkpoint.transform.position);
+            for(int t=0;t<42;t++)yield return step;
+            Check(player.HasSupport() && feet.IsTouching(white.First(w=>w.name.StartsWith("Thread_Spoke3_08"))),"web checkpoint support");
+            // Approach each actual collider from its normal. This checks every break,
+            // separately from traversal, without calling Snap or suppressing other walls.
+            player.enabled=false;
+            var gravity=body.gravityScale;
+            body.gravityScale=0;
+            foreach(var w in gold.OrderBy(x=>x.name))
+            {
+                var wall=w.GetComponent<BoxCollider2D>();
+                if(!wall){Check(false,w.name+" missing collider");continue;}
+                for(int side=1;side>=-1 && !w.IsBroken;side-=2){
+                    Vector2 normal=w.transform.up*side;
+                    var extent=feet.bounds.extents;
+                    var reach=Mathf.Abs(normal.x)*extent.x+Mathf.Abs(normal.y)*extent.y+
+                        .5f*wall.size.y*Mathf.Abs(w.transform.lossyScale.y);
+                    Vector2 offset=(Vector2)feet.bounds.center-body.position;
+                    Place((Vector2)wall.bounds.center+normal*(reach+.07f)-offset);
+                    body.velocity=-normal*7;
+                    for(int t=0;t<12&&!w.IsBroken;t++)yield return step;
+                }
+                Check(w.IsBroken&&!wall.enabled,w.name+" opens");
+            }
+            body.gravityScale=gravity;
+            player.enabled=true;
+        }
+
         IEnumerator Start()
         {
             DontDestroyOnLoad(gameObject);
@@ -248,9 +283,7 @@ namespace PassingLight
                         for(int t=0;t<3;t++) yield return step;
                         Check(body.velocity.y>player.jumpForce,branch.name+" spring");
                     }
-                    foreach(var surface in FindObjectsOfType<BoxCollider2D>())
-                        if((surface.name.StartsWith("WebSilk_W") || surface.name.StartsWith("Silk_Row0_")) && surface.bounds.size.x>1)
-                            yield return Stand(surface);
+                    yield return ReviewWeb();
                 }
             }
             Debug.Log($"CONTACT_RESULT {total-failed}/{total}");

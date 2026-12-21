@@ -112,7 +112,7 @@ namespace PassingLight
                     amount=Mathf.MoveTowards(amount,lit?1:0,Time.unscaledDeltaTime*8);
                     label.color=Color.Lerp(Ivory,Honey,amount);
                     label.transform.localScale=Vector3.one*(1+.055f*amount);
-                    if(sparks.activeSelf!=lit)sparks.SetActive(lit);
+                    if(sparks.activeSelf!=lit){sparks.SetActive(lit);if(lit)JourneySound.Play("Focus",.22f);}
                 }
                 yield return null;
             }
@@ -143,18 +143,15 @@ namespace PassingLight
         void Cover()
         {
             ClearPanel(menu);
-            Painting(menu,"Cover");
+            coverArt=Painting(menu,"Cover").rectTransform;
             ReadingShade.Add(menu,ReadingShade.Layout.Left,.84f);
             menuBackdrop=null;
             var f=Frame(menu);
             menuColumn=f.gameObject.AddComponent<CanvasGroup>();
-            Type(f,"PASSING",308,177,510,116,90,Ivory);
-            Type(f,"LIGHT",308,273,510,138,116,Honey);
-            Filigree(f,308,361,143);
-            startButton=Choice(f,"Begin Journey",308,420,31);
-            howButton=Choice(f,"How to Play",308,481);
-            menuOptions=Choice(f,"Settings",308,542);
-            quitButton=Choice(f,"Quit",308,603);
+            Type(f,"PASSING",308,126,510,116,90,Ivory);
+            Type(f,"LIGHT",308,222,510,138,116,Honey);
+            Filigree(f,308,307,143);
+            BuildIndex(f);
             menuOrbs=new Image[10];
             for(int i=0;i<menuOrbs.Length;i++)
                 menuOrbs[i]=Img(f,"Ember",Vector2.zero,Vector2.one*(10+i%4*4),Honey,Art("orb"));

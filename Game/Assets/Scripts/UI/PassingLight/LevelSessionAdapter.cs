@@ -28,7 +28,7 @@ namespace PassingLight
 
         [Header("Teaching hints (A)")]
         [Tooltip("Distance in world units used to detect nearby interactables for the E prompt. Keep in sync with PlayerLight's Interact Range (1.5).")]
-        [SerializeField] private float promptRange = 1.5f;
+
         [SerializeField] private float promptRefreshSeconds = 0.1f;
         [Tooltip("How close the player must be to the door flower to see its prompt.")]
         [SerializeField] private float gatePromptRange = 2.2f;
@@ -402,25 +402,7 @@ namespace PassingLight
 
         private LightReceiver FindNearestReceiverInRange()
         {
-            Vector2 origin = player.position;
-            Collider2D[] hits = Physics2D.OverlapCircleAll(origin, promptRange);
-
-            LightReceiver nearest = null;
-            float bestDistance = float.MaxValue;
-
-            foreach (Collider2D hit in hits)
-            {
-                LightReceiver receiver = hit.GetComponentInParent<LightReceiver>();
-                if (receiver == null || !receiver.UsesPlayerLight) continue; // Touch-activated objects are not E targets
-
-                float distance = Vector2.Distance(origin, hit.ClosestPoint(origin));
-                if (distance < bestDistance)
-                {
-                    bestDistance = distance;
-                    nearest = receiver;
-                }
-            }
-            return nearest;
+            return playerLight ? playerLight.FindNearestReceiver() : null;
         }
 
         private string BuildPrompt(LightReceiver receiver)

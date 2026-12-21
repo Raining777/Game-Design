@@ -5,6 +5,7 @@ using UnityEngine;
 public class PlayerRespawn : MonoBehaviour
 {
     public Vector3 respawnPoint;
+    public event System.Action CheckpointChanged;
 
     Rigidbody2D rb;
     PlayerController controller;
@@ -27,13 +28,18 @@ public class PlayerRespawn : MonoBehaviour
     void OnTriggerEnter2D(Collider2D other)//Hazard / Checkpoint Tag object for D
     {
         if (other.CompareTag("Checkpoint"))
+        {
             respawnPoint = other.transform.position;
-        else if (other.CompareTag("Hazard"))
-            Respawn();
+            CheckpointChanged?.Invoke();
+        }
+        else if (other.CompareTag("Hazard") && !other.GetComponent<PassingLight.HazardNotifier>())
+            HazardEvents.HitPlayer(other.gameObject);
     }
 
+    public int RecoveryCount { get; private set; }
     public void Respawn()
     {
+        RecoveryCount++;
         rb.velocity = Vector2.zero;
         rb.position = respawnPoint;
         transform.position = respawnPoint;

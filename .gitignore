@@ -41,3 +41,6 @@ Desktop.ini
 
 # Local scratch
 /work/
+
+# Local soundtrack supplied by the player, never publish the recordings.
+/Game/Assets/Resources/Sound/*.ogg
