@@ -569,10 +569,9 @@ namespace PassingLight
             toast.SetActive(true);
             CanvasGroup cg = toast.GetComponent<CanvasGroup>();
             if (cg == null) cg = toast.AddComponent<CanvasGroup>();
+            cg.blocksRaycasts=false;
             cg.alpha = 0f;
-            noticeFade=StartCoroutine(Tween.Fade(cg, 1f, 0.2f));
-            RectTransform rect = toast.GetComponent<RectTransform>();
-            StartCoroutine(Tween.Scale(rect, 1f, 0.2f, 0f, 0.96f));
+            noticeFade=StartCoroutine(Tween.Fade(cg, .94f, .36f));
         }
 
         public void ToastHide()
@@ -586,7 +585,7 @@ namespace PassingLight
 
         IEnumerator HideToastSoon(CanvasGroup cg)
         {
-            yield return Tween.Fade(cg, 0f, 0.3f);
+            yield return Tween.Fade(cg, 0f, 0.42f);
             toast.SetActive(false);
         }
 
@@ -632,7 +631,7 @@ namespace PassingLight
 
             MeterUpdate();
             if(noticeBar && toast.activeSelf)
-                noticeBar.anchoredPosition=new Vector2(0, context && context.activeSelf ? 168 : 66);
+                noticeBar.gameObject.SetActive(!context || !context.activeSelf);
             // Ken Burns on the menu backdrop
             if (menuBackdrop != null && menu.activeSelf)
             {

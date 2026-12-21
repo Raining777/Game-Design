@@ -37,7 +37,7 @@ namespace PassingLight
             var rim=Img(hud.transform,"Soft edges",Vector2.zero,Vector2.one,new Color(1,1,1,.28f),WorldArt("Vignette"));
             Stretch(rim.rectTransform);
             var corner=Rect(hud.transform,"Trail",0,0,470,124);
-            InkWash(corner,-120,-68,650,222);
+            InkWash(corner,-128,-84,690,276);
             var progress=Rect(corner,"Harvest",30,22,170,34);
             seedMarks=new Image[3];
             for(int i=0;i<3;i++) {
@@ -65,40 +65,43 @@ namespace PassingLight
             for(int i=0;i<2;i++)
                 Img(right,"Pause bar",new Vector2(1098+i*6,32),new Vector2(3,15),Honey);
 
-            var prompt=Middle(hud.transform,"Interaction",0,0,720,82);
-            prompt.anchorMin=prompt.anchorMax=new Vector2(.5f,0);
-            prompt.anchoredPosition=new Vector2(0,74);
+            // A single quiet line below the objective. Interaction takes precedence.
+            var prompt=Rect(hud.transform,"Interaction",32,100,430,52);
             context=prompt.gameObject;
-            InkWash(prompt,-32,-29,784,144);
-            var key=Rect(prompt,"Action",98,20,42,42);
+            var key=Rect(prompt,"Action",0,0,30,30);
             promptKey=key.gameObject;
-            var diamond=Spark(key,21,21,33);
-            diamond.color=Honey;
-            Type(key,"E",21,21,40,40,22,Ink);
-            contextVerb=Type(prompt,"",421,27,520,38,22,Ivory);
-            contextObject=Type(prompt,"",421,56,520,32,18,Honey);
-            contextVerb.alignment=contextObject.alignment=TextAnchor.MiddleLeft;
+            Spark(key,15,15,24).color=Honey;
+            Type(key,"E",15,15,30,30,16,Ink);
+            contextVerb=Type(prompt,"",234,14,390,26,18,Ivory);
+            contextObject=Type(prompt,"",234,36,390,24,16,Honey);
+            foreach(var label in new[]{contextVerb,contextObject}){
+                label.alignment=TextAnchor.MiddleLeft;
+                label.resizeTextForBestFit=true;
+                label.resizeTextMinSize=14;
+                label.resizeTextMaxSize=label.fontSize;
+                label.raycastTarget=false;
+            }
             context.SetActive(false);
 
             ClearPanel(toast);
-            var notice=Middle(toast.transform,"Notice",0,0,950,66);
-            notice.anchorMin=notice.anchorMax=new Vector2(.5f,0);
-            noticeBar=notice;
-            notice.anchoredPosition=new Vector2(0,66);
-            InkWash(notice,-65,-23,1080,112);
-            toastText=Type(notice,"",475,33,830,60,21,Ivory);
+            noticeBar=Rect(toast.transform,"Notice",33,99,426,52);
+            toastText=Type(noticeBar,"",213,26,426,52,17,Ivory);
+            toastText.alignment=TextAnchor.UpperLeft;
+            toastText.horizontalOverflow=HorizontalWrapMode.Wrap;
+            toastText.verticalOverflow=VerticalWrapMode.Truncate;
             toastText.resizeTextForBestFit=true;
-            toastText.resizeTextMaxSize=21;
-            toastText.resizeTextMinSize=16;
+            toastText.resizeTextMaxSize=17;
+            toastText.resizeTextMinSize=14;
+            toastText.raycastTarget=false;
         }
 
         void PromptLayout(bool action)
         {
             if(!promptKey)return;
             promptKey.SetActive(action);
-            contextVerb.alignment=action?TextAnchor.MiddleLeft:TextAnchor.MiddleCenter;
-            contextVerb.rectTransform.anchoredPosition=new Vector2(action?161:100,
-                string.IsNullOrEmpty(contextObject.text)?-22:-8);
+            float left=action ? 39 : 1;
+            contextVerb.rectTransform.anchoredPosition=new Vector2(left,-1);
+            contextObject.rectTransform.anchoredPosition=new Vector2(left,-24);
         }
 
         void RestPage()

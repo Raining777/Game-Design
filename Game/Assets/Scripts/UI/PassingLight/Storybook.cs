@@ -112,7 +112,7 @@ namespace PassingLight
                     amount=Mathf.MoveTowards(amount,lit?1:0,Time.unscaledDeltaTime*8);
                     label.color=Color.Lerp(Ivory,Honey,amount);
                     label.transform.localScale=Vector3.one*(1+.055f*amount);
-                    if(sparks.activeSelf!=lit){sparks.SetActive(lit);if(lit)JourneySound.Play("Focus",.22f);}
+                    if(sparks.activeSelf!=lit)sparks.SetActive(lit);
                 }
                 yield return null;
             }

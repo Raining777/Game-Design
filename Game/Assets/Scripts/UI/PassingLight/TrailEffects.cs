@@ -113,7 +113,6 @@ namespace PassingLight
             bool ground=player.HasSupport();
             if(!ground){lowest=Mathf.Min(lowest,body.velocity.y);airTime+=dt;}
             if(ground&&!supported && playing && lowest< -2 && airTime>.12f){
-                JourneySound.Play("Land",.16f);
                 Scatter(new Vector2(p.x,feet.bounds.min.y),6,chapter==2,chapter==1?new Color(.69f,.83f,.33f):new Color(.8f,.93f,1,.66f),chapter==1);
             }
             if(ground){lowest=airTime=0;}

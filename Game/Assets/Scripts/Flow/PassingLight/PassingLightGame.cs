@@ -28,7 +28,7 @@ namespace PassingLight
 
         View confirmOrigin;
         Action confirmAction;
-        Coroutine storyTimer, titleTimer, noticeTimer, introChain;
+        Coroutine storyTimer, titleTimer, noticeTimer;
         bool firstRecovery = true;
         readonly string[] lines = {
             "The ancient tree's light nourished the forest and the sea.",
@@ -84,7 +84,7 @@ namespace PassingLight
             SetView(isMenu?View.Menu:View.Paused);
             ui.Focus(isMenu?ui.menuOptions:ui.pauseOptions);
         }
-        void Bind(Button b,Action a) {b.onClick.RemoveAllListeners();b.onClick.AddListener(()=>{JourneySound.Play("Choose");a();});}
+        void Bind(Button b,Action a) {b.onClick.RemoveAllListeners();b.onClick.AddListener(()=>a());}
         void Update()
         {
             if(Input.GetKeyDown(KeyCode.Escape))
@@ -190,23 +190,13 @@ namespace PassingLight
             yield return ui.RevealWorld();
             ui.HideAll();
             SetView(View.Playing);
-            if(introChain!=null)StopCoroutine(introChain);introChain=StartCoroutine(IntroToasts());
+            ShowChapterTip();
         }
-        IEnumerator IntroToasts()
+        void ShowChapterTip()
         {
-            if (chapter == 1) Notify("A / D to move    ·    Space twice to double jump    ·    E to share light",4.5f);
-            else if (chapter == 2) Notify("Ride the bubbles up. Jump at the top to leave the current.",4.5f);
-            else Notify("Stand on a branch tip. Let it bend, then jump for a boost.",4.5f);
-            yield return new WaitForSecondsRealtime(4.9f);
-            if(Current!=View.Playing)yield break;
-            Notify(chapter==1 ? "R to return to your checkpoint    ·    Esc to pause" :
-                chapter==2 ? "Blue streams push you sideways. Watch the drifting sparks." :
-                "Dry leaves crumble quickly. Keep climbing.",3.5f);
-            yield return new WaitForSecondsRealtime(3.9f);
-            if(Current!=View.Playing)yield break;
-            Notify(chapter==3 ? "Collect three seeds, then give your light to the tree heart." :
-                chapter==2 ? "Find three seeds and approach the pearl clam." :
-                "Find three seeds to open the flower gate.",3.5f);
+            Notify(chapter==1 ? "A / D to move   ·   Space to jump   ·   E to share light" :
+                chapter==2 ? "Ride the bubbles up, then jump out at the top." :
+                "Let the branch bend, then jump from its tip.", 4.5f);
         }
         public void Pause() {if(Current==View.Playing)SetView(View.Paused);}
         public void Resume()
@@ -280,7 +270,7 @@ namespace PassingLight
             ui.fade.alpha=1;if(manual)Session?.RestoreCheckpoint();yield return new WaitForSecondsRealtime(.14f);
             for(float t=0;t<.28f;t+=Time.unscaledDeltaTime){ui.fade.alpha=1-t/.28f;yield return null;}
             ui.fade.alpha=0;ui.fade.blocksRaycasts=false;SetView(View.Playing);
-            Notify(firstRecovery?"You wake at your checkpoint. Your seeds stay with you.":"Your seeds are safe. Try again.");
+            Notify(firstRecovery?"Back at the checkpoint. Your seeds are safe.":"Your seeds are safe. Try again.");
             firstRecovery=false;
         }
         void OnExit()
