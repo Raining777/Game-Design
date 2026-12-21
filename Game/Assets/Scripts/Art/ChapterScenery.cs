@@ -17,7 +17,6 @@ namespace PassingLight
         bool insideTree, sideReady;
         readonly List<(Renderer art, bool interior)> treeLayers = new List<(Renderer, bool)>();
         float caveFillAlpha = 1;
-        readonly List<SpriteRenderer> shoal = new List<SpriteRenderer>();
         readonly List<Drift> drifts = new List<Drift>();
         Camera lens;
         int chapter;
@@ -25,6 +24,7 @@ namespace PassingLight
         readonly List<Transform> leafStreams = new List<Transform>();
         Sprite glow, ring;
         float elapsed;
+        readonly List<(Transform bell, Vector3 rest, Vector3 scale, float phase)> jellyfish = new List<(Transform, Vector3, Vector3, float)>();
         // Level 1: E's ground art that sits over the cave/tunnel/shaft. Seen from outside the
         // underground reads as solid ground; swap the entire background when the hero enters either cave volume.
         readonly List<SpriteRenderer> caveFill = new List<SpriteRenderer>();
@@ -131,15 +131,24 @@ namespace PassingLight
                 {
                     if (!ledge.name.StartsWith("HighLedge_Seed")) continue;
                     var b = ledge.bounds;
-                    var tree = Place(Art(ledge.name.StartsWith("HighLedge_Seed2") ? "Object_16" : "Object_18"),
-                        new Vector2(b.center.x + 1.4f, 6.7f), 14, 16, -2, Tint("192e30","9eb962"));
+                    bool valley = ledge.name.StartsWith("HighLedge_Seed2");
+                    // Anchor the roots just below the bank and centre the trunk behind the landing.
+                    float height = valley ? 15.2f : 14.2f;
+                    var tree = Place(Art(valley ? "Object_16" : "Object_19"),
+                        new Vector2(b.center.x - (valley ? .32f : .14f), height*.5f-.32f),
+                        valley ? 14.6f : 7.1f, height, -3, Tint("243a32","a6ba69"));
                     forest.Add(tree);
                     var old = ledge.GetComponent<SpriteRenderer>();
                     if (old) old.forceRenderingOff = true;
                     int first = transform.childCount;
-                    Surface(b, false, false);
+                    Surface(b, false, false, true);
                     for (int i=first;i<transform.childCount;i++) forest.Add(transform.GetChild(i).GetComponent<SpriteRenderer>());
                 }
+                // The two high branches originate on the far bank. Keep the trunks behind
+                // the chimes and below the camera so they cannot read as landing surfaces.
+                var farLeaves = Tint("1c3937","819e65");
+                forest.Add(Place(Art("Object_19"),new Vector2(38.4f,10.6f),11.4f,30,-3,farLeaves));
+                forest.Add(Place(Art("Object_16"),new Vector2(64.9f,6.4f),13.8f,23,-3,farLeaves));
                 foreach (var cave in FindObjectsOfType<DarkCave>())
                     if (cave.TryGetComponent<BoxCollider2D>(out var zone)) caveZones.Add(zone);
                 var player = GameObject.FindWithTag("Player");
@@ -219,19 +228,16 @@ namespace PassingLight
                     s.sharedMaterial.SetFloat("_Reef",1);
                 }
                 if (sea && s.sprite.name == "CrabReef_Moss_v1") s.sharedMaterial = reef;
-                if (sea && s.name == "CoralWash Art" && s.sortingOrder == -4 &&
-                    s.GetComponentInParent<Jellyfish>() == null && s.sprite.name.StartsWith("Jelly_"))
+                // Use the original parallax anchors. Decorative bells have no colliders.
+                if (sea && s.name=="CoralWash Art" && s.sortingOrder==-4 &&
+                    s.sprite.name.StartsWith("Jelly_") && !s.GetComponentInParent<Jellyfish>())
                 {
-                    // Only non-interactive background silhouettes. Real bounce caps stay unmistakable.
                     var b = s.bounds;
-                    var fish = Place(Art("fish_blue"), b.center, b.size.x*.62f, b.size.x*.56f, -4, moss);
-                    fish.color = Ink("b8f5ff95");
-                    fish.flipX = b.center.x % 5 > 2;
-                    var pivot = new GameObject("Reef shoal").transform;
-                    pivot.SetParent(transform, false);
-                    pivot.position = b.center;
-                    fish.transform.SetParent(pivot, true);
-                    shoal.Add(fish);
+                    float size = b.size.y*.88f;
+                    var bell = Place(Art("Jellyfish"), b.center, size, size, -4, moss);
+                    bell.color = Ink("baffff99");
+                    bell.transform.SetParent(s.transform, true);
+                    jellyfish.Add((bell.transform, bell.transform.localPosition, bell.transform.localScale, b.center.x));
                     s.forceRenderingOff = true;
                 }
                 if (sea && s.name=="SeaweedDecorAnimated")
@@ -360,10 +366,10 @@ namespace PassingLight
             Surface(b, sea, tree);
         }
 
-        void Surface(Bounds b, bool sea, bool tree)
+        void Surface(Bounds b, bool sea, bool tree, bool bough = false)
         {
             float w=b.size.x, h=b.size.y, y=b.max.y;
-            float depth = Mathf.Min(1.06f,h+.06f);
+            float depth = bough ? .58f : Mathf.Min(1.06f,h+.06f);
             float tip = Mathf.Min(.85f,w*.46f);
             float mid = w-2*tip;
             float top = y+.06f-depth/2;
@@ -377,7 +383,7 @@ namespace PassingLight
                 float x=b.min.x+Mathf.Min(w-.25f, .38f+i*2.1f);
                 var tuft = Place(Art(sea?"Object_8":"Object_6"), new Vector2(x,y+.12f),.49f,.32f,1);
                 tuft.color = tree ? Ink("fadb88") : Ink("b7eddb");
-                if (w<3 || i%3!=0) continue;
+                if (bough || w<3 || i%3!=0) continue;
                 Place(Art(i%2==0 ? (tree?"Object_13":"Object_14") : "Object_2"),
                     new Vector2(x+.35f,y+.2f),1.45f,.56f,-1).color = Ink("b5c9be");
                 var vine=Place(Art(i%2==0?"Branch3_Grad_1":"Branch2_Grad_1"),
@@ -442,6 +448,13 @@ namespace PassingLight
             caveFillAlpha = Mathf.MoveTowards(caveFillAlpha, underground ? 0 : 1, 3 * Time.deltaTime);
             foreach (var patch in caveFill) patch.color = new Color(1, 1, 1, caveFillAlpha);
             elapsed+=Time.deltaTime;
+            foreach (var j in jellyfish)
+            {
+                float t=elapsed*1.35f+j.phase;
+                float pulse=.045f*Mathf.Sin(t);
+                j.bell.localScale=Vector3.Scale(j.scale,new Vector3(1+pulse,1-pulse,1));
+                j.bell.localPosition=j.rest+Vector3.up*(j.scale.y*.09f*Mathf.Cos(t));
+            }
             Vector2 cameraPos=lens.transform.position;
             float height=lens.orthographicSize*2, width=height*lens.aspect;
             if (caveBackdrop)
@@ -476,14 +489,6 @@ namespace PassingLight
                     if (leaf.sprite && leaf.sprite.name == "Square") leaf.sprite = Art("leaf_texture");
                     if (heartwood) leaf.forceRenderingOff = hidden;
                 }
-            }
-            for (int i = 0; i < shoal.Count; i++)
-            {
-                var fish = shoal[i];
-                float t = elapsed * .37f + i * 1.7f;
-                float dx = Mathf.Sin(t);
-                fish.transform.localPosition = new Vector3(dx * 1.25f, .17f * Mathf.Sin(t * 2), 0);
-                fish.flipX = Mathf.Cos(t) < 0;
             }
             foreach(var d in drifts)
             {

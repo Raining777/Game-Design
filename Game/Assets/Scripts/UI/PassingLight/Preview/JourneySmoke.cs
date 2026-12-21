@@ -92,12 +92,16 @@ namespace PassingLight
                 yield return AwaitView(scene,View.Title);
                 Check(Flow.ui.titleChapter.text==new[]{"","CHAPTER ONE","CHAPTER TWO","CHAPTER THREE"}[chapter],scene+" chapter label");
                 string plate=new[]{"","Valley","Coast","Redwood"}[chapter];
-                CheckPainting(Flow.ui.title,plate);
+                var entrance=Camera.main;
+                Check(entrance && entrance.enabled && Flow.ui.title.activeInHierarchy &&
+                    !Flow.ui.title.GetComponentsInChildren<UnityEngine.UI.RawImage>().Any(i=>i.texture && i.texture.name==plate),
+                    scene+" live chapter entrance");
                 CheckPainting(Flow.ui.pause,plate);
                 CheckPainting(Flow.ui.confirm,plate);
                 CheckPainting(Flow.ui.options,plate);
                 Flow.ui.titleEnter.onClick.Invoke();
                 yield return AwaitView(scene,View.Playing);
+                Check(entrance && entrance==Camera.main,scene+" continuous camera");
                 if(chapter>1)
                 {
                     LevelProgress.Current.CollectSeed();
@@ -130,12 +134,17 @@ namespace PassingLight
                 Check(renderers.Any(r=>r.sprite && r.sprite.name==backdrop && r.enabled && !r.forceRenderingOff),scene+" visible "+backdrop);
                 if(chapter==1)
                 {
+                    foreach(var ledge in FindObjectsOfType<BoxCollider2D>().Where(c=>c.name.StartsWith("HighLedge_Seed")))
+                        Check(renderers.Any(r=>r.sprite && (r.sprite.name=="Object_16" || r.sprite.name=="Object_19") &&
+                            r.bounds.min.y<0 && r.bounds.Contains(ledge.bounds.center) && !r.forceRenderingOff),ledge.name+" grounded tree");
                     Check(FindObjectsOfType<WindChime>().Count(w=>w.UsesPlayerLight)==3,"three active light chimes");
                     Check(FindObjectOfType<ExitFlower>().GetComponentInChildren<Animator>(),"gate animation");
                 }
                 if(chapter==2)
                 {
-                    Check(renderers.Any(r=>r.sprite && r.sprite.name=="fish_blue"),"decorative shoal");
+                    Check(renderers.Count(r=>r.sprite && r.sprite.name=="Jellyfish" && r.sortingOrder==-4 &&
+                        r.enabled && !r.forceRenderingOff)==30,"decorative jellyfish");
+                    Check(!renderers.Any(r=>r.sprite && r.sprite.name=="fish_blue" && !r.forceRenderingOff),"no replacement fish");
                     var path=FindObjectsOfType<MeshRenderer>().First(r=>r.sharedMaterial && r.sharedMaterial.shader.name=="Passing Light/Seabed Pebbles");
                     var props=new MaterialPropertyBlock();
                     path.GetPropertyBlock(props);

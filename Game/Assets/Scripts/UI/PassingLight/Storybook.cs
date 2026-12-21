@@ -242,16 +242,18 @@ namespace PassingLight
             string name=titleName.text,subtitle=titleSubtitle.text,heading=titleChapter.text;
             string enter=new[]{"","Enter the Valley","Enter the Sea","Climb the Tree"}[chapter];
             ClearPanel(title);
-            QuietPage(title,ChapterArt);
+            // Keep the live world visible from the first frame through control handoff.
+            Dim(title,.20f);
+            ReadingShade.Add(title,ReadingShade.Layout.Center,.59f);
             title.transform.Find("World dim").GetComponent<Image>().raycastTarget=false;
             var f=Frame(title);
             titleLayout=f.gameObject.AddComponent<CanvasGroup>();
-            titleChapter=Type(f,heading,640,200,780,50,24,Honey);
-            Filigree(f,640,253,152);
+            titleChapter=Type(f,heading,640,149,780,50,24,Honey);
+            Filigree(f,640,202,152);
             titleDiamond=null;
-            titleName=Type(f,name,640,335,1160,123,68,Ivory);
-            titleSubtitle=Type(f,subtitle,640,417,1050,70,27,Ivory);
-            titleEnter=Choice(f,enter,640,537,28,324);
+            titleName=Type(f,name,640,284,1160,123,68,Ivory);
+            titleSubtitle=Type(f,subtitle,640,366,1050,70,27,Ivory);
+            titleEnter=Choice(f,enter,640,442,28,324);
         }
 
         Coroutine panelFade;
@@ -284,7 +286,7 @@ namespace PassingLight
         public IEnumerator RevealWorld()
         {
             if(panelFade!=null)StopCoroutine(panelFade);
-            yield return Tween.Fade(title.GetComponent<CanvasGroup>(),0f,.38f);
+            yield return Tween.Fade(title.GetComponent<CanvasGroup>(),0f,.65f);
         }
 
         void OnDestroy() { if(feather)Destroy(feather); if(halo)Destroy(halo); }

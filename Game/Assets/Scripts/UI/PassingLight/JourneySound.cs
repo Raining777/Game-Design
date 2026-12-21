@@ -34,7 +34,7 @@ namespace PassingLight
         void OnEnable() => CheckpointNotifier.Activated+=Stamp;
         void OnDisable() => CheckpointNotifier.Activated-=Stamp;
         void Stamp(CheckpointNotifier flag){
-            if(flow.Current==PassingLightGame.View.Playing) Cue("Stamp",.05f);
+            if(flow.Current==PassingLightGame.View.Playing) Cue("Stamp",.034f);
         }
         void Cue(string key,float gain){
             if(fx.isPlaying)return;
@@ -44,7 +44,7 @@ namespace PassingLight
         void Update(){
             var now=flow.Current;
             if(old!=now){
-                if(now==PassingLightGame.View.Complete && old==PassingLightGame.View.Playing)Cue("Win",.085f);
+                if(now==PassingLightGame.View.Complete && old==PassingLightGame.View.Playing)Cue("Win",.058f);
                 if(now==PassingLightGame.View.ChapterEnd && !ending){ending=true;nextTrack="End";}
                 old=now;
             }

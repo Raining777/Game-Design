@@ -1,3 +1,4 @@
+using System.IO;
 using UnityEditor;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
@@ -70,6 +71,9 @@ namespace PassingLight.Editor
                       " output=" + report.summary.outputPath);
             if (report.summary.result == BuildResult.Succeeded)
             {
+                var credits = Path.GetFullPath(Path.Combine(Application.dataPath, "../../docs"));
+                foreach (var file in new[] { "Scene-Replacements.md", "Chapter-Art-Credits.md", "Story-Art-Credits.md" })
+                    File.Copy(Path.Combine(credits, file), Path.Combine(OutFolder, file), true);
                 Debug.Log("PREVIEWBUILD_DONE");
             }
             return report.summary.result;

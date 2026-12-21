@@ -6,14 +6,23 @@
 | --- | --- | --- | --- | --- |
 | Glade.jpg | 第一关森林远景，柔化、青绿调色和视差 | Ivan Shishkin | [Glade (Shishkin).jpg](<https://commons.wikimedia.org/wiki/File:Glade_(Shishkin).jpg>) · [原图](<https://upload.wikimedia.org/wikipedia/commons/c/c0/Glade_%28Shishkin%29.jpg>) | 公有领域，依据作品页 Licensing 栏 |
 | GrassPath.jpg | 第一关地表、洞口覆盖层和洞壁，依世界坐标铺设，着色器区分地表和洞内色调 | Rob Tuytel | [Grass Path 2](https://polyhaven.com/a/grass_path_2) · [1K Diffuse](https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grass_path_2/grass_path_2_diff_1k.jpg) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) · [Poly Haven 授权](https://polyhaven.com/license) |
-| Object_16.png | 第一关第二颗种子所在的树，缩放和调色 | Franco Giachetti / LudicArts | [Handpainted Platform Tileset](https://opengameart.org/content/handpainted-platform-tileset) · [ZIP](https://opengameart.org/sites/default/files/free_flat_tileset.zip) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，按作者在作品页正文所附许可，保留署名和改动说明 |
-| Object_18.png | 第一关第三颗种子所在的树，缩放和调色 | Franco Giachetti / LudicArts | [Handpainted Platform Tileset](https://opengameart.org/content/handpainted-platform-tileset) · [ZIP](https://opengameart.org/sites/default/files/free_flat_tileset.zip) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，按作者在作品页正文所附许可，保留署名和改动说明 |
+| Object_16.png | 第一关第二颗种子树及河谷右侧的远树，调整树根、树冠与风铃枝的相对位置和颜色 | Franco Giachetti / LudicArts | [Handpainted Platform Tileset](https://opengameart.org/content/handpainted-platform-tileset) · [ZIP](https://opengameart.org/sites/default/files/free_flat_tileset.zip) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，按作者在作品页正文所附许可，保留署名和改动说明 |
+| Object_18.png | 旧版第三颗种子树，现仅存档 | Franco Giachetti / LudicArts | [Handpainted Platform Tileset](https://opengameart.org/content/handpainted-platform-tileset) · [ZIP](https://opengameart.org/sites/default/files/free_flat_tileset.zip) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，按作者在作品页正文所附许可，保留署名和改动说明 |
+| Object_19.png | 本次新增。第一关第三颗种子树及河谷左侧远树，缩放、分层、调色 | Franco Giachetti / LudicArts | [Handpainted Platform Tileset](https://opengameart.org/content/handpainted-platform-tileset) · [ZIP](https://opengameart.org/sites/default/files/free_flat_tileset.zip) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，按作者在作品页正文所附许可，保留署名和改动说明 |
+| Jellyfish.png | 本次新增。第二关 30 处背景水母，沿用原锚点，运行时调色、缩放、漂浮和收缩 | Microsoft Corporation | [Fluent UI Emoji · Jellyfish 3D](https://github.com/microsoft/fluentui-emoji/blob/2efd8c8a7d11d69e4487e11718ba8745f7868395/assets/Jellyfish/3D/jellyfish_3d.png) · [原始 PNG](https://raw.githubusercontent.com/microsoft/fluentui-emoji/2efd8c8a7d11d69e4487e11718ba8745f7868395/assets/Jellyfish/3D/jellyfish_3d.png) | [MIT](https://github.com/microsoft/fluentui-emoji/blob/main/LICENSE)，全文见页末 |
 | Shore.jpg | 第二关海床与两处苔礁表面，沿用原坡度与轮廓，调整重复及水下色调 | Rob Tuytel | [Coast Sand Rocks 02](https://polyhaven.com/a/coast_sand_rocks_02) · [1K Diffuse](https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/coast_sand_rocks_02/coast_sand_rocks_02_diff_1k.jpg) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) · [Poly Haven 授权](https://polyhaven.com/license) |
-| fish_blue.png | 第二关远景小鱼，替代没有交互的装饰水母，缩放、调色和游动 | Kenney | [Fish Pack 2.0](https://opengameart.org/content/fish-pack-0) · [ZIP](https://opengameart.org/sites/default/files/kenney_fish-pack_2.0.zip) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)，包内 License.txt，PNG/Double |
+| fish_blue.png | 旧版小鱼，仅存档，已从场景移除 | Kenney | [Fish Pack 2.0](https://opengameart.org/content/fish-pack-0) · [ZIP](https://opengameart.org/sites/default/files/kenney_fish-pack_2.0.zip) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)，包内 License.txt，PNG/Double |
 | Reef.jpg | 第二关远景，降低细节对比并加入蓝绿色调和视差 | Jerry Reid / U.S. Fish and Wildlife Service | [Coral Reef.jpg](<https://commons.wikimedia.org/wiki/File:Coral_Reef.jpg>) · [原图](<https://upload.wikimedia.org/wikipedia/commons/d/de/Coral_Reef.jpg>) | 公有领域，依据作品页 Licensing 栏 |
 | background_seaweed_b.png | 第二关装饰海草，按场景尺寸缩放调色，不覆盖机关 | Kenney | [Fish Pack 2.0](https://opengameart.org/content/fish-pack-0) · [ZIP](https://opengameart.org/sites/default/files/kenney_fish-pack_2.0.zip) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)，包内 License.txt |
 | background_seaweed_e.png | 第二关装饰海草，按场景尺寸缩放调色，不覆盖机关 | Kenney | [Fish Pack 2.0](https://opengameart.org/content/fish-pack-0) · [ZIP](https://opengameart.org/sites/default/files/kenney_fish-pack_2.0.zip) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)，包内 License.txt |
 | Sequoia.jpg | 备用巨杉画。当前第三关使用 Level03NightGrove 和 Level03Heartwood 两张背景 | Albert Bierstadt | [The Great Trees.jpg](<https://commons.wikimedia.org/wiki/File:The_Great_Trees.jpg>) · [原图](<https://upload.wikimedia.org/wikipedia/commons/e/eb/The_Great_Trees.jpg>) | 公有领域，依据作品页 Licensing 栏 |
+
+## 本次进关画面与声音
+
+- 三关进关页共用各关实时镜头。森林和海底分别为上表的 Glade 和 Reef，第三关沿用团队提交 60e50cb 的 Level03NightGrove。标题淡出时保留玩家和环境，不增加过场图。
+- 手绘树木来自 Franco Giachetti（[LudicArts](https://ludicarts.com)）2015 年的套件。作品页标签为 CC BY 3.0，作者在正文及回复中另行给出 CC BY 4.0 和署名要求，本项目按作者说明署名。两份使用中的树图已与压缩包 PNG 目录逐字节核对。
+- 仅调整游戏已有的 GoldenSeedPickup.wav、Stamp.ogg 和 Win.ogg 的播放音量。第一项来自团队的 Art/Plants/GoldenSeed，后两项来自项目已有的 Hoa 音轨片段。没有下载新音乐或新音效。音乐授权独立于美术许可。
+- 本次新增图片均直接取自上表的发布包或官方仓库。原装饰动画 JellyMotion 的制作记录涉及 ImageGen，已隐藏该层。四个交互水母、风铃和其他原有角色动画仍沿用团队文件。本表不对全库既有素材作非 AI 声明。
 
 ## 保留范围与回退
 
@@ -35,3 +44,29 @@
 - `background_seaweed_b.png` · `0885b8b5a0588739c6d09df98514d7cf2dd1b892186c6e64ad3c9ad85c953134`
 - `background_seaweed_e.png` · `bcf2a0ab60563c5f797193c8d750200778cdc9b6fcced6b56d757f5511db0789`
 - `Sequoia.jpg` · `396663020f99920f073bce560eeb563a9cfa9d2d3d3b525d4318f7b0645ebbb2`
+- `Object_19.png` · `935857c8df31647faa06d595c2884fa85dfd2b134fbd9ccd30adfb733a30d134`
+- `Jellyfish.png` · `b807bb54d0cffcf81ad27d8943fc03f2161e9359c7c24632c45fb24622a4962e`
+
+## Microsoft Fluent UI Emoji · Jellyfish 3D
+
+    MIT License
+
+    Copyright (c) Microsoft Corporation.
+
+    Permission is hereby granted, free of charge, to any person obtaining a copy
+    of this software and associated documentation files (the "Software"), to deal
+    in the Software without restriction, including without limitation the rights
+    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+    copies of the Software, and to permit persons to whom the Software is
+    furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice shall be included in all
+    copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+    SOFTWARE
