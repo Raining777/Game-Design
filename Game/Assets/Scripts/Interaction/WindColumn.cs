@@ -16,6 +16,24 @@ public class WindColumn : MonoBehaviour
     private Rigidbody2D player;
     private Collider2D playerCollider;
     private float seed;
+    private GrowingRoot bridge;
+
+    // Only a horizontal root whose full sweep actually crosses this column can cap it.
+    // Use the live collider edge, including partial extension and retraction.
+    internal bool TryGetRoof(out Bounds roof)
+    {
+        roof = default;
+        if (!bridge || !bridge.isActiveAndEnabled || !bridge.Solid || !bridge.Solid.enabled) return false;
+        roof = bridge.Solid.bounds;
+        return roof.max.x > zone.bounds.min.x && roof.min.x < zone.bounds.max.x;
+    }
+
+    internal float TopAt(float x)
+    {
+        if (TryGetRoof(out var roof) && x >= roof.min.x && x <= roof.max.x)
+            return roof.min.y;
+        return zone.bounds.max.y;
+    }
 
     private void Awake()
     {
@@ -26,6 +44,16 @@ public class WindColumn : MonoBehaviour
 
     private void Start()
     {
+        var bounds = zone.bounds;
+        foreach (var root in FindObjectsOfType<GrowingRoot>())
+        {
+            var start = root.transform.position;
+            if (root.gameObject.scene != gameObject.scene || !root.GrowsRight ||
+                start.y <= bounds.min.y || start.y >= bounds.max.y ||
+                start.x > bounds.min.x || start.x + root.Reach < bounds.min.x) continue;
+            bridge = root;
+            break;
+        }
         GameObject p = GameObject.FindWithTag("Player");
         if (p != null)
         {
@@ -43,13 +71,16 @@ public class WindColumn : MonoBehaviour
         centre.z = column.center.z;
         if (!column.Contains(centre)) return; // Only the player's centre counts
 
+        float top = TopAt(centre.x);
+        if (centre.y >= top) return;
+
         float dt = Time.fixedDeltaTime;
         float t = Time.time * gustSpeed;
         float gust = Mathf.PerlinNoise(t, seed) * 2f - 1f;          // -1..1
         float sideGust = Mathf.PerlinNoise(t, seed + 37f) * 2f - 1f;
 
         // Strong lift low down, easing to nothing at the top; gusts on top of that
-        float distanceToTop = column.max.y - centre.y;
+        float distanceToTop = top - centre.y;
         float target = liftSpeed * Mathf.Clamp01(distanceToTop / slowZone) + gust * gustStrength * 0.5f;
 
         float vy = Mathf.Lerp(player.velocity.y, target, 1f - Mathf.Exp(-steer * dt));

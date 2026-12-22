@@ -12,6 +12,7 @@ namespace PassingLight
         readonly List<Material> palettes = new List<Material>();
         SpriteRenderer caveBackdrop, nightGrove, heartwood, trunkShadow;
         MoonlitTerrain moonlitTerrain;
+        GroveGrowth growth;
         const float DoorX = -8.5f;
         Vector2 heartAnchor;
         bool insideTree, sideReady;
@@ -185,6 +186,9 @@ namespace PassingLight
                 var player = GameObject.FindWithTag("Player");
                 if (player) hero = player.GetComponent<Collider2D>();
                 moonlitTerrain = new MoonlitTerrain(transform, nightGrove.sharedMaterial, originals);
+                growth = new GroveGrowth();
+                foreach (var root in FindObjectsOfType<GrowingRoot>())
+                    if (root.gameObject.scene == gameObject.scene) growth.Root(root);
                 var heart = FindObjectOfType<TreeHeart>();
                 heartAnchor = heart ? (Vector2)heart.transform.position : new Vector2(0, moonlitTerrain.WebTop + 1.75f);
 
@@ -290,12 +294,14 @@ namespace PassingLight
                 }
                 string n = s.name.Split(' ')[0];
                 if (moonlitTerrain != null && moonlitTerrain.Replaces(s, n)) continue;
-                if (chapter == 3 && n == "Knot" && s.GetComponentInParent<GrowingRoot>() &&
-                    s.transform.parent.name.StartsWith("GrowingRoot_1"))
+                if (growth != null)
                 {
-                    // Keep LightReceiver's tint and pulse on the bud at the end of P2.
-                    s.sprite = Art("leaf_texture");
-                    s.sortingOrder = 1;
+                    if (s.GetComponentInParent<GrowingRoot>()) continue;
+                    if (n.Length == 2 && n[0]=='P' && char.IsDigit(n[1]))
+                    {
+                        growth.Platform(s);
+                        continue;
+                    }
                 }
                 if(s.sprite.name!="Square") continue;
                 // Level 1 willow now shows as a long wind chime (bells on, no leaves): see Level01.unity.
@@ -312,9 +318,8 @@ namespace PassingLight
                     if (n.StartsWith("Thread_") || n.StartsWith("Silk_Row") || n.StartsWith("BreakableSilk_") || n.StartsWith("WebSilk_"))
                         s.sharedMaterial = silk;
                     if (n.StartsWith("Forest_") || n.StartsWith("Trunk_") || n.StartsWith("RootHall_") ||
-                        n == "FallenLog" || n == "HighBranch" || n == "SapPit_Floor" ||
-                        (n.Length >= 2 && n[0] == 'P' && char.IsDigit(n[1]) && (n.Length == 2 || n[2] == ' '))) Terrain(s);
-                    if (n == "Branch" || n == "Stem" || (n == "Platform" && s.GetComponentInParent<GrowingRoot>()))
+                        n == "FallenLog" || n == "HighBranch" || n == "SapPit_Floor") Terrain(s);
+                    if (n == "Branch" || n == "Stem")
                     {
                         s.sprite = Art("bark_willow");
                         s.sharedMaterial = moss;
@@ -338,7 +343,12 @@ namespace PassingLight
             }
             foreach (var c in FindObjectsOfType<WaterCurrent>()) Stream(c, true);
             foreach (var c in FindObjectsOfType<UnderwaterVent>()) Stream(c, false);
-            foreach (var c in FindObjectsOfType<WindColumn>()) Stream(c, false);
+            foreach (var c in FindObjectsOfType<WindColumn>())
+            {
+                if (c.gameObject.scene != gameObject.scene) continue;
+                if (growth != null) growth.Air(c,glow);
+                else Stream(c,false);
+            }
             if (heartwood) RegisterTreeLayers();
             for (int i=0; i<32; i++)
                 drifts.Add(new Drift(Place(sea ? ring : glow, Vector2.zero, 1, 1, 2),
@@ -540,6 +550,7 @@ namespace PassingLight
                 j.bell.localScale=Vector3.Scale(j.scale,new Vector3(1+pulse,1-pulse,1));
                 j.bell.localPosition=j.rest+Vector3.up*(j.scale.y*.09f*Mathf.Cos(t));
             }
+            growth?.Tick(elapsed);
             Vector2 cameraPos=lens.transform.position;
             float height=lens.orthographicSize*2, width=height*lens.aspect;
             if (caveBackdrop)
@@ -682,6 +693,7 @@ namespace PassingLight
         {
             moonlitTerrain?.Release();
             foreach(var mesh in limbs) Destroy(mesh);
+            growth?.Dispose();
             foreach(var sprite in pieces.Values) Destroy(sprite);
             foreach(var palette in palettes) Destroy(palette);
         }

@@ -18,6 +18,11 @@ public class GrowingRoot : LightReceiver
     private Rigidbody2D player;
     private Collider2D playerCollider;
 
+    internal Transform MovingPlatform => platform;
+    internal Collider2D Solid => platformCollider;
+    internal bool GrowsRight => Direction().x > .999f;
+    internal float Reach => fullLength;
+
     public bool IsFullyGrown => Mathf.Approximately(length, fullLength);
 
     protected override void Awake()

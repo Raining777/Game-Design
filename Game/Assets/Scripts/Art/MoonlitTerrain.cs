@@ -10,7 +10,7 @@ namespace PassingLight
         readonly Transform parent;
         readonly Material moss, bark, meadow, facade, doorPaint;
         readonly List<Mesh> meshes = new List<Mesh>();
-        readonly Sprite door, sillExtension;
+        readonly Sprite door;
 
         readonly List<Renderer> innerBark = new List<Renderer>();
         Renderer outerBark;
@@ -46,17 +46,12 @@ namespace PassingLight
             meadow = new Material(Resources.Load<Shader>("Grove/Meadow"))
                 { mainTexture = Resources.Load<Texture2D>("Grove/MoonMeadowAccents") };
 
-            // The branch and the two ledges meet at y=9.6. Keep the original
+            // The entrance and threshold meet at y=9.6. Keep the original
             // door renderer so WebStrand still controls the fade and the collider.
             var tex = (Texture2D)bark.mainTexture;
             door = Sprite.Create(tex, new Rect(300, tex.height - 1536, 260, 592),
                 new Vector2(.5f, .365f), 124, 0, SpriteMeshType.FullRect);
             door.name = "MoonBarkDoor";
-            // The moving root starts at x=-3. Reuse the moss tip on its renderer
-            // so the short sleeping end and extended bridge meet the same ledge.
-            sillExtension = Sprite.Create(tex, new Rect(614, tex.height - 894, 230, 118),
-                new Vector2(.5f, 49f / 118f), 230, 0, SpriteMeshType.FullRect);
-            sillExtension.name = "Mossy root tip";
             Entrance();
             Ground();
             Meadow();
@@ -83,16 +78,6 @@ namespace PassingLight
                 source.sharedMaterial = doorPaint;
                 source.drawMode = SpriteDrawMode.Simple;
                 source.sortingOrder = -3;
-                return true;
-            }
-            if (key == "Platform" && source.transform.parent &&
-                source.transform.parent.name.StartsWith("GrowingRoot_1") && source.GetComponentInParent<GrowingRoot>())
-            {
-                source.sprite = sillExtension;
-                source.drawMode = SpriteDrawMode.Sliced;
-                // A small overlap covers the round cap of the receiving ledge.
-                source.size = new Vector2(1.02f, 118f / 72f);
-                source.color = new Color(.82f, .89f, .92f);
                 return true;
             }
             if (key.StartsWith("Trunk_Wall"))
@@ -325,7 +310,6 @@ namespace PassingLight
         {
             foreach (var mesh in meshes) Object.Destroy(mesh);
             Object.Destroy(door);
-            Object.Destroy(sillExtension);
             Object.Destroy(doorPaint);
             Object.Destroy(facade);
             Object.Destroy(meadow);
