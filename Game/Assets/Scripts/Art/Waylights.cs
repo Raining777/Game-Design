@@ -81,6 +81,12 @@ namespace PassingLight
                 // The authored halo is centred on the old marker. Each bell carries its own light instead.
                 signal.color = new Color(1,1,1,0);
                 Vector3 at = point.transform.position;
+                // Keep clear of a bounce flower that shares the spot. The trigger itself stays put.
+                foreach (var flower in Object.FindObjectsOfType<BounceFlower>())
+                {
+                    Vector2 apart = flower.transform.position-at;
+                    if (Mathf.Abs(apart.x) < 1.2f && Mathf.Abs(apart.y) < 1.5f) at.x = flower.transform.position.x-1.42f;
+                }
                 phase = at.x*1.7f+at.y;
                 var root = new GameObject("Waylight").transform;
                 root.SetParent(point.transform,false);

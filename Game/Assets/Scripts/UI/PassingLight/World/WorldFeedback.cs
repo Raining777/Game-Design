@@ -153,6 +153,15 @@ namespace PassingLight
             Ring(point, 0.4f, 2.6f, 0.46f, new Color(1f, 0.83f, 0.42f, 0.9f));
         }
 
+        // Level 01: a collected seed reaches the gate flower.
+        internal void GateSeed(Vector3 point, bool last)
+        {
+            if (!visualsEnabled || !motes) return;
+            var gold = new Color(1f, 0.83f, 0.42f, 1f);
+            Burst(point, last ? 20 : 8, gold, 1.2f, last ? 3.5f : 2f, 0.4f, last ? 1f : 0.6f, 0.08f, -0.5f);
+            if (last) Ring(point, 0.4f, 2.6f, 0.46f, new Color(gold.r, gold.g, gold.b, 0.9f));
+        }
+
         private void OnBounced(BounceFlower flower)
         {
             if (flower == null) return;

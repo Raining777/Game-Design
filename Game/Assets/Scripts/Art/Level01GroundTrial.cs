@@ -21,6 +21,7 @@ namespace PassingLight
         readonly List<Object> owned = new List<Object>();
         Material outside, inside, bridge, wood, oldOutside, oldInside;
         SpriteRenderer backdrop, wall, hill;
+        readonly SpriteRenderer[] wings = new SpriteRenderer[2];   // The forest mirrored past both ends.
         Sprite forest, oldBackdrop;                       // E's painting, and what ChapterScenery puts over it.
         Material forestPaint, oldBackdropPaint;
         readonly List<(ParticleSystemRenderer fog, int before)> fogs = new List<(ParticleSystemRenderer, int)>();
@@ -81,6 +82,12 @@ namespace PassingLight
                 forestPaint.SetColor("_Shade", new Color(.17f, .30f, .29f));
                 forestPaint.SetColor("_Paper", new Color(.74f, .86f, .74f));
                 forestPaint.SetFloat("_Keep", .5f);
+                for (int i = 0; i < 2; i++)
+                {
+                    wings[i] = new GameObject("Forest wing").AddComponent<SpriteRenderer>();
+                    wings[i].transform.SetParent(backdrop.transform, false);
+                    wings[i].flipX = true;
+                }
             }
             FindBridges(shader);
             FindTrees();
@@ -115,8 +122,11 @@ namespace PassingLight
                     }
                     else if (r.name == "Living canopy")
                     {
-                        var deck = Paint(shader, r.sharedMaterial.mainTexture);
-                        Calm(deck);
+                        var brushed = Resources.Load<Shader>("Level01Trial/VineDeck");
+                        var deck = Paint(brushed ? brushed : shader, r.sharedMaterial.mainTexture);
+                        var flat = turf.Find(t => t.name.StartsWith("Terrain_Level01_04"));
+                        if (!brushed) Calm(deck);
+                        else if (flat) deck.SetTexture("_Turf", flat.sprite.texture);
                         swaps.Add((r, r.sharedMaterial, deck));
                     }
                 }
@@ -254,8 +264,28 @@ namespace PassingLight
         }
 #endif
 
+        // The picture may end inside a wide view. Its mirror image carries on from the same edge.
+        void SpreadForest()
+        {
+            if (!backdrop || !backdrop.sprite) return;
+            float step = backdrop.sprite.bounds.size.x - .02f;
+            for (int i = 0; i < 2; i++)
+            {
+                var w = wings[i];
+                if (!w) continue;
+                w.transform.localPosition = new Vector3(i == 0 ? -step : step, 0, .01f);
+                w.sprite = backdrop.sprite;
+                w.sharedMaterial = backdrop.sharedMaterial;
+                w.color = backdrop.color;
+                w.sortingOrder = backdrop.sortingOrder;
+                w.enabled = backdrop.enabled;
+                w.forceRenderingOff = backdrop.forceRenderingOff;
+            }
+        }
+
         void LateUpdate()
         {
+            SpreadForest();
             if (!showNew) return;
             // ChapterScenery hides the forest while the player is underground.
             bool underground = backdrop && backdrop.forceRenderingOff;
