@@ -344,8 +344,11 @@ namespace PassingLight
                     }
                 }
             }
-            foreach (var c in FindObjectsOfType<WaterCurrent>()) Stream(c, true);
-            foreach (var c in FindObjectsOfType<UnderwaterVent>()) Stream(c, false);
+            if (!sea || !Level02Reef.Ready)       // Level02Reef paints the currents of Level 2.
+            {
+                foreach (var c in FindObjectsOfType<WaterCurrent>()) Stream(c, true);
+                foreach (var c in FindObjectsOfType<UnderwaterVent>()) Stream(c, false);
+            }
             foreach (var c in FindObjectsOfType<WindColumn>())
             {
                 if (c.gameObject.scene != gameObject.scene) continue;
