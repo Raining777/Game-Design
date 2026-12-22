@@ -300,7 +300,7 @@ namespace PassingLight
                     if (s.GetComponentInParent<GrowingRoot>()) continue;
                     if (n.Length == 2 && n[0]=='P' && char.IsDigit(n[1]))
                     {
-                        growth.Platform(s);
+                        growth.Platform(s, moonlitTerrain);
                         continue;
                     }
                 }

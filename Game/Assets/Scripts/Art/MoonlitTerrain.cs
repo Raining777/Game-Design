@@ -14,7 +14,7 @@ namespace PassingLight
 
         readonly List<Renderer> innerBark = new List<Renderer>();
         Renderer outerBark;
-        readonly Bounds webWall, lowerStep, upperStep, shaftWall, ceiling;
+        readonly Bounds webWall, lowerStep, upperStep, shaftWall, ceiling, entryWall;
         internal float WebHalfWidth => webWall.min.x;
         internal float WebBottom => lowerStep.max.y;
         internal float WebTop => upperStep.min.y;
@@ -32,6 +32,7 @@ namespace PassingLight
                 switch (surface.name.Split(' ')[0])
                 {
                     case "Trunk_WallRight": shaftWall = box.bounds; break;
+                    case "Trunk_WallLeft_Upper": entryWall = box.bounds; break;
                     case "Trunk_WallRight_WebMaze": webWall = box.bounds; break;
                     case "Trunk_WallStep_Right": lowerStep = box.bounds; break;
                     case "Trunk_WallStep_RightTop": upperStep = box.bounds; break;
@@ -201,7 +202,7 @@ namespace PassingLight
                         (1.7f, 1550), (-.24f, 1752), (-.46f, 1774) });
 
             Grid("Overhanging bark", bark, -1,
-                new[] { (-9.62f, 280), (-7.38f, 616) },
+                new[] { (-9.62f, 280), (-7.807f, 552) }, // Without the twig hidden by P4.
                 new[] { (17.95f, 0), (17.4f, 53), (12.8f, 457), (12.6f, 477) });
             Wall("Upper left", -shaftWall.center.x, 17.4f, WebBottom, false);
             Wall("Inner right", shaftWall.center.x, 0, WebBottom, true);
@@ -291,6 +292,62 @@ namespace PassingLight
 
             var mesh = new Mesh { name = label, vertices = points, uv = uv, colors = colors, triangles = tris };
             Draw(mesh, paint, order);
+        }
+
+        // Grow a moss ledge out of the shaft wall. The trunk painting already has a
+        // branch flaring from its left side, so reuse those fibres: moss lip at row
+        // 812, underside at 888 near the tip, trunk edge at column 350.
+        // Returns the distance from the centre where the ledge painting hands over.
+        internal Vector2 Shoulder(Bounds ledge, float depth)
+        {
+            float side = Mathf.Sign(ledge.center.x), face = shaftWall.min.x;
+            float reach = Mathf.Min(depth * 2.5f, ledge.size.x * .72f);
+            // Stay clear of the doorway below P4 and of the web room below P6.
+            float bottom = ledge.max.y - depth;
+            float drop = depth * 1.7f;
+            if (bottom > WebTop) drop = Mathf.Min(drop, bottom - WebTop);
+            else if (side < 0 && bottom > entryWall.min.y && bottom - drop < entryWall.min.y)
+            {
+                // Meet the broader bark over the entrance at its own edge.
+                drop = bottom - entryWall.min.y + .12f;
+                face -= .2f;
+            }
+
+            // Distance past the trunk face, column, opacity, moss climbing the bark.
+            var cols = new[] {
+                (-reach, 150, 0f, 0f), (-reach * .74f, 202, 1f, 0f), (-reach * .5f, 250, 1f, 0f),
+                (-reach * .25f, 300, 1f, .01f), (-reach * .08f, 334, 1f, .05f), (.06f, 356, 1f, .13f),
+                (.30f, 388, .82f, .27f), (.56f, 422, .38f, .36f), (.86f, 462, 0f, .42f) };
+            var rows = new[] {
+                (depth * .16f, 800, 1f), (0f, 812, 1f), (-depth * .45f, 846, 1f), (-depth, 888, 1f),
+                (-depth - drop * .3f, 934, 1f), (-depth - drop * .66f, 989, .8f), (-depth - drop, 1040, 0f) };
+            int w = cols.Length, h = rows.Length;
+            var points = new Vector3[w*h];
+            var uv = new Vector2[w*h];
+            var colors = new Color[w*h];
+            var tris = new List<int>();
+            for (int j = 0; j < h; j++)
+            for (int i = 0; i < w; i++)
+            {
+                int v = j*w+i;
+                float climb = cols[i].Item4 * Mathf.Clamp01(1f - j / 4f) * Mathf.Min(1f, depth * 1.6f);
+                // Stay inside the ledge painting until it has dissolved.
+                float thin = Mathf.Lerp(.8f, 1f, Mathf.InverseLerp(-reach * .8f, -reach * .25f, cols[i].Item1));
+                points[v] = new Vector3(side * (face + cols[i].Item1), ledge.max.y + rows[j].Item1 * thin + climb, 0);
+                uv[v] = new Vector2((float)cols[i].Item2 / bark.mainTexture.width, 1f - (float)rows[j].Item2 / bark.mainTexture.height);
+                // Sunlit ledge at the tip, cool trunk colours inside the wall.
+                float cool = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(-reach * .8f, .3f, cols[i].Item1));
+                Color tint = j < 3
+                    ? Color.Lerp(new Color(1.24f, 1.27f, .82f), new Color(.66f, .72f, .74f), cool)
+                    : Color.Lerp(new Color(.86f, .80f, .74f), new Color(.57f, .63f, .72f), cool);
+                tint.a = cols[i].Item3 * rows[j].Item3;
+                colors[v] = tint;
+                if (i == 0 || j == 0) continue;
+                tris.AddRange(new[] { v-w-1, v-w, v, v-w-1, v, v-1 });
+            }
+            var mesh = new Mesh { name = "Ledge shoulder", vertices = points, uv = uv, colors = colors, triangles = tris.ToArray() };
+            Draw(mesh, bark, -1);
+            return new Vector2(face - reach * .7f, face - .04f);
         }
 
         void Draw(Mesh mesh, Material paint, int order)

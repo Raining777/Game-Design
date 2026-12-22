@@ -24,7 +24,7 @@ namespace PassingLight
 
         readonly Sprite[] wallLeaves = new Sprite[2], driftingLeaves = new Sprite[2];
         readonly Sprite dryFan;
-        readonly Material leafPaint, fanPaint;
+        readonly Material leafPaint, fanPaint, joinPaint;
         int nextDrift;
 
         // The pivot keeps the broad part of each blade under the collider.
@@ -77,6 +77,8 @@ namespace PassingLight
             leafPaint = new Material(Resources.Load<Shader>("Grove/LeafPaint"));
             fanPaint = new Material(leafPaint);
             fanPaint.SetFloat("_Fan", 1);
+            joinPaint = new Material(Resources.Load<Shader>("Grove/LedgeJoin"));
+            joinPaint.renderQueue--; // Keep the web threads in front at equal sorting order.
             wallLeaves[0] = Blade(sheet,"Wall leaf",45,116,695,188,.45f);
             wallLeaves[1] = Blade(sheet,"Wall leaf",786,116,702,188,.45f);
             driftingLeaves[0] = Blade(sheet,"Drifting leaf",118,442,540,140,.57f);
@@ -100,7 +102,7 @@ namespace PassingLight
             return sr;
         }
 
-        internal void Platform(SpriteRenderer original)
+        internal void Platform(SpriteRenderer original, MoonlitTerrain trunk)
         {
             Bounds b = original.TryGetComponent<Collider2D>(out var box) ? box.bounds : original.bounds;
             original.forceRenderingOff = true;
@@ -117,6 +119,14 @@ namespace PassingLight
             s.transform.localScale = new Vector3(130*endScale/scale.x,130*unit/scale.y,1);
             s.transform.position = new Vector3(b.center.x+Mathf.Sign(b.center.x)*inset*.5f,b.max.y-24.5f*unit,b.center.z);
             s.flipX = b.center.x>0;
+            if (inset == 0) return;
+            // Hand over to bark that grows out of the trunk instead of ending in a cap.
+            Vector2 join = trunk.Shoulder(b,depth);
+            var block = new MaterialPropertyBlock();
+            s.sharedMaterial = joinPaint;
+            s.GetPropertyBlock(block);
+            block.SetVector("_Join",new Vector4(Mathf.Sign(b.center.x),join.x,join.y,b.max.y));
+            s.SetPropertyBlock(block);
         }
 
         internal void Root(GrowingRoot root) => roots.Add(new RootPaint(root,this));
@@ -132,6 +142,7 @@ namespace PassingLight
         {
             Object.Destroy(leafPaint);
             Object.Destroy(fanPaint);
+            Object.Destroy(joinPaint);
             foreach (var s in sprites) Object.Destroy(s);
             foreach (var wind in winds) Object.Destroy(wind.air);
         }
