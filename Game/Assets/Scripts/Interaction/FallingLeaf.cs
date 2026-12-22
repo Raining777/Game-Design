@@ -15,12 +15,13 @@ public class FallingLeaf : MonoBehaviour
     private float tiltAngle;
     private float fallDistance;
     private float fadeTime;
+    private float drift;
     private float phase;
     private float travelled;
     private SpriteRenderer visual;
     private Color baseColour;
 
-    public void Launch(float speed, float sway, float swayFrequency, float tilt, float distance, float fade)
+    public void Launch(float speed, float sway, float swayFrequency, float tilt, float distance, float fade, float sideways = 0f)
     {
         body = GetComponent<Rigidbody2D>();
         body.isKinematic = true;
@@ -35,6 +36,7 @@ public class FallingLeaf : MonoBehaviour
         tiltAngle = tilt;
         fallDistance = distance;
         fadeTime = fade;
+        drift = sideways;
         phase = Random.Range(0f, Mathf.PI * 2f);
     }
 
@@ -50,7 +52,8 @@ public class FallingLeaf : MonoBehaviour
     private Vector2 Position(float down)
     {
         float wave = down / Mathf.Max(0.01f, fallSpeed) * swaySpeed + phase;
-        return start + new Vector2(Mathf.Sin(wave) * swayAmount, -down);
+        float slide = drift * down / Mathf.Max(0.01f, fallDistance);
+        return start + new Vector2(Mathf.Sin(wave) * swayAmount + slide, -down);
     }
 
     private void FixedUpdate()
