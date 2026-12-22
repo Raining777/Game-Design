@@ -12,5 +12,7 @@
 | `Trees/Level01/Tree_Level01_A_Seed2.png`、`Tree_Level01_B_Seed3.png` | 第一关中景树 / 高台 | E | 以原有 Seedream 5.0 Flash 树木为参考，用 ChatGPT 重绘，在 Unity 中分离白底、清理边缘并对齐跳台 | 待核对平台条款 | 待核对 | 待核对 | E |
 | `Plants/`、`Underwater/` 下的图片与音效 | 互动物体外观 | E | 待填写生成工具与处理方式 | 待核对 | 待核对 | 待核对 | E |
 | `ArtPreviews/` | 展示与报告用 | E | 同上，为动画预览与过程图 | 待核对 | 待核对 | 待核对 | E |
+| `../Resources/Level02Trial/Level02_Trial_Far.png`、`Level02_Trial_Mid.png` | 第二关远景、珊瑚中景 | C | C 用 ChatGPT 生成；在 Claude 协助下去白底、处理左右接缝、压暗调色 | 待核对平台条款 | 待核对 | 待核对 | C |
+| `../Resources/Level02Trial/Level02_Trial_GroundTop.png`、`Level02_Trial_GroundRock.png`、`Level02_Trial_LedgeS/M/L.png`、`Level02_Trial_Cliff.png` | 第二关地面、浮台、岩壁 | E 原图，C 处理 | 取自 E 的 `Terrain/Level02/` 礁石图，由 C 在 Claude 协助下用脚本裁切、拼接、调色，没有另外生成图片 | 同 E 原图 | 同 E 原图 | 同 E 原图 | C |
 
 处理脚本（抠图、拼接、切图）由 E 在 Claude 协助下编写，只用于处理上述 E 自己生成的图片。
