@@ -14,6 +14,7 @@ namespace PassingLight
         MoonlitTerrain moonlitTerrain;
         GroveGrowth growth;
         GroveLandmarks landmarks;
+        Waylights waylights;
         const float DoorX = -8.5f;
         Vector2 heartAnchor;
         bool insideTree, sideReady;
@@ -351,6 +352,9 @@ namespace PassingLight
                 if (growth != null) growth.Air(c,glow);
                 else Stream(c,false);
             }
+            waylights = new Waylights(chapter, moss);
+            foreach (var point in FindObjectsOfType<CheckpointNotifier>())
+                if (point.gameObject.scene == gameObject.scene) waylights.Add(point);
             if (heartwood) RegisterTreeLayers();
             for (int i=0; i<32; i++)
                 drifts.Add(new Drift(Place(sea ? ring : glow, Vector2.zero, 1, 1, 2),
@@ -588,6 +592,7 @@ namespace PassingLight
             }
             if (heartwood)
                 FrameAncientTree(cameraPos, new Vector2(width, height));
+            waylights?.Tick(elapsed);
             foreach (var stream in leafStreams)
             {
                 if (!stream) continue;
@@ -712,6 +717,7 @@ namespace PassingLight
             foreach(var mesh in limbs) Destroy(mesh);
             growth?.Dispose();
             landmarks?.Dispose();
+            waylights?.Dispose();
             foreach(var sprite in pieces.Values) Destroy(sprite);
             foreach(var palette in palettes) Destroy(palette);
         }

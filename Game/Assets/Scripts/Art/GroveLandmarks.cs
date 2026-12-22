@@ -72,10 +72,12 @@ namespace PassingLight
         }
 
         // Twisted bark along a path. The painted silhouette supplies the uneven edges.
-        Mesh Root(string name, List<Vector2> path, System.Func<float,float> half, System.Func<float,Color> tint, float grain = 0)
+        Mesh Root(string name, List<Vector2> path, System.Func<float,float> half, System.Func<float,Color> tint, float grain = 0) =>
+            Ribbon(name,trunk.Bark.mainTexture,path,half,tint,grain);
+
+        internal static Mesh Ribbon(string name, Texture tex, List<Vector2> path, System.Func<float,float> half, System.Func<float,Color> tint, float grain)
         {
             int n = path.Count;
-            var tex = trunk.Bark.mainTexture;
             var points = new Vector3[n*2];
             var uv = new Vector2[n*2];
             var colors = new Color[n*2];
@@ -102,7 +104,7 @@ namespace PassingLight
             return new Mesh { name = name, vertices = points, uv = uv, colors = colors, triangles = tris.ToArray() };
         }
 
-        static List<Vector2> Curve(Vector2 a, Vector2 b, Vector2 c, Vector2 d, int steps = 20)
+        internal static List<Vector2> Curve(Vector2 a, Vector2 b, Vector2 c, Vector2 d, int steps = 20)
         {
             var path = new List<Vector2>();
             for (int i=0;i<=steps;i++)
