@@ -296,6 +296,7 @@ namespace PassingLight
                 if (moonlitTerrain != null && moonlitTerrain.Replaces(s, n)) continue;
                 if (growth != null)
                 {
+                    if (growth.LeafPlatform(s, n)) continue;
                     if (s.GetComponentInParent<GrowingRoot>()) continue;
                     if (n.Length == 2 && n[0]=='P' && char.IsDigit(n[1]))
                     {
@@ -325,8 +326,6 @@ namespace PassingLight
                         s.sharedMaterial = moss;
                         s.color = Color.white;
                     }
-                    if (n == "Visual" && (s.GetComponentInParent<DryLeaf>() || s.transform.parent.name.StartsWith("WallLeaf")))
-                        s.sprite = Art("leaf_texture");
                     if (n == "Visual" && s.GetComponentInParent<TreeHeart>())
                     {
                         s.sprite = Resources.Load<Sprite>("WorldArt/Sprout");
@@ -582,7 +581,11 @@ namespace PassingLight
                 foreach (Transform child in stream)
                 {
                     if (!child.TryGetComponent<SpriteRenderer>(out var leaf)) continue;
-                    if (leaf.sprite && leaf.sprite.name == "Square") leaf.sprite = Art("leaf_texture");
+                    if (leaf.sprite && leaf.sprite.name == "Square")
+                    {
+                        if (growth != null) growth.DriftingLeaf(leaf);
+                        else leaf.sprite = Art("leaf_texture");
+                    }
                     if (heartwood) leaf.forceRenderingOff = hidden;
                 }
             }

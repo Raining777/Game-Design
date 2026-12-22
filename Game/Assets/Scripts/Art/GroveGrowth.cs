@@ -22,8 +22,66 @@ namespace PassingLight
             return s;
         }
 
+        readonly Sprite[] wallLeaves = new Sprite[2], driftingLeaves = new Sprite[2];
+        readonly Sprite dryFan;
+        readonly Material leafPaint, fanPaint;
+        int nextDrift;
+
+        // The pivot keeps the broad part of each blade under the collider.
+        // Extra width is reserved for the stem, outside the standing area.
+        Sprite Blade(Texture2D sheet, string name, int x, int top, int width, int height, float pivotX)
+        {
+            var rect = new Rect(x, sheet.height-top-height, width, height);
+            var blade = Sprite.Create(sheet, rect, new Vector2(pivotX,.5f), width, 0, SpriteMeshType.FullRect, Vector4.one);
+            blade.name = name;
+            sprites.Add(blade);
+            return blade;
+        }
+
+        void PaintLeaf(SpriteRenderer sr, Sprite blade, float width, float height)
+        {
+            var originalScale = sr.transform.localScale;
+            sr.sprite = blade;
+            sr.sharedMaterial = blade == dryFan ? fanPaint : leafPaint;
+            // Resize only the graphic. FallingLeaf shares its transform with the collider.
+            sr.drawMode = SpriteDrawMode.Sliced;
+            sr.size = new Vector2(width, height);
+            // Unity folds the sprite aspect ratio into localScale on switching draw modes.
+            sr.transform.localScale = originalScale;
+        }
+
+        internal void DriftingLeaf(SpriteRenderer sr)
+        {
+            PaintLeaf(sr, driftingLeaves[nextDrift], 1.34f, 2.6f);
+            nextDrift = 1 - nextDrift;
+        }
+
+        internal bool LeafPlatform(SpriteRenderer sr, string part)
+        {
+            if (part != "Visual" && part != "Stem") return false;
+            if (part == "Visual" && sr.GetComponentInParent<DryLeaf>())
+            {
+                PaintLeaf(sr, dryFan, 1.14f, 2.3f);
+                return true;
+            }
+            var parent = sr.transform.parent;
+            if (!parent || !parent.name.StartsWith("WallLeaf")) return false;
+            if (part == "Stem") sr.forceRenderingOff = true;
+            else PaintLeaf(sr, wallLeaves[parent.name.EndsWith("_2") ? 1 : 0], 1.24f, 2.95f);
+            return true;
+        }
+
         internal GroveGrowth()
         {
+            var sheet = Resources.Load<Texture2D>("Grove/LeafPlatforms");
+            leafPaint = new Material(Resources.Load<Shader>("Grove/LeafPaint"));
+            fanPaint = new Material(leafPaint);
+            fanPaint.SetFloat("_Fan", 1);
+            wallLeaves[0] = Blade(sheet,"Wall leaf",45,116,695,188,.45f);
+            wallLeaves[1] = Blade(sheet,"Wall leaf",786,116,702,188,.45f);
+            driftingLeaves[0] = Blade(sheet,"Drifting leaf",118,442,540,140,.57f);
+            driftingLeaves[1] = Blade(sheet,"Drifting leaf",858,442,552,140,.57f);
+            dryFan = Blade(sheet,"Amber fan",808,719,670,157,.5f);
             ledge = Cut("Moss branch", 12,78,1510,235,86);
             stem = Cut("Living wood", 420,480,1098,96,38);
             pillar = Cut("Root pillar", 462,480,930,96,28);
@@ -72,6 +130,8 @@ namespace PassingLight
 
         internal void Dispose()
         {
+            Object.Destroy(leafPaint);
+            Object.Destroy(fanPaint);
             foreach (var s in sprites) Object.Destroy(s);
             foreach (var wind in winds) Object.Destroy(wind.air);
         }
