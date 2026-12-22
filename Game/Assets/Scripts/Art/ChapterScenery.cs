@@ -13,6 +13,7 @@ namespace PassingLight
         SpriteRenderer caveBackdrop, nightGrove, heartwood, trunkShadow;
         MoonlitTerrain moonlitTerrain;
         GroveGrowth growth;
+        GroveLandmarks landmarks;
         const float DoorX = -8.5f;
         Vector2 heartAnchor;
         bool insideTree, sideReady;
@@ -189,6 +190,11 @@ namespace PassingLight
                 growth = new GroveGrowth();
                 foreach (var root in FindObjectsOfType<GrowingRoot>())
                     if (root.gameObject.scene == gameObject.scene) growth.Root(root);
+                landmarks = new GroveLandmarks(moonlitTerrain, growth, nightGrove.sharedMaterial);
+                foreach (var root in FindObjectsOfType<GrowingRoot>())
+                    if (root.gameObject.scene == gameObject.scene && !root.GrowsRight) landmarks.Rise(root);
+                foreach (var gate in FindObjectsOfType<WebStrand>())
+                    if (gate.name.StartsWith("BarkDoor_Pillar")) landmarks.DoorKnot(gate, 37.35f);
                 var heart = FindObjectOfType<TreeHeart>();
                 heartAnchor = heart ? (Vector2)heart.transform.position : new Vector2(0, moonlitTerrain.WebTop + 1.75f);
 
@@ -297,6 +303,9 @@ namespace PassingLight
                 if (growth != null)
                 {
                     if (growth.LeafPlatform(s, n)) continue;
+                    if (n == "Trunk_Divider") { landmarks.Divider(s); continue; }
+                    if (n == "Branch" && s.GetComponentInParent<BendingBranch>() is BendingBranch spring)
+                        { landmarks.Springy(spring, s); continue; }
                     if (s.GetComponentInParent<GrowingRoot>()) continue;
                     if (n.Length == 2 && n[0]=='P' && char.IsDigit(n[1]))
                     {
@@ -328,15 +337,9 @@ namespace PassingLight
                     }
                     if (n == "Visual" && s.GetComponentInParent<TreeHeart>())
                     {
-                        s.sprite = Resources.Load<Sprite>("WorldArt/Sprout");
-                        Place(glow, s.transform.position, 7, 7, -1).color = Ink("ffc55c99");
-                        for(int side=-1;side<=1;side+=2)
-                        {
-                            var branch=Place(Art("Branch2_Grad_1"),(Vector2)s.transform.position+Vector2.right*side*.86f,.9f,1.9f,1);
-                            branch.flipX=side<0;
-                            branch.color=Ink("ffe4a2");
-                        }
-                        Place(ring, s.transform.position, 2.25f, 2.25f, -1).color = Ink("ffdf9470");
+                        // Keep the original renderer for its bounds: the light orb flies to its centre.
+                        s.forceRenderingOff = true;
+                        landmarks.Core(s.GetComponentInParent<TreeHeart>(), SeedArt(), glow, haze);
                     }
                 }
             }
@@ -352,6 +355,16 @@ namespace PassingLight
             for (int i=0; i<32; i++)
                 drifts.Add(new Drift(Place(sea ? ring : glow, Vector2.zero, 1, 1, 2),
                     new Bounds(), i, false, sea ? Ink("bbffff") : Ink("ffe998")));
+        }
+
+        // The painted seed, taken from a collectible so the sockets always match it.
+        Sprite SeedArt()
+        {
+            foreach (var seed in FindObjectsOfType<Seed>(true))
+                foreach (var part in seed.GetComponentsInChildren<SpriteRenderer>(true))
+                    if (part.sprite && part.sprite.name == "GoldenSeed")
+                        return part.sprite;
+            return glow;
         }
 
         Material Wash(string dark, string light, float saturation)
@@ -550,6 +563,7 @@ namespace PassingLight
                 j.bell.localPosition=j.rest+Vector3.up*(j.scale.y*.09f*Mathf.Cos(t));
             }
             growth?.Tick(elapsed);
+            landmarks?.Tick(elapsed);
             Vector2 cameraPos=lens.transform.position;
             float height=lens.orthographicSize*2, width=height*lens.aspect;
             if (caveBackdrop)
@@ -697,6 +711,7 @@ namespace PassingLight
             moonlitTerrain?.Release();
             foreach(var mesh in limbs) Destroy(mesh);
             growth?.Dispose();
+            landmarks?.Dispose();
             foreach(var sprite in pieces.Values) Destroy(sprite);
             foreach(var palette in palettes) Destroy(palette);
         }

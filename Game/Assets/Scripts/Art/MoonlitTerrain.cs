@@ -19,6 +19,7 @@ namespace PassingLight
         internal float WebBottom => lowerStep.max.y;
         internal float WebTop => upperStep.min.y;
         internal float Ceiling => ceiling.min.y;
+        internal Material Bark => bark;
 
         internal MoonlitTerrain(Transform parent, Material spriteMaterial, SpriteRenderer[] surfaces)
         {
@@ -73,7 +74,7 @@ namespace PassingLight
 
         internal bool Replaces(SpriteRenderer source, string key)
         {
-            if (key == "BarkDoorArt" && source.transform.parent.name.StartsWith("BarkDoor_HighBranch"))
+            if (key == "BarkDoorArt" && source.transform.parent.name.StartsWith("BarkDoor_"))
             {
                 source.sprite = door;
                 source.sharedMaterial = doorPaint;
@@ -298,15 +299,14 @@ namespace PassingLight
         // branch flaring from its left side, so reuse those fibres: moss lip at row
         // 812, underside at 888 near the tip, trunk edge at column 350.
         // Returns the distance from the centre where the ledge painting hands over.
-        internal Vector2 Shoulder(Bounds ledge, float depth)
+        internal Vector2 Shoulder(Bounds ledge, float depth, float side, float face)
         {
-            float side = Mathf.Sign(ledge.center.x), face = shaftWall.min.x;
             float reach = Mathf.Min(depth * 2.5f, ledge.size.x * .72f);
             // Stay clear of the doorway below P4 and of the web room below P6.
             float bottom = ledge.max.y - depth;
             float drop = depth * 1.7f;
             if (bottom > WebTop) drop = Mathf.Min(drop, bottom - WebTop);
-            else if (side < 0 && bottom > entryWall.min.y && bottom - drop < entryWall.min.y)
+            else if (side < 0 && face == shaftWall.min.x && bottom > entryWall.min.y && bottom - drop < entryWall.min.y)
             {
                 // Meet the broader bark over the entrance at its own edge.
                 drop = bottom - entryWall.min.y + .12f;
@@ -350,7 +350,17 @@ namespace PassingLight
             return new Vector2(face - reach * .7f, face - .04f);
         }
 
-        void Draw(Mesh mesh, Material paint, int order)
+        // Extra interior artwork. It is hidden with the bark while the hero is outside.
+        internal Renderer Attach(Mesh mesh, Material paint, int order, Vector3 position, Transform holder = null)
+        {
+            var renderer = Draw(mesh, paint, order);
+            if (holder) renderer.transform.SetParent(holder, false);
+            renderer.transform.localPosition = position;
+            if (paint != bark) innerBark.Add(renderer);
+            return renderer;
+        }
+
+        Renderer Draw(Mesh mesh, Material paint, int order)
         {
             meshes.Add(mesh);
             var go = new GameObject(mesh.name);
@@ -361,6 +371,7 @@ namespace PassingLight
             renderer.sortingOrder = order;
             if (paint == bark) innerBark.Add(renderer);
             if (paint == facade) outerBark = renderer;
+            return renderer;
         }
 
         internal void Release()

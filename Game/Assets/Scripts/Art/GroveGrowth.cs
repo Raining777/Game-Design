@@ -11,7 +11,7 @@ namespace PassingLight
         readonly List<Sprite> sprites = new List<Sprite>();
         readonly List<RootPaint> roots = new List<RootPaint>();
         readonly List<Breeze> winds = new List<Breeze>();
-        readonly Sprite ledge, stem, pillar, closed, opened, seedA, seedB;
+        readonly Sprite ledge, stem, closed, opened, seedA, seedB;
 
         Sprite Cut(string name, int x, int y, int width, int height, int border = 0)
         {
@@ -86,14 +86,17 @@ namespace PassingLight
             dryFan = Blade(sheet,"Amber fan",808,719,670,157,.5f);
             ledge = Cut("Moss branch", 12,78,1510,235,86);
             stem = Cut("Living wood", 420,480,1098,96,38);
-            pillar = Cut("Root pillar", 462,480,930,96,28);
             closed = Cut("Dormant bud", 134,772,200,118);
             opened = Cut("Leaf knot", 465,700,230,230);
             seedA = Cut("Floating down",850,705,230,214);
             seedB = Cut("Floating down",1202,719,214,200);
         }
 
-        static SpriteRenderer Layer(Transform parent, Sprite sprite, int order)
+        internal Sprite Closed => closed;
+        internal Sprite Opened => opened;
+        internal Sprite TipLeaf => driftingLeaves[0];
+
+        internal static SpriteRenderer Layer(Transform parent, Sprite sprite, int order)
         {
             var sr = new GameObject(sprite.name).AddComponent<SpriteRenderer>();
             sr.transform.SetParent(parent,false);
@@ -111,21 +114,24 @@ namespace PassingLight
             float depth = Mathf.Min(b.size.y, .51f+b.size.x*.047f);
             float unit = depth/115f;
             // Sink the attached end into the trunk, leaving the free tip at the collider.
-            float inset = Mathf.Abs(b.center.x)+b.extents.x >= 7.99f ? .44f : 0;
+            // P9 grows from the divider on its left instead of the outer wall.
+            bool divider = original.name.StartsWith("P9");
+            float side = divider ? -1 : Mathf.Sign(b.center.x);
+            float inset = divider || Mathf.Abs(b.center.x)+b.extents.x >= 7.99f ? .44f : 0;
             float width = b.size.x+.1f+inset;
             float endScale = Mathf.Min(unit,width/460);
             s.drawMode = SpriteDrawMode.Sliced;
             s.size = new Vector2(width/(130*endScale),235/130f);
             s.transform.localScale = new Vector3(130*endScale/scale.x,130*unit/scale.y,1);
-            s.transform.position = new Vector3(b.center.x+Mathf.Sign(b.center.x)*inset*.5f,b.max.y-24.5f*unit,b.center.z);
-            s.flipX = b.center.x>0;
+            s.transform.position = new Vector3(b.center.x+side*inset*.5f,b.max.y-24.5f*unit,b.center.z);
+            s.flipX = side>0;
             if (inset == 0) return;
             // Hand over to bark that grows out of the trunk instead of ending in a cap.
-            Vector2 join = trunk.Shoulder(b,depth);
+            Vector2 join = trunk.Shoulder(b,depth,side,side*b.center.x+b.extents.x);
             var block = new MaterialPropertyBlock();
             s.sharedMaterial = joinPaint;
             s.GetPropertyBlock(block);
-            block.SetVector("_Join",new Vector4(Mathf.Sign(b.center.x),join.x,join.y,b.max.y));
+            block.SetVector("_Join",new Vector4(side,join.x,join.y,b.max.y));
             s.SetPropertyBlock(block);
         }
 
@@ -150,7 +156,7 @@ namespace PassingLight
         sealed class RootPaint
         {
             readonly GrowingRoot root;
-            readonly SpriteRenderer body, bud, sprout, cap;
+            readonly SpriteRenderer body, bud, sprout;
             float growth;
 
             public RootPaint(GrowingRoot root, GroveGrowth art)
@@ -162,35 +168,35 @@ namespace PassingLight
                 knot.GetComponent<SpriteRenderer>().forceRenderingOff = true;
                 bud = Layer(knot,art.closed,3);
                 sprout = Layer(knot,art.opened,3);
-                body = Layer(root.transform,root.GrowsRight ? art.stem : art.pillar,1);
-                body.drawMode = SpriteDrawMode.Sliced;
-                body.transform.localRotation = platform.localRotation;
+                // Upright roots are drawn as a trunk by GroveLandmarks.
                 if (!root.GrowsRight)
                 {
                     bud.transform.localRotation = Quaternion.Euler(0,0,90);
-                    cap = Layer(root.transform,art.ledge,2);
-                    cap.transform.localScale = new Vector3(.1f,.35f,1);
+                    Tick();
+                    return;
                 }
+                body = Layer(root.transform,art.stem,1);
+                body.drawMode = SpriteDrawMode.Sliced;
+                body.transform.localRotation = platform.localRotation;
                 Tick();
+            }
+
+            void Stretch()
+            {
+                var p = root.MovingPlatform;
+                float length = p.localScale.x;
+                float thickness = p.localScale.y;
+                body.enabled = root.Solid && root.Solid.enabled;
+                // Preserve the tip while the trunk grows. Align moss to collider top.
+                float overlap = .20f*Mathf.SmoothStep(0,1,Mathf.InverseLerp(root.Reach-.5f,root.Reach,length));
+                body.transform.localPosition = p.localPosition + p.localRotation * new Vector3(overlap*.5f,.10f*thickness,0);
+                body.size = new Vector2(length+.09f+overlap,thickness*2.52f);
             }
 
             public void Tick()
             {
                 if (!root) return;
-                var p = root.MovingPlatform;
-                float length = p.localScale.x;
-                float thickness = p.localScale.y;
-                bool solid = root.Solid && root.Solid.enabled;
-                body.enabled = solid;
-                // Preserve the tip while the trunk grows. Align moss to collider top.
-                float overlap = cap ? 0 : .20f*Mathf.SmoothStep(0,1,Mathf.InverseLerp(root.Reach-.5f,root.Reach,length));
-                body.transform.localPosition = p.localPosition + p.localRotation * new Vector3(overlap*.5f,.10f*thickness,0);
-                body.size = new Vector2(length+.09f+overlap,thickness*2.52f);
-                if (cap)
-                {
-                    cap.enabled = solid;
-                    cap.transform.localPosition = Vector3.up*(length-.066f);
-                }
+                if (body) Stretch();
                 growth = Mathf.MoveTowards(growth,root.IsAwake ? 1 : 0,Time.deltaTime*4);
                 bud.color = new Color(1,1,1,1-growth);
                 sprout.color = new Color(1,1,1,growth);
