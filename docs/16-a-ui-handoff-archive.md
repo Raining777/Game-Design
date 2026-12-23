@@ -127,8 +127,6 @@ by those teammates. Keep the files occupied until review, merge and main testing
 are recorded. No teammate approvals or personal contribution records are claimed.
 
 This implementation was produced with coding-agent assistance for internal review.
-The repository records that AI-generated materials must not be submitted as
-assessed work. Follow the course rules for final work; do not describe these
-generated files or automated checks as work independently authored/tested by a
-human teammate.
+The team can use AI-generated materials. Credit each teammate for their actual
+contributions and distinguish automated checks from manual testing.
 
