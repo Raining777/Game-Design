@@ -63,14 +63,17 @@ Shader "PassingLight/CanopyTint" {
        float2 rate = fwidth(i.uv);
        float d = abs((rate.x > rate.y ? i.uv.x : i.uv.y) - .5) * 2;
        float along=rate.x>rate.y?i.uv.y:i.uv.x;
-       float gold=step(i.color.b*1.35,i.color.r);
+       float fragile = step(1.5, _Silk);
        float glint=pow(saturate(.5+.5*sin(along*13-_Time.y*2.2+i.world.y*.6)),12);
        d+=.055*sin(along*35+i.world.x+_Time.y);
+       // Solid web colliders are 0.18 wide, fragile ones 0.12. Match the visible widths.
+       d *= lerp(1.5, 1, fragile);
        float rim = 1 - smoothstep(.44,.94,d);
        float shine = 1 - smoothstep(.05,.46,d);
-       float3 thread=lerp(float3(.62,.81,.86),float3(1,.82,.32),gold);
-       float bead=gold*(1-smoothstep(.02,.12,abs(along-.5)));
-       return fixed4(thread*(.71+.28*shine+.16*glint+.24*bead), i.color.a*(.16+.84*rim)*(.79+.21*gold));
+       float3 thread = float3(.94,.98,1);
+       float pulse = .5 + .5 * sin(_Time.y * 2.3 + i.world.y * .7 + i.world.x * .35);
+       float glow = fragile * (.04 + .18 * pulse) * (1 - smoothstep(.06,.48,abs(along-.5)));
+       return fixed4(thread*(.79+.19*shine+.08*glint+glow), i.color.a*(.14+.86*rim)*(.74+glow));
      }
      t.a = lerp(t.a,1,_Opaque);
      t.a *= lerp(1,1-smoothstep(.05,.5,length(i.uv-.5)),_Feather);

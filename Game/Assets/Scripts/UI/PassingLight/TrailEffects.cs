@@ -73,13 +73,7 @@ namespace PassingLight
                 beacon=Make("Heart direction",dot,5,Color.clear);
                 heartGlow=Make("Heart light",dot,0,new Color(1,.68f,.21f,.42f));
                 foreach(var w in FindObjectsOfType<BreakableSilk>()){
-                    w.Snapped+=(_,pt)=>Scatter(pt,12,false,new Color(1,.82f,.4f));
-                    var dew=Make("Silk drop",dot,4,new Color(1,.85f,.46f,.88f));
-                    dew.transform.position=w.transform.position;
-                    dew.transform.SetParent(w.transform,true);
-                    dew.transform.localScale=new Vector3(.31f/Mathf.Max(.01f,w.transform.lossyScale.x),.31f/Mathf.Max(.01f,w.transform.lossyScale.y),1);
-                    if(w.IsBroken)dew.enabled=false;
-                    w.Snapped+=(_,pt)=>dew.enabled=false;
+                    w.Snapped+=(_,pt)=>Scatter(pt,12,false,new Color(.94f,.98f,1f));
                 }
             }
         }
@@ -152,13 +146,13 @@ namespace PassingLight
                 }
                 if(playing && p.y>36 && p.y<73)
                 {
-                    string goal="Break gold silk. White silk holds.";
+                    string goal="Find a way through the web.";
                     if(flow.ui.objectiveText.text!=goal)flow.ui.objectiveText.text=goal;
                 }
-                else if(playing && flow.Session!=null && flow.ui.objectiveText.text=="Break gold silk. White silk holds.")
+                else if(playing && flow.Session!=null && flow.ui.objectiveText.text=="Find a way through the web.")
                     flow.ui.objectiveText.text=flow.Session.Snapshot.objective;
-                if(playing&&p.y>35&&!webHint){webHint=true;Hint("Crash into gold silk to break it. White silk holds your weight.");}
-                if(playing&&webHint&&!springHint&&p.y>45&&t>nextHint){springHint=true;Hint("The glow points toward the heart. Backtrack from dead ends.");}
+                if(playing&&p.y>35&&!webHint){webHint=true;Hint("Some strands break on impact. Try different paths.");}
+                if(playing&&webHint&&!springHint&&p.y>45&&t>nextHint){springHint=true;Hint("The golden light points toward the heart. Backtrack from dead ends.");}
             }
             foreach(var m in motes){
                 if(!m.art.enabled)continue;

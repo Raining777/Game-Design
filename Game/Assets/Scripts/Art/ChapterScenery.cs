@@ -228,11 +228,13 @@ namespace PassingLight
                     floor.SetPropertyBlock(props);
                 }
             }
-            Material silk = null;
+            Material silk = null, fragileSilk = null;
             if (chapter == 3)
             {
                 silk = Tint("a9bcca","ffffff");
                 silk.SetFloat("_Silk",1);
+                fragileSilk = Tint("a9bcca","ffffff");
+                fragileSilk.SetFloat("_Silk",2);
             }
             foreach (var s in originals)
             {
@@ -325,9 +327,12 @@ namespace PassingLight
                     Terrain(s);
                 if (chapter == 3)
                 {
-                    // Preserve the original white / gold puzzle cues and exact strand extents.
+                    // Keep both types white, including the loose ends after impact.
                     if (n.StartsWith("Thread_") || n.StartsWith("Silk_Row") || n.StartsWith("BreakableSilk_") || n.StartsWith("WebSilk_"))
-                        s.sharedMaterial = silk;
+                    {
+                        s.color = Color.white;
+                        s.sharedMaterial = s.GetComponentInParent<BreakableSilk>() ? fragileSilk : silk;
+                    }
                     if (n.StartsWith("Forest_") || n.StartsWith("Trunk_") || n.StartsWith("RootHall_") ||
                         n == "FallenLog" || n == "HighBranch" || n == "SapPit_Floor") Terrain(s);
                     if (n == "Branch" || n == "Stem")
