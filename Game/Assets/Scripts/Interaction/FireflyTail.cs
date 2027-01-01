@@ -6,7 +6,7 @@ using UnityEngine;
 // flowers ask it whether it goes around them.
 public class FireflyTail : MonoBehaviour
 {
-    [SerializeField] private float startLength = 12f; // Tiles; thorns never make it shorter than this
+    [SerializeField] private float startLength = 8f;  // Tiles; thorns never make it shorter than this
     [SerializeField] private float spacing = 0.5f;    // Between two fireflies
     [Tooltip("Circles may use a path this many times longer than the tail you see. Higher = easier.")]
     [SerializeField] private float forgiveness = 1.3f;
