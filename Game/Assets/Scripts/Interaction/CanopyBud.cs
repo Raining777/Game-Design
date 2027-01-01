@@ -17,6 +17,8 @@ public class CanopyBud : LightReceiver
     private SpriteRenderer sun;
     private Camera cam;
     private Color nightColor;
+    private SpriteRenderer[] seedLamps; // One per seed, lit when it has been found
+    private SpriteRenderer ready;       // Pulses when it is time to press E
 
     public override bool CanTakeBack => false;
     public override bool CanReceiveLight => base.CanReceiveLight && flower.IsAwake; // Circled first
@@ -25,6 +27,41 @@ public class CanopyBud : LightReceiver
     {
         flower = GetComponent<SkyFlower>();
         base.Awake();
+        ready = SoftGlow.Add(transform, 10f, Color.clear, 0); // Behind the petals, so it shines around them
+    }
+
+    protected override void Update()
+    {
+        base.Update();
+        ShowSeeds();
+
+        // Circled and waiting for the light: a slow golden pulse
+        bool waiting = flower.IsAwake && !IsAwake;
+        float beat = 0.5f + 0.5f * Mathf.Sin(Time.time * 4f);
+        ready.color = new Color(1f, 0.9f, 0.45f, waiting ? 0.55f + 0.45f * beat : 0f);
+        ready.transform.localScale = Vector3.one * Mathf.Lerp(11f, 17f, beat);
+    }
+
+    private void ShowSeeds()
+    {
+        LevelProgress progress = LevelProgress.Current;
+        if (progress == null) return;
+        if (seedLamps == null)
+        {
+            seedLamps = new SpriteRenderer[progress.RequiredSeeds];
+            for (int i = 0; i < seedLamps.Length; i++)
+            {
+                seedLamps[i] = SoftGlow.Add(transform, 0.9f, Color.clear, 4);
+                float a = (90f + (i - (seedLamps.Length - 1) / 2f) * -30f) * Mathf.Deg2Rad; // A small arc on top
+                seedLamps[i].transform.localPosition = new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0f) * 2.2f;
+            }
+        }
+        for (int i = 0; i < seedLamps.Length; i++)
+        {
+            bool found = i < progress.SeedCount;
+            seedLamps[i].enabled = !flower.IsAwake;
+            seedLamps[i].color = found ? new Color(1f, 0.85f, 0.35f, 1f) : new Color(0.15f, 0.15f, 0.25f, 0.9f);
+        }
     }
 
     protected override void OnWake() { StartCoroutine(Ending()); }

@@ -97,9 +97,11 @@ public class SkyFlower : MonoBehaviour
         petals.color = Color.Lerp(new Color(0.5f, 0.5f, 0.62f), Color.white, awakeAmount);
 
         bool ready = !IsAwake && tail != null && CanWake();
-        guide.enabled = ready && !wakeByPassing;
+        bool locked = !IsAwake && tail != null && !CanWake(); // Seeds missing: the circle is there, but dark
+        guide.enabled = (ready || locked) && !wakeByPassing;
+        if (locked) guide.startColor = guide.endColor = new Color(0.2f, 0.2f, 0.32f, 0.6f);
         // White = the tail is long enough, blue = too short, find more fireflies first
-        if (guide.enabled)
+        else if (guide.enabled)
             guide.startColor = guide.endColor = tail.Reach >= TailNeeded ? new Color(1f, 1f, 1f, 0.35f) : new Color(0.3f, 0.45f, 1f, 0.8f);
         drawn.enabled = false;
         if (!ready) return;
