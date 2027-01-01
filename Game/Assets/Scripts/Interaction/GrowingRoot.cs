@@ -50,15 +50,22 @@ public class GrowingRoot : LightReceiver
         if (Mathf.Approximately(length, target)) return;
 
         bool growing = target > length;
+        float before = length;
         length = Mathf.MoveTowards(length, target, growSpeed * Time.fixedDeltaTime);
         ApplyLength();
-        if (growing) PushPlayerAhead();
+        if (growing && !PushPlayerAhead())
+        {
+            length = before; // No room for the player: wait until they move
+            ApplyLength();
+        }
     }
 
-    // If the player is in the way while the root grows, the tip carries them along
-    private void PushPlayerAhead()
+    // If the player is in the way while the root grows, the tip carries them along.
+    // When a wall or ceiling is in the way, they slide off to the side instead of being pushed into it.
+    // Returns false if there is no free place for them at all.
+    private bool PushPlayerAhead()
     {
-        if (player == null || playerCollider == null || player.bodyType != RigidbodyType2D.Dynamic) return;
+        if (player == null || playerCollider == null || player.bodyType != RigidbodyType2D.Dynamic) return true;
 
         Vector2 dir = Direction();
         Vector2 side = new Vector2(-dir.y, dir.x);
@@ -67,19 +74,57 @@ public class GrowingRoot : LightReceiver
 
         float halfAlong = Mathf.Abs(b.extents.x * dir.x) + Mathf.Abs(b.extents.y * dir.y);
         float halfSide = Mathf.Abs(b.extents.x * side.x) + Mathf.Abs(b.extents.y * side.y);
-        float along = Vector2.Dot(rel, dir);
+        float clearAcross = thickness * 0.5f + halfSide - 0.02f; // Further to the side than this = not in the way
         float across = Vector2.Dot(rel, side);
+        float backEdge = Vector2.Dot(rel, dir) - halfAlong;
+        float push = length - backEdge + 0.01f;
 
-        bool inLine = Mathf.Abs(across) < thickness * 0.5f + halfSide - 0.02f; // In the root's path
-        float backEdge = along - halfAlong;
-        bool overlapping = backEdge < length && along + halfAlong > 0f;
-        if (!inLine || !overlapping) return;
+        bool inLine = Mathf.Abs(across) < clearAcross;
+        bool atTip = push > 0.01f && push < minLength + 0.3f; // Deeper than this = beside the root, not in front of it
+        if (!inLine || !atTip) return true;
 
-        player.position += dir * (length - backEdge + 0.01f);
+        // First look for room that keeps them on the tip, then for room beside the root
+        return MovePlayer(b, dir, side, across, clearAcross, push, true)
+            || MovePlayer(b, dir, side, across, clearAcross, push, false);
+    }
 
-        // Stop any speed going back into the root (e.g. falling onto a rising pillar)
-        float into = Vector2.Dot(player.velocity, dir);
-        if (into < 0f) player.velocity -= dir * into;
+    // Tries straight ahead first, then a little further to each side
+    private bool MovePlayer(Bounds b, Vector2 dir, Vector2 side, float across, float clearAcross, float push, bool stayOnTip)
+    {
+        for (int i = 0; i <= SideSteps; i++)
+        {
+            for (int sign = 1; sign >= -1; sign -= 2)
+            {
+                float slide = i * SideStep * sign;
+                bool onTip = Mathf.Abs(across + slide) < clearAcross;
+                if (onTip != stayOnTip) continue;
+                Vector2 move = side * slide + (onTip ? dir * push : Vector2.zero);
+                if (!HasRoom((Vector2)b.center + move, b.size)) continue;
+
+                player.position += move;
+                // Stop any speed going back into the root (e.g. falling onto a rising pillar)
+                float into = Vector2.Dot(player.velocity, dir);
+                if (onTip && into < 0f) player.velocity -= dir * into;
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private const int SideSteps = 30;
+    private const float SideStep = 0.05f;
+    private static readonly Collider2D[] found = new Collider2D[8];
+
+    // Free of ground, not counting this root
+    private bool HasRoom(Vector2 centre, Vector2 size)
+    {
+        ContactFilter2D ground = new ContactFilter2D { useTriggers = false };
+        ground.SetLayerMask(1 << platform.gameObject.layer);
+        // Slightly smaller, so standing on the floor or touching a wall is fine
+        int count = Physics2D.OverlapBox(centre, size - Vector2.one * 0.06f, 0f, ground, found);
+        for (int i = 0; i < count; i++)
+            if (found[i] != platformCollider && !found[i].usedByEffector) return false;
+        return true;
     }
 
     private Vector2 Direction() => growDirection.sqrMagnitude > 0.0001f ? growDirection.normalized : Vector2.right;

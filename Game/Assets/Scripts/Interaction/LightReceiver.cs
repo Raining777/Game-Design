@@ -152,6 +152,12 @@ public class LightReceiver : MonoBehaviour
         LightRefused?.Invoke(this);
     }
 
+    // Small shake without any change of state: E was pressed, but nothing can happen here now
+    public void Nudge()
+    {
+        PunchVisual(new Vector2(0.06f, -0.06f), 0.25f);
+    }
+
     // Subclasses use this to fire one-off animations, e.g. "Bounce"
     protected void SetAnimatorTrigger(string name)
     {

@@ -16,6 +16,8 @@ public class MechanicsTest : MonoBehaviour
     private PlayerRespawn player;
     private PlayerLight playerLight;
     private WaterLight water;
+    private SkyFlight flight;
+    private FireflyTail tail;
     private int current;
     private bool show = true;
 
@@ -24,6 +26,8 @@ public class MechanicsTest : MonoBehaviour
         player = FindObjectOfType<PlayerRespawn>();
         playerLight = player.GetComponent<PlayerLight>();
         water = FindObjectOfType<WaterLight>();
+        flight = player.GetComponent<SkyFlight>();
+        tail = player.GetComponent<FireflyTail>();
         GoTo(0);
     }
 
@@ -31,6 +35,9 @@ public class MechanicsTest : MonoBehaviour
     {
         if (Input.GetKeyDown(KeyCode.H)) show = !show;
         if (water != null && Input.GetKeyDown(KeyCode.G)) water.Mode = (WaterLight.Shrinking)(((int)water.Mode + 1) % 3);
+        if (flight != null && Input.GetKeyDown(KeyCode.F))
+            flight.Current = (SkyFlight.Style)(((int)flight.Current + 1) % 3);
+        if (tail != null && Input.GetKeyDown(KeyCode.T)) tail.Grow(4f);
         if (Input.GetKeyDown(KeyCode.N)) GoTo((current + 1) % stations.Length);
         if (Input.GetKeyDown(KeyCode.B)) GoTo((current + stations.Length - 1) % stations.Length);
     }
@@ -39,6 +46,8 @@ public class MechanicsTest : MonoBehaviour
     {
         current = index;
         player.respawnPoint = stations[index].spawn;
+        if (tail != null) // As long as it would be by then
+            tail.Grow(Mathf.Max(0f, SkyFlower.TailNeededNear(stations[index].spawn, 25f) * 1.2f - tail.Length));
         player.Respawn();
     }
 
@@ -59,6 +68,8 @@ public class MechanicsTest : MonoBehaviour
             GUILayout.Label("Circle: " + LightCircle.Radius.ToString("0.0") + " tiles");
             GUILayout.Label("G = shrinking: " + water.Mode);
         }
+        if (flight != null) GUILayout.Label("F = flight: " + flight.Current);
+        if (tail != null) GUILayout.Label("Tail: " + tail.Length.ToString("0") + " tiles (T = +4)");
         LevelProgress progress = LevelProgress.Current;
         if (progress != null)
         {

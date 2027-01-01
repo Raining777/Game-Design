@@ -32,6 +32,7 @@ public class LightOrb : MonoBehaviour
     private float duration;
     private float timer;
     private Vector3 baseScale;
+    private float arcScale = 1f;
 
     private void Awake()
     {
@@ -53,6 +54,15 @@ public class LightOrb : MonoBehaviour
         if (trail != null) trail.Clear(); // No streak from where the prefab was spawned
     }
 
+    // Smaller orb for a hint, and a higher or flatter path. Call before Launch.
+    public void Shape(float size, float arc)
+    {
+        baseScale *= size;
+        arcScale = arc;
+        TrailRenderer trail = GetComponent<TrailRenderer>();
+        if (trail != null) trail.widthMultiplier *= size;
+    }
+
     // Removes the orb without running the arrival (used when the level resets)
     public void Cancel()
     {
@@ -71,7 +81,7 @@ public class LightOrb : MonoBehaviour
 
         Vector3 a = getStart();
         Vector3 b = getEnd();
-        Vector3 control = (a + b) * 0.5f + Vector3.up * arcHeight;
+        Vector3 control = (a + b) * 0.5f + Vector3.up * (arcHeight * arcScale);
         Vector3 pos = Bezier(a, control, b, eased);
 
         // Gentle sideways drift, zero at both ends so it still lands exactly on the target

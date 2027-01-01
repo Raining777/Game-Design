@@ -1,6 +1,7 @@
 using UnityEngine;
 
-// Turns thorns into flowers when the healing light of the broken root reaches them (end of Level 4).
+// Turns thorns into flowers when the healing light of the broken root reaches them (end of Level 4),
+// or when the flower they belong to wakes (Level 5).
 // TimeThing adds it to its own thorns. On its own it is decoration that never hurts, e.g. around the root.
 public class BloomingThorns : MonoBehaviour
 {
@@ -10,12 +11,18 @@ public class BloomingThorns : MonoBehaviour
     [SerializeField] private Color bloomColor = new Color(0.4f, 0.62f, 0.4f); // Thorns turn into green vines
     [SerializeField] private float bloomTime = 1.4f;
 
+    public Vector2 Size => size;
+    public bool IsBlooming { get; private set; }
+
     private SpriteRenderer look;
     private Transform[] flowers;
     private float[] flowerSize;
     private float bloom;
 
     private static Sprite flowerSprite;
+
+    // Called by a flower that wakes (Level 5)
+    public void Bloom() { IsBlooming = true; }
 
     // Called by TimeThing, which draws the thorns itself
     public void Setup(SpriteRenderer thornLook, Vector2 thornSize)
@@ -54,7 +61,12 @@ public class BloomingThorns : MonoBehaviour
 
     private void Update()
     {
-        if (!LightCircle.Restored)
+        if (IsBlooming)
+        {
+            if (bloom >= 1f) return;
+            bloom = Mathf.MoveTowards(bloom, 1f, Time.deltaTime / Mathf.Max(0.01f, bloomTime));
+        }
+        else if (!LightCircle.Restored)
         {
             if (bloom <= 0f) return;
             bloom = 0f; // Back to a checkpoint: thorns again
@@ -79,7 +91,7 @@ public class BloomingThorns : MonoBehaviour
     }
 
     // Five pink petals and a yellow middle, until the final art is in
-    private static Sprite FlowerSprite()
+    internal static Sprite FlowerSprite()
     {
         if (flowerSprite != null) return flowerSprite;
         const int width = 64;
